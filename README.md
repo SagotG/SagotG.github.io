@@ -2,14 +2,17 @@
 
 Portfolio de Guillaume Sagot, développeur Front-End senior et Tech Lead (FR : `/`, EN : `/en/`).
 
-Site statique en HTML et CSS, sans JavaScript, sans CDN ni outil de suivi.
+Site statique en HTML et CSS, avec un seul petit script en amélioration progressive (thème clair/sombre, courriel protégé), sans CDN ni outil de suivi.
 
-- **Accessibilité** : HTML sémantique, lien d'évitement, focus visible, contrastes AAA en thème clair et sombre, aucune animation.
-- **Sécurité** : CSP stricte (`default-src 'none'`, aucun script autorisé), polices auto-hébergées, empreinte SRI sur la feuille de style.
+- **Accessibilité** : totalement conforme au RGAA 4.1.2 (déclaration : `/accessibilite/`, EN : `/en/accessibility/`), contrastes AAA en thème clair et sombre, aucune animation.
+- **Courriel** : jamais écrit en clair dans le code ni affiché à l'écran (encodé, décodé seulement au clic).
+- **Sécurité** : CSP stricte (`default-src 'none'`, script local uniquement, Trusted Types), polices auto-hébergées, empreintes SRI sur le CSS et le JS.
 - **Ancres** : chaque section et chaque poste a un identifiant et un lien `#` direct.
 
-Après toute modification de `assets/css/style.css`, mettre à jour les empreintes SRI :
+Les pages annexes (déclaration d'accessibilité, plan du site) sont générées ; la grille RGAA se trouve dans `tools/build_pages.py`.
+Après toute modification des pages ou de `assets/`, régénérer puis mettre à jour les empreintes SRI :
 
 ```sh
+python3 tools/build_pages.py
 python3 tools/sri.py
 ```

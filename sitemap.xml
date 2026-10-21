@@ -10,4 +10,24 @@
     <xhtml:link rel="alternate" hreflang="fr-CA" href="https://sagotg.github.io/"/>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://sagotg.github.io/en/"/>
   </url>
+  <url>
+    <loc>https://sagotg.github.io/accessibilite/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://sagotg.github.io/accessibilite/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://sagotg.github.io/en/accessibility/"/>
+  </url>
+  <url>
+    <loc>https://sagotg.github.io/en/accessibility/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://sagotg.github.io/accessibilite/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://sagotg.github.io/en/accessibility/"/>
+  </url>
+  <url>
+    <loc>https://sagotg.github.io/plan-du-site/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://sagotg.github.io/plan-du-site/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://sagotg.github.io/en/site-map/"/>
+  </url>
+  <url>
+    <loc>https://sagotg.github.io/en/site-map/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://sagotg.github.io/plan-du-site/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://sagotg.github.io/en/site-map/"/>
+  </url>
 </urlset>
