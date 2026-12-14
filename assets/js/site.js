@@ -10,7 +10,14 @@
   function readMode() {
     try { return sessionStorage.getItem("mode"); } catch (e) { return null; }
   }
-  if (isHome) root.setAttribute("data-mode", initialMode(readMode(), location.hash));
+  if (isHome) {
+    var mode = initialMode(readMode(), location.hash);
+    root.setAttribute("data-mode", mode);
+    // Arrivée par un lien direct : sans cela le démarrage revient au rechargement
+    if (mode === "terminal") {
+      try { sessionStorage.setItem("mode", mode); } catch (e) { /* le choix vaut pour la page */ }
+    }
+  }
 
   // Faux démarrage d'un système, à la première arrivée de la session seulement. Posé dès l'en-tête
   // pour que la page ne s'affiche pas avant lui
@@ -24,6 +31,12 @@
   if (isHome) {
     try { off = sessionStorage.getItem("off") === "1"; } catch (e) { /* pas de mémoire : allumé */ }
     if (off) root.setAttribute("data-startup", "");
+    // « Précédent » peut rendre une page gardée en mémoire, allumée, après un arrêt fait ailleurs
+    window.addEventListener("pageshow", function (event) {
+      try {
+        if (event.persisted && sessionStorage.getItem("off") === "1") location.reload();
+      } catch (e) { /* pas de mémoire : rien à rétablir */ }
+    });
   }
 
   // Thème clair ou sombre (par défaut), gardé pour la session
@@ -370,6 +383,8 @@
         var full = at === under.length && suggestion();
         block.textContent = (full || under).charAt(at) || "\u00a0";
         block.style.setProperty("--col", at);
+        // l'espacement des lettres peut être imposé par l'utilisateur (WCAG 1.4.12)
+        block.style.setProperty("--spacing", (parseFloat(window.getComputedStyle(input).letterSpacing) || 0) + "px");
         block.style.setProperty("--scroll", input.scrollLeft + "px");
       });
     }
@@ -382,6 +397,7 @@
 
     // Écran propre : il ne reste que l'invite. L'historique des commandes (↑) est conservé
     function clear() {
+      closeDash();
       wipe();
       main.classList.add("cleared");
       prompt.classList.remove("failed");
@@ -503,6 +519,8 @@
         input.value = "";
         refresh();
         run(button.getAttribute("data-run"));
+        // Le tableau de bord garde le focus qu'il vient de prendre
+        if (main.classList.contains("in-dash")) return;
         // Au tactile, ne pas ouvrir le clavier : le focus reste sur la page
         if (finePointer()) input.focus({ preventScroll: true });
         else fromCommand = false;
@@ -568,6 +586,13 @@
     };
   }
 
+  function screenBox(title) {
+    var box = element("div", "startup", "");
+    box.setAttribute("role", "main");
+    box.appendChild(element("h1", "visually-hidden", title));
+    return box;
+  }
+
   // L'arrêt défait le démarrage, dans l'ordre inverse
   function shutdownLines() {
     var lines = ["- :: Shutting down SagotOS 2.0"];
@@ -584,8 +609,10 @@
 
   // Écran éteint : un seul bouton au milieu, qui rejoue un démarrage neuf
   function showOff() {
-    var box = element("div", "startup", "");
+    var title = say2("Système éteint", "System off");
+    var box = screenBox(title);
     var start = element("button", "button primary startup-power", say2("Démarrer", "Start"));
+    document.title = title + " – Guillaume Sagot";
     start.type = "button";
     start.addEventListener("click", function () {
       try {
@@ -603,7 +630,7 @@
   function runShutdown() {
     try { sessionStorage.setItem("off", "1"); } catch (e) { /* un rechargement rallumera */ }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return showOff();
-    var box = element("div", "startup", "");
+    var box = screenBox(say2("Arrêt du système", "Shutting down"));
     var log = element("pre", "startup-log", "");
     var skip = element("button", "button startup-skip", say2("Passer", "Skip"));
     var lines = shutdownLines(), write = writer(log);
@@ -617,7 +644,6 @@
     skip.focus({ preventScroll: true });
     function finish() {
       timers.forEach(clearTimeout);
-      document.removeEventListener("keydown", onKey);
       box.remove();
       showOff();
     }
@@ -629,10 +655,9 @@
     timers.push(setTimeout(finish, 10000));
     // après la touche ou le clic qui a confirmé, pour qu'ils ne passent pas l'arrêt aussitôt
     timers.push(setTimeout(function () {
-      document.addEventListener("keydown", onKey);
+      box.addEventListener("keydown", onKey);
       box.addEventListener("click", finish);
     }, 0));
-    skip.addEventListener("click", finish);
   }
 
   // Confirmation avant de partir : un vrai dialogue (focus retenu, Échap), « Non » par défaut
@@ -653,6 +678,7 @@
     dialog.addEventListener("close", function () { dialog.remove(); });
     // Chiffres et flèches : dans le dialogue seulement (WCAG 2.1.4)
     dialog.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
       if (event.key === "1") yes.click();
       else if (event.key === "2") no.click();
       else if (/^Arrow/.test(event.key)) (document.activeElement === no ? yes : no).focus();
@@ -666,7 +692,7 @@
   // Journal de démarrage (4 s) puis écran GS (2,5 s). Plus de 5 s au total : un bouton,
   // une touche ou un clic le passent (WCAG 2.2.2)
   function runStartup() {
-    var box = element("div", "startup", "");
+    var box = screenBox(say2("Démarrage", "Starting up"));
     var log = element("pre", "startup-log", "");
     var splash = element("div", "startup-splash", "");
     var skip = element("button", "button startup-skip", say2("Passer", "Skip"));
@@ -696,14 +722,13 @@
     }
     function finish() {
       timers.forEach(clearTimeout);
-      document.removeEventListener("keydown", onKey);
       box.remove();
       root.removeAttribute("data-startup");
       window.scrollTo(0, 0);
       var next = document.querySelector(".setup-step:not([hidden]) button");
       if (next) next.focus({ preventScroll: true });
     }
-    document.addEventListener("keydown", onKey);
+    box.addEventListener("keydown", onKey);
     box.addEventListener("click", finish);
   }
 
@@ -753,6 +778,14 @@
         root.style.setProperty("--legal", (legal ? legal.offsetHeight : 0) + "px");
         root.style.setProperty("--footer", (footer.offsetHeight - (hidden || 0)) + "px");
       }).observe(footer);
+    }
+
+    // L'invite collée ne doit pas cacher l'élément qui reçoit le focus (WCAG 2.4.11)
+    var terminal = document.querySelector(".terminal");
+    if (terminal && window.ResizeObserver) {
+      new ResizeObserver(function () {
+        root.style.setProperty("--prompt", terminal.offsetHeight + "px");
+      }).observe(terminal);
     }
 
     document.querySelectorAll("[data-mail]").forEach(function (link) {

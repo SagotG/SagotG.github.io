@@ -260,3 +260,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Commande `shutdown` (ou `poweroff`) et bouton « I/O » dans l'en-tête (modes terminal et accessible).
 - Confirmation en capitales dans un dialogue, « Non » par défaut. Puis 10 s d'arrêt des services dans l'ordre inverse du démarrage, passables. Puis un seul bouton « Démarrer », qui rejoue le démarrage.
 - Éteint, le site le reste au rechargement de l'onglet. Mouvement réduit : écran éteint tout de suite.
+
+## 21. Corrections après revue (2026-12-14)
+
+- « Passer » une seule fois, lien direct mémorisé, tableau de bord quitté par `clear` et gardant le focus, confirmation de `theme` visible.
+- Accessibilité : focus jamais sous l'invite, bannière dégagée, espacement du texte, 7:1 au survol, contraste forcé, cibles de 24 px, `lang`, titre des écrans de démarrage et d'arrêt, touches uniques limitées au focus.

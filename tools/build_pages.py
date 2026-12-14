@@ -137,7 +137,7 @@ THEMES = [
         ("12.7", "Un lien d’évitement ou d’accès rapide à la zone de contenu principal est-il présent?", "Is there a skip link to the main content?", C, "« Aller au contenu », premier élément focalisable.", "“Skip to content”, first focusable element."),
         ("12.8", "L’ordre de tabulation est-il cohérent?", "Is the tab order coherent?", C, "", ""),
         ("12.9", "La navigation ne contient-elle pas de piège au clavier?", "Is navigation free of keyboard traps?", C, "", ""),
-        ("12.10", "Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?", "Can single-key keyboard shortcuts be controlled?", NA, "Aucun raccourci à une seule touche : les commandes se valident avec Entrée dans le champ.", "No single-key shortcut: commands are submitted with Enter inside the input."),
+        ("12.10", "Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?", "Can single-key keyboard shortcuts be controlled?", C, "Les raccourcis à une seule touche (lettres du tableau « tree », chiffres de l’assistant et de la confirmation d’arrêt, touche quelconque pour passer le démarrage ou l’arrêt) n’agissent que lorsque le focus est dans le composant.", "Single-key shortcuts (letters in the “tree” dashboard, digits in the setup assistant and shutdown confirmation, any key to skip startup or shutdown) only act while focus is inside the component."),
         ("12.11", "Les contenus additionnels apparaissant au survol, au focus ou à l’activation sont-ils atteignables au clavier?", "Are additional contents on hover, focus or activation keyboard reachable?", NA, "", ""),
     ]),
     ("Consultation", "Consultation", [
