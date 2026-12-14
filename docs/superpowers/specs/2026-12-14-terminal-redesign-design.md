@@ -233,3 +233,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - **Sombre** (par défaut), couleurs de Cursor, style plus sobre : onglets, filets pleins, boutons arrondis, invite dans un champ encadré. **Clair**, couleurs de Notion. Remplace la palette Night City (§12).
 - Effets d'écran : réduits à de fines lignes de balayage et au défaut de rafraîchissement, en thème sombre seulement. Halo, frange colorée et vignettage retirés.
 - Commandes `theme [clair|sombre]` et `lang [fr|en]` (sans argument : bascule), bouton « Thème clair » dans l'en-tête. Choix gardé pour la session.
+
+## 16. Glitch et cathodique renforcé (2026-12-14)
+
+- Thème sombre : retour du halo, de la frange de couleurs et des bords assombris ; lignes de balayage plus marquées. Bleu et gris secondaire éclaircis pour garder 7:1.
+- Le décrochage d'image devient un glitch : décalage de quelques pixels et séparation des couleurs, deux fois toutes les 6 s. Arrêté par le bouton « Scintillement ».

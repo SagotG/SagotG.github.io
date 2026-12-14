@@ -12,12 +12,12 @@
   --bg: #181818;
   --surface: #1F1F1F;
   --text: #E4E4E4;
-  --accent: #88C0D0;
-  --muted: #BDBDBD;
+  --accent: #9DD0DF;
+  --muted: #CECECE;
   --border: #707070;
   --rule: #2E2E2E;
   --error: #FFB4BC;
-  --scan: .08;
+  --scan: .15;
   --roll: .04;
   --radius: 6px;
   --measure: 46rem;
@@ -312,14 +312,22 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Allumage du tube : une seule fois, à partir du noir */
 @keyframes power-on { from { clip-path: inset(49.5% 0); } to { clip-path: inset(0); } }
 
-/* Écran cathodique, discret et réservé au thème sombre : lignes de balayage et allumage du tube.
-   Retiré en mode simple, à l'impression et en contraste forcé */
+/* Écran cathodique, thème sombre : lignes de balayage, bords assombris, halo du phosphore et frange de couleurs.
+   Tout est fixe. Retiré en mode simple, à l'impression et en contraste forcé */
 @media screen and (forced-colors: none) {
   [data-mode="boot"] body { animation: power-on .5s ease-out backwards; }
+  :root:not([data-mode="simple"]):not([data-theme="light"]) body {
+    text-shadow: 0 0 .35em color-mix(in srgb, currentColor 65%, transparent), 1px 0 rgb(255 0 90 / .35), -1px 0 rgb(0 240 255 / .35);
+  }
+  :root:not([data-mode="simple"]):not([data-theme="light"]) body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .85) 100%);
+  }
   :root:not([data-mode="simple"]):not([data-theme="light"]) body::after {
     content: ""; position: fixed; inset: 0; z-index: 20; pointer-events: none;
-    background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / var(--scan)) 2px 3px);
+    background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / var(--scan)) 2px 4px);
   }
+  :root:not([data-mode="simple"]) .site-footer, :root:not([data-mode="simple"]) .button.primary { text-shadow: none; }
 }
 
 /* Défaut de rafraîchissement des vieux écrans : bande qui descend, lignes qui rampent, décrochage bref.
@@ -338,20 +346,19 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
      Le « auto » sur html évite que le « clip » de body soit reporté sur la fenêtre */
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) { overflow-x: auto; }
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body { overflow-x: clip; }
-  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) main { animation: tear 7s steps(1) infinite; }
+  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) main { animation: tear 6s steps(1) infinite; }
   :root[data-refresh="on"]:not([data-mode="simple"]) .prompt input:focus ~ .cursor { animation: blink 1.06s steps(1) infinite; }
 }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes roll { from { transform: translateY(-20vh); } to { transform: translateY(110vh); } }
-@keyframes crawl { from { background-position: 0 0; } to { background-position: 0 3px; } }
-/* Décrochage de l'image : deux soubresauts brefs par cycle */
+@keyframes crawl { from { background-position: 0 0; } to { background-position: 0 4px; } }
+/* Glitch : deux soubresauts brefs par cycle, avec séparation des couleurs. Chaque étape fixe text-shadow,
+   sinon la précédente resterait */
 @keyframes tear {
-  0% { transform: none; }
-  91% { transform: translateX(4px) skewX(.6deg); }
-  92.5% { transform: translateX(-3px); }
-  94% { transform: none; }
-  97% { transform: translateY(2px); }
-  98% { transform: none; }
+  0%, 93%, 97.5% { transform: none; text-shadow: inherit; }
+  90% { transform: translateX(9px) skewX(.6deg); text-shadow: 4px 0 rgb(255 0 90 / .75), -4px 0 rgb(0 240 255 / .75); }
+  91.5% { transform: translateX(-7px); text-shadow: -4px 0 rgb(255 0 90 / .75), 4px 0 rgb(0 240 255 / .75); }
+  96% { transform: translate(4px, 2px) skewX(-.4deg); text-shadow: 3px 0 rgb(255 0 90 / .75), -3px 0 rgb(0 240 255 / .75); }
 }
 
 /* Démarrage et invite de commande */
