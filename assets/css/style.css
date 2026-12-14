@@ -281,7 +281,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Écran encore vide (aucune sortie) : l'invite est au milieu */
 @media screen {
   [data-mode="terminal"] main { display: flex; flex-direction: column; }
-  [data-mode="terminal"] main:not(:has(> section.current, .history > *, .log > p:not(.visually-hidden))) > .terminal { max-width: 56rem; margin-block: auto; }
+  [data-mode="terminal"] main:not(:has(> section.current, .history > *, .log > p:not(.visually-hidden))) > .terminal { margin-block: auto; }
 }
 
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
