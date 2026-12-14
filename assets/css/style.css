@@ -392,6 +392,17 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Curseur de shell : creux et fixe sans le focus, plein avec ; il défile avec la saisie, sans sortir du champ */
 .cursor { position: absolute; top: 0; bottom: 0; left: clamp(0px, calc(var(--col, 0) * 1ch - var(--scroll, 0px)), calc(100% - 1ch)); width: 1ch; overflow: hidden; white-space: pre; pointer-events: none; box-shadow: inset 0 0 0 1px var(--accent); color: transparent; text-shadow: none; }
 .prompt input:focus + .ghost + .cursor { background: var(--accent); color: var(--bg); }
+/* Commandes disponibles, sous la saisie vide */
+.commands { display: flex; flex-wrap: wrap; gap: .25rem .375rem; margin-top: .5rem; }
+.command { font: .8rem/1.4 var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: .1rem .45rem; cursor: pointer; white-space: nowrap; }
+.command:hover, .command:focus-visible { color: var(--text); background: var(--rule); }
+/* Petit écran : une seule ligne qui défile, l'invite reste basse */
+@media (max-width: 40rem) {
+  .commands { flex-wrap: nowrap; overflow-x: auto; padding: 3px; margin-top: .2rem; }
+  /* La liste tient lieu d'aide : l'indication reste lue, mais ne prend plus de ligne */
+  .prompt { padding: .35rem .6rem; }
+  .prompt .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 /* Écran trop bas (ou fort zoom) : rien ne reste collé */
 @media (max-height: 30rem) {
   .terminal, .site-footer { position: static; }

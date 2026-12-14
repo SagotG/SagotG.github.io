@@ -197,6 +197,8 @@
       var value = input.value, full = suggestion();
       input.classList.toggle("invalid", parseCommand(value, ids).type === "unknown");
       ghost.textContent = "";
+      var commands = prompt.querySelector(".commands");
+      if (commands) commands.hidden = value !== "";
       if (full) ghost.append(element("span", "typed", value), full.slice(value.length));
       placeCursor();
     }
@@ -323,6 +325,18 @@
     });
     // À l'arrivée dans le terminal, la saisie est prête comme dans un shell (pas sur un lien profond, ni au tactile)
     if (inTerminal() && !location.hash && finePointer()) input.focus({ preventScroll: true });
+
+    // Saisie vide : la liste des commandes, chacune exécutable d'un clic
+    var commands = element("div", "commands", "");
+    commands.setAttribute("role", "group");
+    commands.setAttribute("aria-label", log.getAttribute("data-commands"));
+    ids.concat(words).forEach(function (name) {
+      var button = element("button", "command", name);
+      button.type = "button";
+      button.setAttribute("data-run", name);
+      commands.appendChild(button);
+    });
+    prompt.appendChild(commands);
 
     // Boutons « Effacer » et « Recommencer » : la même chose que taper la commande
     document.querySelectorAll("[data-run]").forEach(function (button) {
