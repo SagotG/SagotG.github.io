@@ -226,3 +226,4 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - **Recommencer** (bouton, `reset`) : écran neuf avec la présentation, dossier `~`.
 - **Ctrl+C** sans sélection : abandonne la ligne. Avec une sélection, il copie.
 - L'historique des commandes (↑) est conservé. Ces raccourcis n'agissent que dans la saisie.
+- Les boutons Effacer, Recommencer et Scintillement sont dans l'en-tête (au démarrage, seul Scintillement y figure).

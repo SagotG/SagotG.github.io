@@ -148,7 +148,7 @@ THEMES = [
         ("13.5", "Chaque contenu cryptique a-t-il une alternative?", "Does each cryptic content have an alternative?", C, "Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.", "Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label."),
         ("13.6", "L’alternative de chaque contenu cryptique est-elle pertinente?", "Is the alternative of each cryptic content relevant?", C, "", ""),
         ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", C, "Aucun flash : les effets d’écran, y compris continus, ne changent que très faiblement la luminosité.", "No flash: screen effects, including continuous ones, change brightness only very slightly."),
-        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Les animations d’entrée durent 3 s au plus. Le défaut de rafraîchissement, continu, s’arrête avec le bouton « Scintillement » du pied de page. Tout est désactivé par la préférence de mouvement réduit.", "Entry animations last 3 s at most. The continuous screen refresh effect is stopped with the “Flicker” button in the footer. Everything is disabled by the reduced motion preference."),
+        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Les animations d’entrée durent 3 s au plus. Le défaut de rafraîchissement, continu, s’arrête avec le bouton « Scintillement » de l’en-tête. Tout est désactivé par la préférence de mouvement réduit.", "Entry animations last 3 s at most. The continuous screen refresh effect is stopped with the “Flicker” button in the header. Everything is disabled by the reduced motion preference."),
         ("13.9", "Le contenu est-il consultable quelle que soit l’orientation de l’écran?", "Is content viewable in any screen orientation?", C, "", ""),
         ("13.10", "Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?", "Are complex-gesture features usable with a simple gesture?", NA, "", ""),
         ("13.11", "Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?", "Can single-pointer actions be cancelled?", C, "Éléments natifs, activation au relâchement.", "Native elements, activated on release."),
@@ -241,6 +241,7 @@ def header_block(lang, page_dir, other_dir):
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="refresh-toggle" aria-pressed="false" hidden>{t['refresh']}</button>
       <p class="lang-switch"><a href="{rel(page_dir, other_dir)}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other']}<span class="visually-hidden">{t['other_hidden']}</span></a></p>
     </div>
   </div>
@@ -257,7 +258,6 @@ def footer_block(lang, page_dir, current=None):
     <ul class="footer-links" aria-label="{t['footer_label']}">
       {item(t['a11y_dir'], t['footer_a11y'])}
       {item(t['map_dir'], t['footer_map'])}
-      <li><button type="button" class="refresh-toggle" aria-pressed="false" hidden>{t['refresh']}</button></li>
     </ul>
     <p>{t['footer_note']}</p>
   </div>

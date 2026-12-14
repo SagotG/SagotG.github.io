@@ -240,7 +240,7 @@
       refresh();
     });
     // Boutons « Effacer » et « Recommencer » : la même chose que taper la commande
-    prompt.querySelectorAll("[data-run]").forEach(function (button) {
+    document.querySelectorAll("[data-run]").forEach(function (button) {
       button.addEventListener("click", function () {
         input.value = "";
         refresh();

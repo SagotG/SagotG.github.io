@@ -21,8 +21,8 @@
 <meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script src="../assets/js/commands.js" integrity="sha384-K32Sp/SIBsNlHxVuRX/e4ZYRozTPfpmupzCgrBOxBXk7GCZjB8iVRSLLzj+RJu2q" crossorigin="anonymous"></script>
-<script src="../assets/js/site.js" integrity="sha384-hzzwbxV/2EyyyRIczbR49za0l5DZ3K1wLOIChU3bqNQYkQWlsLkM5rCNHEzI0vGQ" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-nQmuIyUDGrHeeeqMeHzAJd4q/v3y+U0GQ0+iRPU8DgDUbK3JRJJFNYXw9dq/FKHb" crossorigin="anonymous">
+<script src="../assets/js/site.js" integrity="sha384-0jtkB/Tyu9TJ+IlHn3/5e+srvxJNbYAaVK9IjlDPxHGWnf8buemf948sdtFvelp8" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-DzXEQrYBgntEt2OkZrAJ4ym7Z110Mr/jN0NcrGzuYvMHd3LBU2ynzu4aVG7P4Amr" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -42,6 +42,9 @@
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="mode-button" data-run="clear">Clear</button>
+      <button type="button" class="mode-button" data-run="reset">Restart</button>
+      <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button>
       <button type="button" class="mode-button" data-set-mode="simple">Simple mode</button>
       <button type="button" class="mode-button" data-set-mode="terminal">Terminal mode</button>
       <p class="lang-switch"><a href="../" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
@@ -260,10 +263,6 @@
     <form class="prompt">
       <label for="cmd"><span class="user">visitor@sagot</span> <span class="path">~</span> <span class="hint">Command (help for the list)</span></label>
       <span class="line"><span class="arrow" aria-hidden="true">❯</span><span class="field"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ghost" aria-hidden="true"></span></span></span>
-      <span class="prompt-tools">
-        <button type="button" class="button" data-run="clear">Clear</button>
-        <button type="button" class="button" data-run="reset">Restart</button>
-      </span>
     </form>
   </div>
 </main>
@@ -273,7 +272,6 @@
     <ul class="footer-links" aria-label="Footer links">
       <li><a href="../en/accessibility/">Accessibility: under review</a></li>
       <li><a href="../en/site-map/">Site map</a></li>
-      <li><button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button></li>
     </ul>
     <p>© 2026 Guillaume Sagot. Static site, no cookies, no tracking.</p>
   </div>

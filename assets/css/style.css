@@ -189,8 +189,12 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .boot, .terminal, .history, .log, .echo, .mode-button, .banner { display: none; }
 @media screen {
   [data-mode="boot"] .boot { display: block; }
-  [data-mode="boot"] .site-header, [data-mode="boot"] main > section { display: none; }
+  [data-mode="boot"] main > section { display: none; }
+  /* Au démarrage, l'en-tête ne garde que le bouton d'arrêt du scintillement, qui tourne déjà */
+  [data-mode="boot"] .site-nav, [data-mode="boot"] .lang-switch { display: none; }
+  [data-mode="boot"] .site-header { border-bottom: 0; }
   [data-mode="terminal"] :is(.terminal, .history, .log, .echo) { display: block; }
+  [data-mode="terminal"] .mode-button[data-run],
   [data-mode="terminal"] .mode-button[data-set-mode="simple"],
   [data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
   [data-mode="terminal"] main > section:not(.current) { display: none; }
@@ -302,7 +306,6 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .prompt .path { color: var(--text); }
 .prompt .hint { margin-left: 1rem; font-size: .85em; }
 .prompt .line { display: flex; gap: .5rem; align-items: center; }
-.prompt-tools { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85em; }
 .prompt .arrow { color: var(--accent); }
 .prompt.failed .arrow { color: var(--error); }
 .prompt .field { position: relative; flex: 1; min-width: 0; }
