@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Logos générés à jour
+        run: python3 tools/gen_logos.py && git diff --exit-code assets/js/logos.js
       - name: Empreintes SRI à jour
         run: python3 tools/sri.py --check
       - name: Tests des commandes et des contrastes

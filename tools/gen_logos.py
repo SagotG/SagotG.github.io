@@ -1,0 +1,159 @@
+"""Dessine les logos des technologies en blocs de caractères colorés et écrit assets/js/logos.js.
+Chaque logo est décrit par des formes dans un carré 0..100 ; une case de texte vaut 2 x 2 points."""
+import math
+import pathlib
+
+COLS, ROWS = 24, 12
+QUADRANTS = " ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█"  # masque : haut-gauche 1, haut-droit 2, bas-gauche 4, bas-droit 8
+
+
+def poly(color, *points):
+    def hit(x, y):
+        inside = False
+        for (x1, y1), (x2, y2) in zip(points, points[1:] + points[:1]):
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+        return inside
+    return color, hit
+
+
+def oval(color, cx, cy, rx, ry, angle=0, hole=0.0):
+    """Ellipse, éventuellement inclinée ; hole > 0 en fait un anneau (proportion évidée)."""
+    a = math.radians(angle)
+
+    def hit(x, y):
+        dx, dy = x - cx, y - cy
+        u, v = dx * math.cos(a) + dy * math.sin(a), -dx * math.sin(a) + dy * math.cos(a)
+        r = math.hypot(u / rx, v / ry)
+        return hole <= r <= 1
+    return color, hit
+
+
+def stroke(color, width, *points):
+    def hit(x, y):
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            dx, dy = x2 - x1, y2 - y1
+            t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+            if math.hypot(x - x1 - t * dx, y - y1 - t * dy) <= width / 2:
+                return True
+        return False
+    return color, hit
+
+
+def rect(color, x, y, w, h):
+    return poly(color, (x, y), (x + w, y), (x + w, y + h), (x, y + h))
+
+
+WHITE = "#FFFFFF"
+
+LOGOS = {
+    "angular": ("Angular", [
+        poly("#DD0031", (50, 0), (98, 17), (90, 78), (50, 100), (10, 78), (2, 17)),
+        poly("#C3002F", (50, 0), (98, 17), (90, 78), (50, 100)),
+        poly(WHITE, (50, 10), (21, 76), (33, 76), (50, 34), (67, 76), (79, 76)),
+        rect(WHITE, 36, 54, 28, 10),
+    ]),
+    "react": ("React", [
+        oval("#61DAFB", 50, 50, 50, 20, 0, .76),
+        oval("#61DAFB", 50, 50, 50, 20, 60, .76),
+        oval("#61DAFB", 50, 50, 50, 20, 120, .76),
+        oval("#61DAFB", 50, 50, 10, 10),
+    ]),
+    "typescript": ("TypeScript", [
+        rect("#3178C6", 0, 0, 100, 100),
+        rect(WHITE, 14, 46, 36, 10), rect(WHITE, 27, 46, 10, 46),
+        stroke(WHITE, 9, (86, 52), (64, 52), (60, 62), (66, 69), (80, 72), (86, 79), (81, 88), (58, 88)),
+    ]),
+    "nestjs": ("NestJS", [
+        oval("#E0234E", 50, 60, 42, 40),
+        poly("#E0234E", (22, 34), (30, 2), (46, 24)),
+        poly("#E0234E", (44, 24), (66, 0), (66, 30)),
+        poly("#E0234E", (62, 26), (92, 12), (86, 46)),
+        stroke(WHITE, 8, (32, 80), (32, 44), (64, 78), (64, 42)),
+    ]),
+    "spring": ("Spring Boot", [
+        oval("#6DB33F", 50, 50, 50, 50),
+        poly("#FFFFFF", (22, 72), (24, 46), (40, 32), (62, 30), (80, 16), (84, 46), (74, 68), (54, 78), (34, 78), (22, 88)),
+        stroke("#6DB33F", 7, (24, 84), (46, 66), (68, 50)),
+    ]),
+    "azure": ("Azure", [
+        poly("#0062AD", (34, 6), (64, 6), (32, 96), (0, 86)),
+        poly("#0078D4", (30, 64), (68, 64), (84, 94), (44, 80)),
+        poly("#3CA5E8", (38, 6), (66, 6), (100, 90), (86, 96), (46, 56), (60, 42)),
+    ]),
+    "node": ("Node.js", [
+        poly("#5FA04E", (50, 0), (94, 25), (94, 75), (50, 100), (6, 75), (6, 25)),
+        stroke(WHITE, 9, (44, 34), (44, 68), (36, 74), (24, 68)),
+        stroke(WHITE, 9, (78, 36), (60, 36), (56, 45), (63, 52), (74, 55), (79, 63), (73, 72), (56, 72)),
+    ]),
+    "go": ("Go", [
+        stroke("#00ADD8", 7, (4, 34), (26, 34)), stroke("#00ADD8", 7, (0, 50), (22, 50)),
+        stroke("#00ADD8", 7, (10, 66), (24, 66)),
+        oval("#00ADD8", 47, 50, 19, 23, 0, .55), rect("#00ADD8", 47, 46, 19, 11),
+        oval("#00ADD8", 81, 50, 19, 23, 0, .52),
+    ]),
+    "postgresql": ("PostgreSQL", [
+        oval("#336791", 30, 40, 27, 34), oval("#336791", 66, 36, 32, 34),
+        oval("#336791", 48, 32, 30, 31),
+        poly("#336791", (34, 52), (68, 52), (66, 90), (54, 100), (42, 94), (40, 72)),
+        stroke(WHITE, 5, (30, 14), (26, 40), (34, 66), (46, 62)),
+        stroke(WHITE, 5, (60, 12), (74, 30), (68, 54), (86, 70), (96, 66)),
+        stroke(WHITE, 5, (52, 40), (52, 86)),
+        oval(WHITE, 40, 34, 4, 4), oval(WHITE, 66, 32, 4, 4),
+    ]),
+    "docker": ("Docker", [
+        *[rect("#2496ED", x, y, 11, 11) for x, y in ((17, 40), (30, 40), (43, 40), (56, 40), (30, 27), (43, 27), (56, 27), (56, 14))],
+        poly("#2496ED", (2, 54), (76, 54), (80, 40), (87, 46), (98, 47), (93, 58), (84, 60), (74, 80), (54, 90), (28, 90), (10, 76)),
+        oval(WHITE, 24, 68, 4, 4),
+    ]),
+}
+
+
+def color_at(shapes, x, y):
+    for color, hit in reversed(shapes):
+        if hit(x, y):
+            return color
+    return None
+
+
+def dot(shapes, col, row):
+    """Couleur majoritaire d'un point (quart de case), sur 9 échantillons."""
+    samples = [color_at(shapes, (col + (i + .5) / 3) * 100 / (COLS * 2), (row + (j + .5) / 3) * 100 / (ROWS * 2))
+               for i in range(3) for j in range(3)]
+    return max(dict.fromkeys(samples), key=samples.count)
+
+
+def render(shapes):
+    keys, art, fg, bg = {}, [], [], []
+    for row in range(ROWS):
+        line, ink, paper = "", "", ""
+        for col in range(COLS):
+            dots = [dot(shapes, col * 2 + dx, row * 2 + dy) for dy in (0, 1) for dx in (0, 1)]
+            # Deux teintes au plus par case : celle du caractère et celle du fond
+            tones = sorted(dict.fromkeys(dots), key=lambda c: (c is not None, dots.count(c)), reverse=True)
+            front = tones[0]
+            back = next((c for c in tones[1:]), None)
+            mask = sum(1 << i for i, c in enumerate(dots) if front and c != back)
+            line += QUADRANTS[mask]
+            ink += keys.setdefault(front, "abcdefg"[len(keys)]) if front else " "
+            paper += keys.setdefault(back, "abcdefg"[len(keys)]) if back else " "
+        art.append(line), fg.append(ink), bg.append(paper)
+    return {k: c for c, k in keys.items()}, art, fg, bg
+
+
+def main():
+    out = ["// Généré par tools/gen_logos.py : ne pas modifier à la main.",
+           "// Logos en blocs colorés, affichés à côté de chaque expérience (décoratifs : le texte cite déjà les technologies).",
+           "(function (global) {", '  "use strict";', "  global.LOGOS = {"]
+    for key, (name, shapes) in LOGOS.items():
+        colors, art, fg, bg = render(shapes)
+        quote = lambda rows: "[" + ", ".join(f'"{r}"' for r in rows) + "]"
+        out += [f"    {key}: {{ name: \"{name}\",",
+                "      colors: { " + ", ".join(f'{k}: "{c}"' for k, c in colors.items()) + " },",
+                f"      art: {quote(art)},", f"      fg: {quote(fg)},", f"      bg: {quote(bg)} }},"]
+    out += ["  };", "})(globalThis);", ""]
+    (pathlib.Path(__file__).resolve().parent.parent / "assets/js/logos.js").write_text("\n".join(out), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

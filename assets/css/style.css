@@ -157,9 +157,10 @@ ul { list-style-type: "- "; }
     display: flex; float: right; width: 50%; flex-wrap: wrap; align-content: flex-start; gap: 1.25rem 2rem;
     font-family: var(--mono); color: var(--accent);
   }
-  .logo { width: 17ch; text-align: center; font-size: .8rem; }
-  .logo pre { margin: 0 0 .25rem; font: inherit; line-height: 1.15; text-align: left; min-height: 8lh; display: flex; flex-direction: column; justify-content: flex-end; white-space: pre; }
-  .logo span { color: var(--muted); }
+  .logo { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: .7rem; }
+  /* Couleurs officielles des logos : ni halo ni décalage, qui les brouilleraient */
+  .logo pre { margin: 0; width: 24ch; font: inherit; line-height: 1.15; white-space: pre; text-shadow: none; forced-color-adjust: none; }
+  .logo > span { color: var(--muted); font-size: .8rem; }
 }
 
 /* Pages annexes : déclaration d'accessibilité et plan du site */

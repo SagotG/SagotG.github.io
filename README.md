@@ -14,6 +14,7 @@ Les pages annexes (déclaration d'accessibilité, plan du site) sont générées
 Après toute modification des pages ou de `assets/`, régénérer puis mettre à jour les empreintes SRI :
 
 ```sh
+python3 tools/gen_logos.py      # logos colorés (assets/js/logos.js)
 python3 tools/build_pages.py
 python3 tools/sri.py
 node --test tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs

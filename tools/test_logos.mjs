@@ -13,14 +13,17 @@ test("les deux langues affichent les mêmes logos, tous dessinés", () => {
   for (const key of Object.values(fr).flat()) assert.ok(LOGOS[key], "logo absent : " + key);
 });
 
-test("les logos tiennent dans leur case et n'utilisent que des glyphes de la police", () => {
-  for (const [key, { name, art }] of Object.entries(LOGOS)) {
+test("les logos sont pleins, en couleur, et tiennent dans leur case", () => {
+  for (const [key, { name, colors, art, fg, bg }] of Object.entries(LOGOS)) {
     assert.ok(name, key);
-    const lines = art.split("\n");
-    assert.ok(lines.length <= 8, key + " : trop haut");
-    for (const l of lines) {
-      assert.ok([...l].length <= 16, key + " : trop large");
-      assert.match(l, /^[\x20-\x7E─-▟]*$/, key + " : glyphe hors police");
-    }
+    assert.ok(art.length <= 12, key + " : trop haut");
+    assert.deepEqual([fg.length, bg.length], [art.length, art.length], key);
+    art.forEach((line, i) => {
+      assert.ok([...line].length <= 24, key + " : trop large");
+      assert.deepEqual([fg[i].length, bg[i].length], [[...line].length, [...line].length], key + " : couleurs décalées");
+      assert.match(line, /^[ ▀-▟]*$/, key + " : blocs seulement");
+      for (const c of fg[i] + bg[i]) assert.ok(c === " " || /^#[0-9A-F]{6}$/.test(colors[c]), key + " : couleur inconnue " + c);
+    });
+    assert.ok(art.join("").replaceAll(" ", "").length >= 40, key + " : pas assez plein");
   }
 });

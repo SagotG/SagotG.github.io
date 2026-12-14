@@ -37,13 +37,31 @@
     var current = null, echo = null, line = null;
     var history = [], cursor = 0, draft = "", fromCommand = false;
 
+    // Un span par suite de cases de même couleur ; style posé par le CSSOM, permis par la CSP
+    function drawing(logo) {
+      var pre = element("pre", "", "");
+      logo.art.forEach(function (line, row) {
+        var cells = Array.from(line), start = 0;
+        for (var i = 1; i <= cells.length; i++) {
+          if (i < cells.length && logo.fg[row][i] === logo.fg[row][start] && logo.bg[row][i] === logo.bg[row][start]) continue;
+          var run = element("span", "", cells.slice(start, i).join(""));
+          run.style.color = logo.colors[logo.fg[row][start]] || "";
+          run.style.backgroundColor = logo.colors[logo.bg[row][start]] || "";
+          pre.appendChild(run);
+          start = i;
+        }
+        pre.append("\n");
+      });
+      return pre;
+    }
+
     // Logos ASCII des technologies citées par chaque poste (affichés sur grand écran, voir le CSS)
     document.querySelectorAll("article[data-logos]").forEach(function (job) {
       var box = element("div", "logos", "");
       box.setAttribute("aria-hidden", "true");
       job.getAttribute("data-logos").split(" ").forEach(function (key) {
         var figure = element("div", "logo", "");
-        figure.append(element("pre", "", LOGOS[key].art), element("span", "", LOGOS[key].name));
+        figure.append(drawing(LOGOS[key]), element("span", "", LOGOS[key].name));
         box.appendChild(figure);
       });
       job.prepend(box);
