@@ -19,19 +19,23 @@ function ratio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-test("contrastes, y compris sous les lignes de balayage de l'écran cathodique", () => {
-  const p = palette(":root");
+const THEMES = [":root", ':root[data-theme="light"]'];
+const shade = (hex, f) => "#" + [1, 3, 5].map((i) => Math.round(f(parseInt(hex.slice(i, i + 2), 16))).toString(16).padStart(2, "0")).join("");
+
+test("contrastes des deux thèmes, y compris sous les lignes de balayage (thème sombre)", () => {
   const alpha = Number(/--scan:\s*([\d.]+)/.exec(css)?.[1]);
   assert.ok(alpha > 0, "--scan absent");
-  const dim = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
-  for (const fg of ["text", "accent", "muted", "error"]) {
+  for (const theme of THEMES) {
+    const p = palette(theme);
+    const dim = (hex) => (theme === ":root" ? shade(hex, (c) => c * (1 - alpha)) : hex);
     for (const bg of ["bg", "surface"]) {
-      assert.ok(ratio(p[fg], p[bg]) >= 7, `--${fg} sur --${bg}`);
-      assert.ok(ratio(dim(p[fg]), dim(p[bg])) >= 7, `--${fg} sur --${bg}, sous une ligne de balayage`);
+      for (const fg of ["text", "accent", "muted", "error"]) {
+        assert.ok(ratio(p[fg], p[bg]) >= 7, `${theme} --${fg} sur --${bg}`);
+        assert.ok(ratio(dim(p[fg]), dim(p[bg])) >= 7, `${theme} --${fg} sur --${bg}, sous une ligne de balayage`);
+      }
+      assert.ok(ratio(p.border, p[bg]) >= 3, `${theme} --border sur --${bg}`);
     }
   }
-  assert.ok(ratio(p.border, p.bg) >= 3, "--border sur --bg");
-  assert.doesNotMatch(css, /data-theme/);
 });
 
 test("une animation en boucle n'existe que si son bouton d'arrêt est actif", () => {
@@ -52,7 +56,7 @@ test("contrastes sous la bande de rafraîchissement", () => {
 
 test("contraste des bordures annoncé dans la déclaration", () => {
   const announced = /au moins ([\d,]+):1\.", "Borders and focus/.exec(readFileSync(new URL("build_pages.py", import.meta.url), "utf8"))[1];
-  for (const selector of [":root"]) {
+  for (const selector of THEMES) {
     const p = palette(selector);
     for (const bg of ["bg", "surface"]) assert.ok(ratio(p.border, p[bg]) >= Number(announced.replace(",", ".")), `${selector} --border sur --${bg}`);
   }

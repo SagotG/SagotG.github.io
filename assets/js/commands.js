@@ -9,6 +9,12 @@
     ["fastfetch", "home"], ["reset", "home"],
   ]);
 
+  // Commandes à argument facultatif : sans argument, on bascule
+  var OPTIONS = {
+    theme: new Map([["clair", "light"], ["light", "light"], ["sombre", "dark"], ["dark", "dark"]]),
+    lang: new Map([["fr", "fr"], ["francais", "fr"], ["french", "fr"], ["en", "en"], ["anglais", "en"], ["english", "en"]]),
+  };
+
   global.parseCommand = function (input, ids) {
     var word = input.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
     if (!word) return { type: "empty" };
@@ -17,6 +23,12 @@
     if (shell) {
       if (shell[1] === "cd" && (!shell[2] || shell[2] === "~" || shell[2] === "..")) return { type: "home" };
       word = shell[2] || "";
+    }
+    var option = !shell && /^(theme|lang|langue)(?:\s+(.*))?$/.exec(word);
+    if (option) {
+      var type = option[1] === "theme" ? "theme" : "lang";
+      var value = option[2] ? OPTIONS[type].get(option[2]) : null;
+      return value === undefined ? { type: "unknown" } : { type: type, value: value };
     }
     var id = /^[1-9]$/.test(word) ? ids[word - 1] : ids.includes(word) ? word : null;
     if (id) return { type: "section", id: id };

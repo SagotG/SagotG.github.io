@@ -20,7 +20,7 @@ test("commandes FR et EN", () => {
 });
 
 test("saisies inconnues", () => {
-  for (const input of ["theme", "thème", "0", "8", "01", "sudo", "<img>", "constructor", "__proto__"]) {
+  for (const input of ["0", "8", "01", "sudo", "<img>", "constructor", "__proto__"]) {
     assert.equal(run(input).type, "unknown", input);
   }
 });
@@ -49,4 +49,14 @@ test("suggestion à la fish : premier mot qui commence par la saisie", () => {
   assert.equal(suggest("co", words), "contact");
   assert.equal(suggest("cd form", words), "cd formation");
   for (const input of ["", "zzz", "experience", "cd ", "cd"]) assert.equal(suggest(input, words), null, input);
+});
+
+test("thème et langue", () => {
+  const ids = ["profil", "langues"];
+  for (const [input, want] of [["theme", { type: "theme", value: null }], ["Thème clair", { type: "theme", value: "light" }],
+    ["theme dark", { type: "theme", value: "dark" }], ["lang", { type: "lang", value: null }], ["lang en", { type: "lang", value: "en" }],
+    ["langue français", { type: "lang", value: "fr" }], ["theme rose", { type: "unknown" }], ["lang de", { type: "unknown" }],
+    ["cd theme", { type: "unknown" }], ["langues", { type: "section", id: "langues" }]]) {
+    assert.deepEqual(parseCommand(input, ids), want, input);
+  }
 });

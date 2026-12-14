@@ -227,3 +227,9 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - **Ctrl+C** sans sélection : abandonne la ligne. Avec une sélection, il copie.
 - L'historique des commandes (↑) est conservé. Ces raccourcis n'agissent que dans la saisie.
 - Les boutons Effacer, Recommencer et Scintillement sont dans l'en-tête (au démarrage, seul Scintillement y figure).
+
+## 15. Thèmes et langue (2026-12-14)
+
+- **Sombre** (par défaut), couleurs de Cursor, style plus sobre : onglets, filets pleins, boutons arrondis, invite dans un champ encadré. **Clair**, couleurs de Notion. Remplace la palette Night City (§12).
+- Effets d'écran : réduits à de fines lignes de balayage et au défaut de rafraîchissement, en thème sombre seulement. Halo, frange colorée et vignettage retirés.
+- Commandes `theme [clair|sombre]` et `lang [fr|en]` (sans argument : bascule), bouton « Thème clair » dans l'en-tête. Choix gardé pour la session.

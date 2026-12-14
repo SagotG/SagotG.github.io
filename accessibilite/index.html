@@ -16,10 +16,10 @@
 <meta property="og:title" content="Déclaration d’accessibilité | Guillaume SAGOT">
 <meta property="og:url" content="https://sagotg.github.io/accessibilite/">
 <meta property="og:locale" content="fr_CA">
-<meta name="theme-color" content="#0A0A12">
+<meta name="theme-color" content="#181818">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script src="../assets/js/site.js" integrity="sha384-2etGTekB5ES3CTSl9xAYQgT/MoZoCaGZYZrj2sIRFQvMTVz/5wQjlWVFpJnQNYxh" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-6Q6TvZOhPjZ+hvE+S3cMQGbdX2AgM7hdvEahr6CU8kNSNYEjNo/IvbcA93JIgujc" crossorigin="anonymous">
+<script src="../assets/js/site.js" integrity="sha384-DALfT3G30ylNo4R8U+s9rz5OzJ1L+hetIwYwiCWEyMpx+tIPohyfRWxp+9JttEAV" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-bIq34eBv5qbebNrWpPsjwEED2xM5LUuLfsPr/s+Pq+HuFdEYRagpZFzXsutAeu6K" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -39,6 +39,7 @@
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Thème clair</button>
       <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Scintillement</button>
       <p class="lang-switch"><a href="../en/accessibility/" hreflang="en-CA" lang="en-CA">English<span class="visually-hidden"> version</span></a></p>
     </div>
@@ -161,9 +162,9 @@
         <caption class="visually-hidden">Thématique 3 : Couleurs</caption>
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; la catégorie courante est marquée d’un « * » et une commande inconnue est soulignée et signalée par un message.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, y compris sous les lignes de balayage de l’effet d’écran cathodique.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures et contour de focus : au moins 3,6:1.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; l’onglet courant est encadré et une commande inconnue est soulignée et signalée par un message.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, dans les thèmes sombre et clair, y compris sous les lignes de balayage.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures et contour de focus : au moins 3:1.</p></td><td class="result-c">Conforme</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="thematique-4"><h3>Thématique 4 : Multimédia</h3><a class="anchor" href="#thematique-4"><span class="visually-hidden">Lien vers la thématique 4, Multimédia</span></a></div>

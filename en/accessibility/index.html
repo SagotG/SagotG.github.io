@@ -16,10 +16,10 @@
 <meta property="og:title" content="Accessibility statement | Guillaume SAGOT">
 <meta property="og:url" content="https://sagotg.github.io/en/accessibility/">
 <meta property="og:locale" content="en_CA">
-<meta name="theme-color" content="#0A0A12">
+<meta name="theme-color" content="#181818">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<script src="../../assets/js/site.js" integrity="sha384-2etGTekB5ES3CTSl9xAYQgT/MoZoCaGZYZrj2sIRFQvMTVz/5wQjlWVFpJnQNYxh" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-6Q6TvZOhPjZ+hvE+S3cMQGbdX2AgM7hdvEahr6CU8kNSNYEjNo/IvbcA93JIgujc" crossorigin="anonymous">
+<script src="../../assets/js/site.js" integrity="sha384-DALfT3G30ylNo4R8U+s9rz5OzJ1L+hetIwYwiCWEyMpx+tIPohyfRWxp+9JttEAV" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-bIq34eBv5qbebNrWpPsjwEED2xM5LUuLfsPr/s+Pq+HuFdEYRagpZFzXsutAeu6K" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -39,6 +39,7 @@
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Light theme</button>
       <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button>
       <p class="lang-switch"><a href="../../accessibilite/" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
     </div>
@@ -163,9 +164,9 @@
         <caption class="visually-hidden">Topic 3: Colours</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the current category is marked with a “*” and an unknown command is underlined and reported in a message.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, including under the scan lines of the CRT effect.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Borders and focus outline: at least 3.6:1.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the current tab is outlined and an unknown command is underlined and reported in a message.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, in both the dark and light themes, including under the scan lines.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Borders and focus outline: at least 3:1.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="topic-4"><h3>Topic 4: Multimedia</h3><a class="anchor" href="#topic-4"><span class="visually-hidden">Link to topic 4, Multimedia</span></a></div>

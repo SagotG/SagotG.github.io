@@ -12,6 +12,21 @@
   }
   if (isHome) root.setAttribute("data-mode", initialMode(readMode(), location.hash));
 
+  // Thème clair ou sombre (par défaut), gardé pour la session
+  function setTheme(theme) {
+    if (theme === "light") root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "light" ? "#FFFFFF" : "#181818");
+    var toggle = document.querySelector(".theme-toggle");
+    if (toggle) toggle.setAttribute("aria-pressed", String(theme === "light"));
+    try { sessionStorage.setItem("theme", theme); } catch (e) { /* le choix vaut pour la page */ }
+  }
+  function readTheme() {
+    try { return sessionStorage.getItem("theme") === "light" ? "light" : "dark"; } catch (e) { return "dark"; }
+  }
+  setTheme(readTheme());
+
   // Adresse encodée (XOR puis base64) : illisible dans le code source pour un robot
   function decode(encoded) {
     var key = "gs", raw = atob(encoded), out = "";
@@ -219,6 +234,14 @@
       window.scrollTo(0, 0);
     }
 
+    // Même section dans l'autre langue : les identifiants diffèrent, on les fait correspondre par rang
+    function switchLanguage(value) {
+      if (value === root.lang.slice(0, 2)) return say(log.getAttribute("data-same-lang"));
+      var at = current ? ids.indexOf(current.id) : -1;
+      var hash = at < 0 ? "" : "#" + log.getAttribute("data-other-ids").split(" ")[at];
+      location.href = document.querySelector(".lang-switch a").getAttribute("href") + hash;
+    }
+
     function run(text) {
       var command = parseCommand(text, ids);
       if (command.type === "empty") return;
@@ -237,6 +260,12 @@
       }
       if (command.type === "simple") return setMode("simple");
       say("❯ " + text);
+      if (command.type === "theme") {
+        var theme = command.value || (root.getAttribute("data-theme") === "light" ? "dark" : "light");
+        setTheme(theme);
+        return say(log.getAttribute("data-" + theme));
+      }
+      if (command.type === "lang") return switchLanguage(command.value);
       if (command.type === "help") say(message("help"));
       else if (command.type === "email") location.href = "mailto:" + decode(document.querySelector("[data-mail]").getAttribute("data-mail"));
       else say(message("unknown", text));
@@ -333,6 +362,15 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (isHome) setupTerminal();
+    var themeToggle = document.querySelector(".theme-toggle");
+    if (themeToggle) {
+      setTheme(readTheme());
+      themeToggle.hidden = false;
+      themeToggle.addEventListener("click", function () {
+        setTheme(root.getAttribute("data-theme") === "light" ? "dark" : "light");
+      });
+    }
+
     // Défaut de rafraîchissement : actif par défaut, arrêt gardé pour la session
     var refresh = document.querySelector(".refresh-toggle");
     if (refresh) {

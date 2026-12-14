@@ -30,9 +30,9 @@ THEMES = [
         ("2.2", "Chaque titre de cadre est-il pertinent?", "Is each frame title relevant?", NA, "", ""),
     ]),
     ("Couleurs", "Colours", [
-        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; la catégorie courante est marquée d’un « * » et une commande inconnue est soulignée et signalée par un message.", "Links are underlined; the current category is marked with a “*” and an unknown command is underlined and reported in a message."),
-        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, y compris sous les lignes de balayage de l’effet d’écran cathodique.", "All text exceeds 7:1, including under the scan lines of the CRT effect."),
-        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures et contour de focus : au moins 3,6:1.", "Borders and focus outline: at least 3.6:1."),
+        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; l’onglet courant est encadré et une commande inconnue est soulignée et signalée par un message.", "Links are underlined; the current tab is outlined and an unknown command is underlined and reported in a message."),
+        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, dans les thèmes sombre et clair, y compris sous les lignes de balayage.", "All text exceeds 7:1, in both the dark and light themes, including under the scan lines."),
+        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures et contour de focus : au moins 3:1.", "Borders and focus outline: at least 3:1."),
     ]),
     ("Multimédia", "Multimedia", [
         (f"4.{i}", fr, en, NA, "Aucun média audio ou vidéo." if i == 1 else "", "No audio or video media." if i == 1 else "")
@@ -172,7 +172,7 @@ L = {
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
         nav=[("", "Accueil"), ("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("langues", "Langues"), ("interets", "Intérêts"), ("contact", "Contact")],
         footer_a11y=f"Accessibilité : {STATUS_FR}",
-        footer_map="Plan du site", refresh="Scintillement", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
+        footer_map="Plan du site", refresh="Scintillement", theme="Thème clair", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
         a11y_dir="accessibilite/", map_dir="plan-du-site/", home="",
     ),
@@ -180,7 +180,7 @@ L = {
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
         nav=[("", "Home"), ("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("languages", "Languages"), ("interests", "Interests"), ("contact", "Contact")],
         footer_a11y=f"Accessibility: {STATUS_EN}",
-        footer_map="Site map", refresh="Flicker", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
+        footer_map="Site map", refresh="Flicker", theme="Light theme", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
         a11y_dir="en/accessibility/", map_dir="en/site-map/", home="en/",
     ),
@@ -219,7 +219,7 @@ def head_block(lang, page_dir, other_dir, title, desc):
 <meta property="og:title" content="{title}">
 <meta property="og:url" content="{SITE}{page_dir}">
 <meta property="og:locale" content="{t['og']}">
-<meta name="theme-color" content="#0A0A12">
+<meta name="theme-color" content="#181818">
 <link rel="icon" href="{rel(page_dir, 'favicon.svg')}" type="image/svg+xml">
 <script src="{rel(page_dir, 'assets/js/site.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="{rel(page_dir, 'assets/css/style.css')}" integrity="sha384-SRI" crossorigin="anonymous">
@@ -241,6 +241,7 @@ def header_block(lang, page_dir, other_dir):
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="theme-toggle" aria-pressed="false" hidden>{t['theme']}</button>
       <button type="button" class="refresh-toggle" aria-pressed="false" hidden>{t['refresh']}</button>
       <p class="lang-switch"><a href="{rel(page_dir, other_dir)}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other']}<span class="visually-hidden">{t['other_hidden']}</span></a></p>
     </div>
