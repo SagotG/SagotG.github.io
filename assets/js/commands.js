@@ -24,6 +24,8 @@
       if (shell[1] === "cd" && (!shell[2] || shell[2] === "~" || shell[2] === "..")) return { type: "home" };
       word = shell[2] || "";
     }
+    var tree = !shell && /^tree(\s+(?:-a|all|tout))?$/.exec(word);
+    if (tree) return { type: "tree", all: !!tree[1] };
     var option = !shell && /^(theme|lang|langue)(?:\s+(.*))?$/.exec(word);
     if (option) {
       var type = option[1] === "theme" ? "theme" : "lang";

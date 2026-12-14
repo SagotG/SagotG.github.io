@@ -248,3 +248,9 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - Écran de choix : GS, nom, « Développeur Front-End senior » et infos. La description, « et Tech Lead » et les boutons de contact n'apparaissent qu'ensuite.
 - En capitales : 1) Français / 2) English, puis 1) Terminal / 2) Accessible / 0) Langue. Clic, Tab, flèches ou chiffres (quand un choix a le focus). Remplace les lignes « SAGOT-OS », les deux boutons et le lien de langue.
+
+## 19. Tableau de bord « tree » (2026-12-14)
+
+- `tree` ouvre un tableau de bord : à gauche les catégories et les postes listés façon `ls -la`, à droite la section choisie, en boîtes à la btop.
+- Options : « tout afficher » (`t`, bouton ou `tree -a`) et « quitter » (`q`, Échap, bouton). Flèches pour naviguer. Ces touches n'agissent que dans le tableau.
+- Toute autre commande (sauf `theme`) ou un onglet de l'en-tête en sort.

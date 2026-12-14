@@ -62,3 +62,10 @@ test("thème et langue", () => {
 });
 
 test("linkedin est une commande", () => assert.deepEqual(parseCommand("LinkedIn", []), { type: "linkedin" }));
+
+test("tree et son option « tout »", () => {
+  for (const [input, all] of [["tree", false], ["Tree -a", true], ["tree all", true], ["tree tout", true]]) {
+    assert.deepEqual(parseCommand(input, []), { type: "tree", all }, input);
+  }
+  assert.deepEqual(parseCommand("tree xyz", []), { type: "unknown" });
+});

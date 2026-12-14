@@ -67,6 +67,109 @@
     var current = null, echo = null, line = null;
     var history = [], cursor = 0, draft = "", fromCommand = false;
 
+    // Tableau de bord « tree », à la btop : la liste façon « ls -la » à gauche, les sections réelles à droite
+    var dash = element("div", "dash", "");
+    var list = element("div", "dash-list", "");
+    var allButton = element("button", "dash-button dash-all", log.getAttribute("data-all"));
+    var quitButton = element("button", "dash-button", log.getAttribute("data-quit"));
+    var keys = element("p", "dash-keys", log.getAttribute("data-keys"));
+    var bar = element("div", "dash-bar", "");
+    var rows = [], selected = null;
+    function size(node) {
+      var logos = node.querySelector(".logos");
+      var n = node.textContent.replace(/\s+/g, " ").length - (logos ? logos.textContent.replace(/\s+/g, " ").length : 0);
+      return n < 1000 ? String(n) : (n / 1000).toFixed(1) + "K";
+    }
+    function addRow(node, section, branch, dir) {
+      var button = element("button", "dash-row", "");
+      button.type = "button";
+      [["perms", dir ? "drwxr-xr-x" : "-rw-r--r--"], ["owner", "sagot"], ["size", size(node)], ["branch", branch]].forEach(function (cell) {
+        var span = element("span", "dash-" + cell[0], cell[1]);
+        span.setAttribute("aria-hidden", "true");
+        button.appendChild(span);
+      });
+      button.append(element("span", "dash-name", node.id + (dir ? "/" : "")),
+        element("span", "visually-hidden", " : " + node.querySelector("h2, h3").textContent));
+      var row = { button: button, node: node, section: section };
+      button.addEventListener("click", function () { select(row); });
+      rows.push(row);
+      list.appendChild(button);
+    }
+    function buildDash() {
+      list.appendChild(element("p", "dash-total", "total " + sections.length));
+      sections.forEach(function (s, i) {
+        var last = i === sections.length - 1;
+        addRow(s, s, last ? "└── " : "├── ", true);
+        var jobs = s.querySelectorAll("article[id]");
+        jobs.forEach(function (job, j) {
+          addRow(job, s, (last ? "    " : "│   ") + (j === jobs.length - 1 ? "└── " : "├── "), false);
+        });
+      });
+      allButton.type = quitButton.type = "button";
+      allButton.setAttribute("aria-pressed", "false");
+      allButton.addEventListener("click", function () { showAll(!main.classList.contains("dash-everything")); });
+      quitButton.addEventListener("click", quitDash);
+      bar.append(allButton, quitButton);
+      dash.append(element("p", "dash-title", "tree"), list, bar, keys);
+      dash.hidden = true;
+      main.insertBefore(dash, sections[0]);
+    }
+    function select(row) {
+      selected = row;
+      sections.forEach(function (s) { s.classList.toggle("current", s === row.section); });
+      rows.forEach(function (r) {
+        if (r === row) r.button.setAttribute("aria-current", "true");
+        else r.button.removeAttribute("aria-current");
+      });
+      if (row.node !== row.section || main.classList.contains("dash-everything")) row.node.scrollIntoView({ block: "nearest" });
+    }
+    function showAll(on) {
+      main.classList.toggle("dash-everything", on);
+      allButton.setAttribute("aria-pressed", String(on));
+      if (selected) select(selected);
+    }
+    function openDash(all) {
+      flush();
+      // l'adresse ne désigne plus une section : un onglet de l'en-tête sortira du tableau de bord
+      window.history.replaceState(null, "", location.pathname + location.search);
+      main.classList.remove("cleared");
+      main.classList.add("in-dash");
+      dash.hidden = false;
+      showAll(all);
+      select(rows[0]);
+      path.textContent = "~";
+      markNav();
+      window.scrollTo(0, 0);
+      rows[0].button.focus({ preventScroll: true });
+    }
+    function closeDash() {
+      if (!main.classList.contains("in-dash")) return;
+      showAll(false);
+      main.classList.remove("in-dash");
+      dash.hidden = true;
+      selected = null;
+      sections.forEach(function (s) { s.classList.remove("current"); });
+    }
+    function quitDash() {
+      closeDash();
+      window.scrollTo(0, 0);
+      input.focus({ preventScroll: true });
+    }
+    // Lettres et flèches : seulement quand le focus est dans le tableau (WCAG 2.1.4)
+    dash.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      var move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (move) {
+        var next = rows[(rows.indexOf(selected) + move + rows.length) % rows.length];
+        select(next);
+        next.button.focus({ preventScroll: true });
+        next.button.scrollIntoView({ block: "nearest" });
+      } else if (event.key === "t") showAll(!main.classList.contains("dash-everything"));
+      else if (event.key === "q" || event.key === "Escape") quitDash();
+      else return;
+      event.preventDefault();
+    });
+
     // Un span par suite de cases de même couleur ; des classes, car une copie d'attribut style tomberait sous la CSP
     function drawing(logo) {
       var pre = element("pre", "", "");
@@ -180,6 +283,7 @@
 
     // La catégorie affichée est le fragment d'URL ; un fragment inconnu (lien d'évitement) ne change rien
     function showFromHash(moveFocus) {
+      closeDash();
       var named = location.hash.length > 1;
       var target = named ? document.getElementById(location.hash.slice(1)) : null;
       var section = target && target.closest("main > section");
@@ -296,6 +400,8 @@
       history.push(text);
       cursor = history.length;
       log.querySelectorAll(".visually-hidden").forEach(function (p) { p.remove(); });
+      if (command.type === "tree") return openDash(command.all);
+      if (command.type !== "theme") closeDash();
       if (command.type === "clear") return clear();
       if (command.type === "section") {
         go("#" + command.id, text);
@@ -409,6 +515,7 @@
       }
     });
     setupWizard();
+    buildDash();
 
     document.querySelectorAll("[data-set-mode]").forEach(function (button) {
       button.addEventListener("click", function () { setMode(button.getAttribute("data-set-mode")); });
