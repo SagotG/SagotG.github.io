@@ -17,6 +17,7 @@
   --rule: #2A2A3D;
   --error: #FFB4BC;
   --scan: .15;
+  --roll: .05;
   --measure: 46rem;
   --mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
   --footer: 2.5rem; /* hauteur réelle mesurée par site.js */
@@ -258,6 +259,35 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   :root:not([data-mode="simple"]) .site-footer { text-shadow: none; }
 }
 
+/* Défaut de rafraîchissement des vieux écrans : bande qui descend, lignes qui rampent, décrochage bref.
+   Il tourne en continu : uniquement sous data-refresh="on", que site.js pose avec son bouton d'arrêt (WCAG 2.2.2).
+   Variations trop faibles pour être des flashs (WCAG 2.3.1) */
+.refresh-toggle { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.refresh-toggle::before { content: "[ ] "; content: "[ ] " / ""; }
+.refresh-toggle[aria-pressed="true"]::before { content: "[x] "; content: "[x] " / ""; }
+[data-mode="simple"] .refresh-toggle { display: none; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) { .refresh-toggle { display: none; } }
+@media screen and (forced-colors: none) and (prefers-reduced-motion: no-preference) {
+  :root[data-refresh="on"]:not([data-mode="simple"])::after {
+    content: ""; position: fixed; left: 0; right: 0; top: 0; height: 18vh; z-index: 21; pointer-events: none;
+    background: linear-gradient(transparent, rgb(255 255 255 / var(--roll)), transparent);
+    animation: roll 6s linear infinite;
+  }
+  :root[data-refresh="on"]:not([data-mode="simple"]) body::after { animation: crawl .4s linear infinite; }
+  :root[data-refresh="on"]:not([data-mode="simple"]) main { animation: tear 7s steps(1) infinite; }
+}
+@keyframes roll { from { transform: translateY(-20vh); } to { transform: translateY(110vh); } }
+@keyframes crawl { from { background-position: 0 0; } to { background-position: 0 3px; } }
+/* Décrochage de l'image : deux soubresauts brefs par cycle */
+@keyframes tear {
+  0% { transform: none; }
+  91% { transform: translateX(4px) skewX(.6deg); }
+  92.5% { transform: translateX(-3px); }
+  94% { transform: none; }
+  97% { transform: translateY(2px); }
+  98% { transform: none; }
+}
+
 /* Démarrage et invite de commande */
 .boot-lines { white-space: pre-wrap; font: clamp(.7rem, 3vw, .95rem)/1.55 var(--mono); color: var(--accent); }
 .boot-lines span { display: block; }
@@ -272,6 +302,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .prompt .path { color: var(--text); }
 .prompt .hint { margin-left: 1rem; font-size: .85em; }
 .prompt .line { display: flex; gap: .5rem; align-items: center; }
+.prompt-tools { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .85em; }
 .prompt .arrow { color: var(--accent); }
 .prompt.failed .arrow { color: var(--error); }
 .prompt .field { position: relative; flex: 1; min-width: 0; }

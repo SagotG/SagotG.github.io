@@ -6,7 +6,7 @@
   var COMMANDS = new Map([
     ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"],
     ["courriel", "email"], ["email", "email"], ["simple", "simple"], ["clear", "clear"],
-    ["fastfetch", "home"],
+    ["fastfetch", "home"], ["reset", "home"],
   ]);
 
   global.parseCommand = function (input, ids) {

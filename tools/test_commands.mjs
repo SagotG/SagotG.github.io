@@ -38,7 +38,7 @@ test("mode initial", () => {
 test("cd et cat comme dans un shell", () => {
   assert.deepEqual(run("cd experience"), { type: "section", id: "experience" });
   assert.deepEqual(run("cat  Compétences"), { type: "section", id: "competences" });
-  for (const input of ["cd", "cd ~", "cd ..", "fastfetch"]) assert.equal(run(input).type, "home", input);
+  for (const input of ["cd", "cd ~", "cd ..", "fastfetch", "reset"]) assert.equal(run(input).type, "home", input);
   for (const input of ["cd sudo", "cat", "cd aide"]) assert.equal(run(input).type, "unknown", input);
 });
 

@@ -69,7 +69,7 @@ THEMES = [
     ("Scripts", "Scripts", [
         ("7.1", "Chaque script est-il, si nécessaire, compatible avec les technologies d’assistance?", "Is each script compatible with assistive technologies where needed?", C, "Boutons natifs, champ étiqueté, journal en role=\"log\". L’art ASCII est masqué aux technologies d’assistance.", "Native buttons, labelled input, log with role=\"log\". ASCII art is hidden from assistive technologies."),
         ("7.2", "Pour chaque script ayant une alternative, cette alternative est-elle pertinente?", "Is the alternative to each script relevant?", C, "Sans JavaScript, tout le contenu s’affiche; le terminal et les boutons sont masqués et un message renvoie vers LinkedIn.", "Without JavaScript, all content is shown; the terminal and buttons are hidden and a message points to LinkedIn."),
-        ("7.3", "Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?", "Is each script operable by keyboard and any pointing device?", C, "Éléments natifs (button, a, input). Les commandes se valident avec Entrée ; la flèche droite accepte la suggestion et Tab n’est jamais intercepté.", "Native elements (button, a, input). Commands are submitted with Enter; the right arrow accepts the suggestion and Tab is never intercepted."),
+        ("7.3", "Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?", "Is each script operable by keyboard and any pointing device?", C, "Éléments natifs (button, a, input). Les commandes se valident avec Entrée ; la flèche droite accepte la suggestion et Tab n’est jamais intercepté. Effacer et recommencer : boutons, commandes ou Ctrl+L.", "Native elements (button, a, input). Commands are submitted with Enter; the right arrow accepts the suggestion and Tab is never intercepted. Clear and restart: buttons, commands or Ctrl+L."),
         ("7.4", "Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?", "Is the user warned of, or in control of, each change of context?", C, "Changement de vue, de mode ou ouverture de la messagerie uniquement à la demande : lien, bouton ou commande validée.", "View change, mode change or email client only on request: link, button or submitted command."),
         ("7.5", "Les messages de statut sont-ils correctement restitués par les technologies d’assistance?", "Are status messages correctly rendered by assistive technologies?", C, "Retours des commandes dans un journal role=\"log\"; confirmation de copie en role=\"status\". L’historique visuel des sorties est masqué aux technologies d’assistance : chaque contenu reste accessible par une commande ou le menu.", "Command feedback in a role=\"log\" region; copy confirmation in a role=\"status\" region. The visual output history is hidden from assistive technologies: all content remains reachable through a command or the menu."),
     ]),
@@ -147,8 +147,8 @@ THEMES = [
         ("13.4", "La version accessible d’un document bureautique offre-t-elle la même information?", "Does the accessible version of an office document offer the same information?", NA, "", ""),
         ("13.5", "Chaque contenu cryptique a-t-il une alternative?", "Does each cryptic content have an alternative?", C, "Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.", "Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label."),
         ("13.6", "L’alternative de chaque contenu cryptique est-elle pertinente?", "Is the alternative of each cryptic content relevant?", C, "", ""),
-        ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", C, "Animations brèves, sans flash ni changement brusque de luminosité.", "Short animations, with no flash or sudden brightness change."),
-        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Animations de 3 s au plus, sans boucle ni scintillement, désactivées par la préférence de mouvement réduit.", "Animations of 3 s at most, never looping or flickering, disabled by the reduced motion preference."),
+        ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", C, "Aucun flash : les effets d’écran, y compris continus, ne changent que très faiblement la luminosité.", "No flash: screen effects, including continuous ones, change brightness only very slightly."),
+        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Les animations d’entrée durent 3 s au plus. Le défaut de rafraîchissement, continu, s’arrête avec le bouton « Scintillement » du pied de page. Tout est désactivé par la préférence de mouvement réduit.", "Entry animations last 3 s at most. The continuous screen refresh effect is stopped with the “Flicker” button in the footer. Everything is disabled by the reduced motion preference."),
         ("13.9", "Le contenu est-il consultable quelle que soit l’orientation de l’écran?", "Is content viewable in any screen orientation?", C, "", ""),
         ("13.10", "Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?", "Are complex-gesture features usable with a simple gesture?", NA, "", ""),
         ("13.11", "Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?", "Can single-pointer actions be cancelled?", C, "Éléments natifs, activation au relâchement.", "Native elements, activated on release."),
@@ -172,7 +172,7 @@ L = {
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
         nav=[("", "Accueil"), ("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("langues", "Langues"), ("interets", "Intérêts"), ("contact", "Contact")],
         footer_a11y=f"Accessibilité : {STATUS_FR}",
-        footer_map="Plan du site", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
+        footer_map="Plan du site", refresh="Scintillement", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
         a11y_dir="accessibilite/", map_dir="plan-du-site/", home="",
     ),
@@ -180,7 +180,7 @@ L = {
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
         nav=[("", "Home"), ("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("languages", "Languages"), ("interests", "Interests"), ("contact", "Contact")],
         footer_a11y=f"Accessibility: {STATUS_EN}",
-        footer_map="Site map", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
+        footer_map="Site map", refresh="Flicker", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
         a11y_dir="en/accessibility/", map_dir="en/site-map/", home="en/",
     ),
@@ -257,6 +257,7 @@ def footer_block(lang, page_dir, current=None):
     <ul class="footer-links" aria-label="{t['footer_label']}">
       {item(t['a11y_dir'], t['footer_a11y'])}
       {item(t['map_dir'], t['footer_map'])}
+      <li><button type="button" class="refresh-toggle" aria-pressed="false" hidden>{t['refresh']}</button></li>
     </ul>
     <p>{t['footer_note']}</p>
   </div>

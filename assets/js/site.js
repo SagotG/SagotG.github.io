@@ -155,6 +155,17 @@
       if (full) ghost.append(element("span", "typed", value), full.slice(value.length));
     }
 
+    // Écran propre : il ne reste que l'invite. L'historique des commandes (↑) est conservé
+    function clear() {
+      wipe();
+      main.classList.add("cleared");
+      prompt.classList.remove("failed");
+      markNav();
+      log.querySelectorAll("p").forEach(function (p) { p.remove(); });
+      say(log.getAttribute("data-cleared"), true);
+      window.scrollTo(0, 0);
+    }
+
     function run(text) {
       var command = parseCommand(text, ids);
       if (command.type === "empty") return;
@@ -162,11 +173,7 @@
       history.push(text);
       cursor = history.length;
       log.querySelectorAll(".visually-hidden").forEach(function (p) { p.remove(); });
-      if (command.type === "clear") {
-        wipe();
-        main.classList.add("cleared");
-        return markNav();
-      }
+      if (command.type === "clear") return clear();
       if (command.type === "section") {
         go("#" + command.id, text);
         return say(message("shown", document.getElementById(command.id).querySelector("h2").textContent), true);
@@ -197,6 +204,23 @@
     // Comme fish : → ou Fin accepte la suggestion, ↑ ↓ cherchent dans l'historique ce qui commence par la saisie.
     // Tab n'est jamais intercepté (pas de piège au clavier).
     input.addEventListener("keydown", function (event) {
+      // Raccourcis d'un shell, actifs dans la saisie seulement
+      if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+        var key = event.key.toLowerCase();
+        if (key === "l") {
+          event.preventDefault();
+          clear();
+        } else if (key === "c" && input.selectionStart === input.selectionEnd && !String(window.getSelection())) {
+          // Sans sélection : abandonne la ligne ; avec une sélection, Ctrl+C reste la copie
+          event.preventDefault();
+          say("❯ " + input.value + "^C");
+          input.value = "";
+          cursor = history.length;
+          prompt.classList.remove("failed");
+          refresh();
+        }
+        return;
+      }
       if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
       if (event.key === "ArrowRight" || event.key === "End") {
         var full = suggestion();
@@ -214,6 +238,17 @@
       cursor = Math.min(next, history.length);
       input.value = cursor === history.length ? draft : history[cursor];
       refresh();
+    });
+    // Boutons « Effacer » et « Recommencer » : la même chose que taper la commande
+    prompt.querySelectorAll("[data-run]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        input.value = "";
+        refresh();
+        run(button.getAttribute("data-run"));
+        // Au tactile, ne pas ouvrir le clavier : le focus reste sur la page
+        if (finePointer()) input.focus({ preventScroll: true });
+        else fromCommand = false;
+      });
     });
     // Comme dans un terminal, un clic dans le vide de l'écran redonne la main à la saisie
     document.addEventListener("click", function (event) {
@@ -242,6 +277,24 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (isHome) setupTerminal();
+    // Défaut de rafraîchissement : actif par défaut, arrêt gardé pour la session
+    var refresh = document.querySelector(".refresh-toggle");
+    if (refresh) {
+      var apply = function (on) {
+        root.setAttribute("data-refresh", on ? "on" : "off");
+        refresh.setAttribute("aria-pressed", String(on));
+      };
+      var stopped = false;
+      try { stopped = sessionStorage.getItem("refresh") === "off"; } catch (e) { /* stockage indisponible */ }
+      apply(!stopped);
+      refresh.hidden = false;
+      refresh.addEventListener("click", function () {
+        var on = root.getAttribute("data-refresh") !== "on";
+        apply(on);
+        try { sessionStorage.setItem("refresh", on ? "on" : "off"); } catch (e) { /* le choix vaut pour la page */ }
+      });
+    }
+
     // Hauteur de la barre d'état : l'invite se colle juste au-dessus (CSSOM, permis par la CSP)
     var footer = document.querySelector(".site-footer");
     if (footer && window.ResizeObserver) {

@@ -215,3 +215,14 @@ Demandé : plus proche d'un vrai terminal, effet d'écran cathodique, Night City
 - Présentation en texte : monospace, navigation en liste de fenêtres tmux, boutons entre crochets.
 - Effet cathodique **(proposé)** : lignes de balayage, vignettage, halo, décalage de couleurs, allumage unique. Aucun scintillement en boucle (13.8). Retiré en mode simple, à l'impression et en contraste forcé.
 - Une seule palette. Plus de commande `theme` ni de `localStorage` : seul le mode est gardé, en `sessionStorage`.
+
+## 13. Défaut de rafraîchissement (2026-12-14)
+
+Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. Il remplace le « aucune boucle » des §5 et §12 : bande qui descend, lignes qui rampent, décrochage bref toutes les 7 s. Actif par défaut, arrêtable par un bouton du pied de page (choix gardé pour la session), absent en mode simple, en mouvement réduit, en contraste forcé, à l'impression et sans JavaScript.
+
+## 14. Repartir au propre (2026-12-14)
+
+- **Effacer** (bouton, `clear`, Ctrl+L) : vide l'écran, garde le dossier courant ; Ctrl+L garde aussi le texte en cours.
+- **Recommencer** (bouton, `reset`) : écran neuf avec la présentation, dossier `~`.
+- **Ctrl+C** sans sélection : abandonne la ligne. Avec une sélection, il copie.
+- L'historique des commandes (↑) est conservé. Ces raccourcis n'agissent que dans la saisie.

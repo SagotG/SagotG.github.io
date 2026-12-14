@@ -20,9 +20,9 @@
 <meta property="og:locale:alternate" content="en_CA">
 <meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="assets/js/commands.js" integrity="sha384-ay0hUhEBu/KDZ8oGpd5U023iNyXNiCNvSs1A0+nufbsacRC10e6UYAMnxRmJ6tS6" crossorigin="anonymous"></script>
-<script src="assets/js/site.js" integrity="sha384-WdhspBmUmpB7/Kb+qhuREbS+5q2prNjXwymH7RNrwlwDq1dP+LfSgngILj5yV28U" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-sxkkxvoNW/0sS3CeV1yzO6r3SerjTu3W/NanmOvh91ZvK1du5FwURp2S5FS9ZEzb" crossorigin="anonymous">
+<script src="assets/js/commands.js" integrity="sha384-K32Sp/SIBsNlHxVuRX/e4ZYRozTPfpmupzCgrBOxBXk7GCZjB8iVRSLLzj+RJu2q" crossorigin="anonymous"></script>
+<script src="assets/js/site.js" integrity="sha384-hzzwbxV/2EyyyRIczbR49za0l5DZ3K1wLOIChU3bqNQYkQWlsLkM5rCNHEzI0vGQ" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-nQmuIyUDGrHeeeqMeHzAJd4q/v3y+U0GQ0+iRPU8DgDUbK3JRJJFNYXw9dq/FKHb" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -253,15 +253,20 @@
     </div>
   </section>
   <div class="wrap log" role="log" aria-label="Journal"
-         data-words="accueil aide courriel simple clear"
+         data-words="accueil aide courriel simple clear reset"
+         data-cleared="Écran effacé."
          data-shown="Section {0} affichée." data-home="Accueil affiché."
          data-unknown="fish: Commande inconnue : {0}. Tapez aide."
-         data-help="profil, competences, experience, formation, langues, interets, contact (ou 1 à 7, cd, cat), accueil, courriel, simple, clear. Flèche droite : accepter la suggestion ; flèches haut et bas : historique."></div>
+         data-help="profil, competences, experience, formation, langues, interets, contact (ou 1 à 7, cd, cat), accueil, courriel, simple, clear, reset. Ctrl+L : effacer ; Ctrl+C : abandonner la ligne. Flèche droite : accepter la suggestion ; flèches haut et bas : historique."></div>
 
   <div class="wrap terminal">
     <form class="prompt">
       <label for="cmd"><span class="user">visiteur@sagot</span> <span class="path">~</span> <span class="hint">Commande (aide pour la liste)</span></label>
       <span class="line"><span class="arrow" aria-hidden="true">❯</span><span class="field"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ghost" aria-hidden="true"></span></span></span>
+      <span class="prompt-tools">
+        <button type="button" class="button" data-run="clear">Effacer</button>
+        <button type="button" class="button" data-run="reset">Recommencer</button>
+      </span>
     </form>
   </div>
 </main>
@@ -271,6 +276,7 @@
     <ul class="footer-links" aria-label="Liens de pied de page">
       <li><a href="accessibilite/">Accessibilité : en cours de vérification</a></li>
       <li><a href="plan-du-site/">Plan du site</a></li>
+      <li><button type="button" class="refresh-toggle" aria-pressed="false" hidden>Scintillement</button></li>
     </ul>
     <p>© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.</p>
   </div>

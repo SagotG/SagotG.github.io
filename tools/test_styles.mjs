@@ -34,7 +34,21 @@ test("contrastes, y compris sous les lignes de balayage de l'écran cathodique",
   assert.doesNotMatch(css, /data-theme/);
 });
 
-test("aucune animation en boucle", () => assert.doesNotMatch(css, /\binfinite\b/));
+test("une animation en boucle n'existe que si son bouton d'arrêt est actif", () => {
+  const loops = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{[^{}]*\binfinite\b[^{}]*\}/g)];
+  assert.ok(loops.length, "aucun défaut de rafraîchissement");
+  for (const [, selector] of loops) {
+    for (const part of selector.split(",")) assert.match(part, /\[data-refresh="on"\]/, part.trim());
+  }
+});
+
+test("contrastes sous la bande de rafraîchissement", () => {
+  const p = palette(":root");
+  const alpha = Number(/--roll:\s*([\d.]+)/.exec(css)?.[1]);
+  assert.ok(alpha > 0 && alpha <= 0.08, "--roll absent ou trop fort");
+  const lit = (hex) => "#" + [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16); return Math.round(c + (255 - c) * alpha).toString(16).padStart(2, "0"); }).join("");
+  for (const fg of ["text", "accent", "muted", "error"]) assert.ok(ratio(lit(p[fg]), lit(p.bg)) >= 7, `--${fg} sous la bande`);
+});
 
 test("contraste des bordures annoncé dans la déclaration", () => {
   const announced = /au moins ([\d,]+):1\.", "Borders and focus/.exec(readFileSync(new URL("build_pages.py", import.meta.url), "utf8"))[1];
