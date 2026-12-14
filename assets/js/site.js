@@ -12,6 +12,14 @@
   }
   if (isHome) root.setAttribute("data-mode", initialMode(readMode(), location.hash));
 
+  // Faux démarrage d'un système, à la première arrivée de la session seulement. Posé dès l'en-tête
+  // pour que la page ne s'affiche pas avant lui
+  if (root.getAttribute("data-mode") === "boot" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var booted = false;
+    try { booted = !!sessionStorage.getItem("booted"); sessionStorage.setItem("booted", "1"); } catch (e) { /* rejoué à chaque fois */ }
+    if (!booted) root.setAttribute("data-startup", "");
+  }
+
   // Thème clair ou sombre (par défaut), gardé pour la session
   function setTheme(theme) {
     if (theme === "light") root.setAttribute("data-theme", "light");
@@ -34,6 +42,13 @@
       out += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
     }
     return out;
+  }
+
+  function element(tag, className, text) {
+    var el = document.createElement(tag);
+    el.className = className;
+    el.textContent = text;
+    return el;
   }
 
   function setupTerminal() {
@@ -87,12 +102,6 @@
     function focusOn(el) {
       el.tabIndex = -1; // posé ici et non dans le HTML, que tools/build_pages.py relit
       el.focus({ preventScroll: true });
-    }
-    function element(tag, className, text) {
-      var el = document.createElement(tag);
-      el.className = className;
-      el.textContent = text;
-      return el;
     }
     function message(name, value) { return log.getAttribute("data-" + name).replace("{0}", function () { return value; }); }
     // quiet : annoncé aux lecteurs d'écran seulement, la sortie à l'écran parle d'elle-même
@@ -374,7 +383,76 @@
     showFromHash(false);
   }
 
+  // « - » : ligne sans statut ; « … » : service en cours de lancement ; sinon service lancé
+  var BOOT_LINES = [
+    "- :: Booting SagotOS 2.0 (linux-sagot)",
+    "- [    0.000000] Command line: BOOT_IMAGE=/vmlinuz-linux root=/dev/nvme0n1p2 rw",
+    "- [    0.004213] watchdog: Delayed init of the lockup detector",
+    "- [    0.118442] NET: Registered PF_INET6 protocol family",
+    "- :: running early hook [udev]",
+    "Created slice User and Session Slice.", "Started Journal Service.", "Reached target Local File Systems.",
+    "… Load Kernel Modules...", "Finished Load Kernel Modules.", "Started Device Event Manager.",
+    "… Hardware Watchdog Daemon...", "Started Hardware Watchdog Daemon.",
+    "- [    1.402117] watchdog0: iTCO_wdt, timeout=30s, nowayout=0",
+    "Started Software Watchdog for Portfolio Services.", "Started Network Manager.", "Reached target Network is Online.",
+    "… OpenSSH Daemon...", "Started OpenSSH Daemon.", "Started Docker Application Container Engine.",
+    "Started PostgreSQL Database Server.", "… Angular Dev Server...", "Started Angular Dev Server.",
+    "Started React Renderer.", "Started NestJS Back for Front.", "Started Spring Boot Gateway.",
+    "Mounted /home/visiteur.", "Started Accessibility Daemon.", "Reached target Graphical Interface.",
+  ];
+
+  // Journal de démarrage (4 s) puis écran GS (2,5 s). Plus de 5 s au total : un bouton,
+  // une touche ou un clic le passent (WCAG 2.2.2)
+  function runStartup() {
+    var box = element("div", "startup", "");
+    var log = element("pre", "startup-log", "");
+    var splash = element("div", "startup-splash", "");
+    var skip = element("button", "button startup-skip", root.lang.indexOf("en") === 0 ? "Skip" : "Passer");
+    var timers = [];
+    skip.type = "button";
+    log.lang = "en";
+    log.setAttribute("aria-hidden", "true");
+    splash.setAttribute("aria-hidden", "true");
+    splash.hidden = true;
+    splash.append(element("pre", "", document.querySelector(".banner").textContent), element("div", "startup-bar", "█".repeat(20)));
+    box.append(skip, log, splash);
+    document.body.appendChild(box);
+    skip.focus({ preventScroll: true });
+
+    function write(entry) {
+      var row = element("div", "", "");
+      if (entry.indexOf("- ") === 0) row.textContent = entry.slice(2);
+      else if (entry.indexOf("… ") === 0) row.textContent = "         Starting " + entry.slice(2);
+      else row.append("[  ", element("b", "", "OK"), "  ] " + entry);
+      log.appendChild(row);
+    }
+    BOOT_LINES.forEach(function (entry, i) {
+      // cadence irrégulière, comme un vrai démarrage
+      timers.push(setTimeout(write, i * 125 + (i % 4) * 40, entry));
+    });
+    timers.push(setTimeout(function () { log.hidden = true; splash.hidden = false; }, 4000));
+    timers.push(setTimeout(finish, 6500));
+
+    function onKey(event) {
+      if (event.key === "Tab" || event.key === "Shift" || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      finish();
+    }
+    function finish() {
+      timers.forEach(clearTimeout);
+      document.removeEventListener("keydown", onKey);
+      box.remove();
+      root.removeAttribute("data-startup");
+      window.scrollTo(0, 0);
+      var next = document.querySelector('.boot [data-set-mode="terminal"]');
+      if (next) next.focus({ preventScroll: true });
+    }
+    document.addEventListener("keydown", onKey);
+    box.addEventListener("click", finish);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
+    if (root.hasAttribute("data-startup")) runStartup();
     if (isHome) setupTerminal();
     var themeToggle = document.querySelector(".theme-toggle");
     if (themeToggle) {

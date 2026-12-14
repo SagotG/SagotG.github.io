@@ -403,6 +403,17 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   .prompt { padding: .35rem .6rem; }
   .prompt .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+/* Faux démarrage du système (site.js) : plein écran, la page n'est pas encore affichée */
+@media screen { :root[data-startup] body > :not(.startup) { display: none !important; } }
+.startup { position: fixed; inset: 0; z-index: 19; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); font-family: var(--mono); }
+.startup-log { flex: 1; min-height: 0; margin: 0; padding: 4rem 1rem 1rem; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; font: clamp(.65rem, 2.6vw, .85rem)/1.45 var(--mono); color: var(--text); }
+.startup-log b { color: var(--accent); }
+.startup-splash { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; color: var(--accent); }
+.startup-splash pre { margin: 0; font: clamp(1.25rem, 4vw, 2.5rem)/1.15 var(--mono); }
+.startup-bar { animation: type 2.3s steps(20) backwards; }
+.startup-skip { position: absolute; top: 1rem; right: 1rem; }
+@media print { .startup { display: none; } }
+
 /* Écran trop bas (ou fort zoom) : rien ne reste collé */
 @media (max-height: 30rem) {
   .terminal, .site-footer { position: static; }

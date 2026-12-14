@@ -238,3 +238,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - Thème sombre : retour du halo, de la frange de couleurs et des bords assombris ; lignes de balayage plus marquées. Bleu et gris secondaire éclaircis pour garder 7:1.
 - Le décrochage d'image devient un glitch : décalage de quelques pixels et séparation des couleurs, deux fois toutes les 6 s. Arrêté par le bouton « Scintillement ».
+
+## 17. Démarrage simulé (2026-12-14)
+
+- À la première arrivée de la session sur l'écran de choix : journal de démarrage façon Linux (4 s), puis logo GS centré avec barre de chargement (2,5 s), puis l'écran de choix.
+- Bouton « Passer », toute touche (sauf Tab) ou clic pour l'interrompre. Absent en mouvement réduit, sur un lien profond, sans JavaScript et si le mode est déjà choisi.
