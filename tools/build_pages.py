@@ -164,7 +164,7 @@ L = {
     "fr": dict(
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
         nav=[("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("contact", "Contact")],
-        toggle="Mode sombre", footer_a11y=f"Accessibilité : {'totalement conforme' if N_NC == 0 else 'partiellement conforme'}",
+        toggle="Night City", footer_a11y=f"Accessibilité : {'totalement conforme' if N_NC == 0 else 'partiellement conforme'}",
         footer_map="Plan du site", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
         a11y_dir="accessibilite/", map_dir="plan-du-site/", home="",
@@ -172,7 +172,7 @@ L = {
     "en": dict(
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
         nav=[("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("contact", "Contact")],
-        toggle="Dark mode", footer_a11y=f"Accessibility: {'fully compliant' if N_NC == 0 else 'partially compliant'}",
+        toggle="Night City", footer_a11y=f"Accessibility: {'fully compliant' if N_NC == 0 else 'partially compliant'}",
         footer_map="Site map", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
         a11y_dir="en/accessibility/", map_dir="en/site-map/", home="en/",
@@ -212,7 +212,7 @@ def head_block(lang, page_dir, other_dir, title, desc):
 <meta property="og:title" content="{title}">
 <meta property="og:url" content="{SITE}{page_dir}">
 <meta property="og:locale" content="{t['og']}">
-<meta name="theme-color" content="#1F3A5F">
+<meta name="theme-color" content="#04120A">
 <link rel="icon" href="{rel(page_dir, 'favicon.svg')}" type="image/svg+xml">
 <script src="{rel(page_dir, 'assets/js/site.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="{rel(page_dir, 'assets/css/style.css')}" integrity="sha384-SRI" crossorigin="anonymous">

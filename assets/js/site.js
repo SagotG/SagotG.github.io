@@ -1,4 +1,4 @@
-// Thème clair ou sombre, et courriel protégé contre les robots d'aspiration et l'OCR.
+// Palette Pip-Boy ou Night City, et courriel protégé contre les robots d'aspiration et l'OCR.
 // L'adresse n'est jamais écrite dans la page : elle est décodée seulement au moment d'un clic.
 (function () {
   "use strict";
@@ -13,15 +13,9 @@
     try { localStorage.setItem(KEY, value); } catch (e) { /* stockage indisponible : le choix vaut pour la visite */ }
   }
 
-  // Appliqué avant l'affichage (script chargé dans <head>) pour éviter un flash de l'autre thème
-  var saved = readTheme();
-  if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-
-  var systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-  function isDark() {
-    var forced = root.getAttribute("data-theme");
-    return forced ? forced === "dark" : systemDark.matches;
-  }
+  // Appliqué avant l'affichage (script chargé dans <head>) pour éviter un flash de l'autre palette.
+  // Pip-Boy par défaut : toute autre valeur enregistrée est ignorée.
+  if (readTheme() === "night") root.setAttribute("data-theme", "night");
 
   // Adresse encodée (XOR puis base64) : illisible dans le code source pour un robot
   function decode(encoded) {
@@ -35,16 +29,16 @@
   document.addEventListener("DOMContentLoaded", function () {
     var toggle = document.querySelector(".theme-toggle");
     if (toggle) {
-      var sync = function () { toggle.setAttribute("aria-pressed", String(isDark())); };
+      var sync = function () { toggle.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "night")); };
       toggle.hidden = false;
       sync();
       toggle.addEventListener("click", function () {
-        var next = isDark() ? "light" : "dark";
-        root.setAttribute("data-theme", next);
-        saveTheme(next);
+        var night = root.getAttribute("data-theme") !== "night";
+        if (night) root.setAttribute("data-theme", "night");
+        else root.removeAttribute("data-theme");
+        saveTheme(night ? "night" : "pipboy");
         sync();
       });
-      systemDark.addEventListener("change", sync);
     }
 
     document.querySelectorAll("[data-mail]").forEach(function (link) {
