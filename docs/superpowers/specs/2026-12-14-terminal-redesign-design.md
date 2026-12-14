@@ -254,3 +254,9 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - `tree` ouvre un tableau de bord : à gauche les catégories et les postes listés façon `ls -la`, à droite la section choisie, en boîtes à la btop.
 - Options : « tout afficher » (`t`, bouton ou `tree -a`) et « quitter » (`q`, Échap, bouton). Flèches pour naviguer. Ces touches n'agissent que dans le tableau.
 - Toute autre commande (sauf `theme`) ou un onglet de l'en-tête en sort.
+
+## 20. Arrêt du système (2026-12-14)
+
+- Commande `shutdown` (ou `poweroff`) et bouton « I/O » dans l'en-tête (modes terminal et accessible).
+- Confirmation en capitales dans un dialogue, « Non » par défaut. Puis 10 s d'arrêt des services dans l'ordre inverse du démarrage, passables. Puis un seul bouton « Démarrer », qui rejoue le démarrage.
+- Éteint, le site le reste au rechargement de l'onglet. Mouvement réduit : écran éteint tout de suite.

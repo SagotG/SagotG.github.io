@@ -6,7 +6,7 @@
   var COMMANDS = new Map([
     ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"],
     ["courriel", "email"], ["email", "email"], ["linkedin", "linkedin"], ["simple", "simple"], ["clear", "clear"],
-    ["fastfetch", "home"], ["reset", "home"],
+    ["fastfetch", "home"], ["shutdown", "shutdown"], ["poweroff", "shutdown"], ["reset", "home"],
   ]);
 
   // Commandes à argument facultatif : sans argument, on bascule

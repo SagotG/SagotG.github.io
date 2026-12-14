@@ -318,6 +318,15 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   [data-mode="terminal"] main.in-dash > .terminal { grid-column: 1 / -1; grid-row: 9; }
 }
 
+/* Bouton d'alimentation et confirmation d'arrêt */
+@media screen {
+  :is([data-mode="terminal"], [data-mode="simple"]) .mode-button.power-button { display: inline-block; border-color: var(--border); font-weight: 700; }
+}
+.confirm { font-family: var(--mono); text-transform: uppercase; color: var(--text); background: var(--surface); border: 1px solid var(--accent); border-radius: 8px; padding: 1rem 1.25rem; max-width: min(34rem, calc(100vw - 2rem)); }
+.confirm::backdrop { background: rgb(0 0 0 / .7); }
+.confirm-title { margin: 0 0 .5rem; font-size: 1rem; color: var(--accent); }
+.confirm .setup-choice { display: block; }
+
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
 .banner { margin: 0 0 1rem; font: clamp(1rem, 2vw, 1.5rem)/1.15 var(--mono); color: var(--accent); }
 /* Accueil façon fastfetch : logo à gauche, informations à droite dès que la place le permet */
@@ -450,6 +459,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .startup-splash pre { margin: 0; font: clamp(1.25rem, 4vw, 2.5rem)/1.15 var(--mono); }
 .startup-bar { animation: type 2.3s steps(20) backwards; }
 .startup-skip { position: absolute; top: 1rem; right: 1rem; }
+.startup-power { margin: auto; font-size: 1.1rem; }
+/* L'en-tête et son bouton d'arrêt sont masqués : aucun effet continu pendant ces écrans */
+:root:root[data-startup]::after, :root:root[data-startup] body::after { animation: none !important; }
 @media print { .startup { display: none; } }
 
 /* Écran trop bas (ou fort zoom) : rien ne reste collé */

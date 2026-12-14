@@ -19,6 +19,12 @@
     try { booted = !!sessionStorage.getItem("booted"); sessionStorage.setItem("booted", "1"); } catch (e) { /* rejoué à chaque fois */ }
     if (!booted) root.setAttribute("data-startup", "");
   }
+  // Système éteint (commande shutdown) : il le reste au rechargement, jusqu'au bouton « Démarrer »
+  var off = false;
+  if (isHome) {
+    try { off = sessionStorage.getItem("off") === "1"; } catch (e) { /* pas de mémoire : allumé */ }
+    if (off) root.setAttribute("data-startup", "");
+  }
 
   // Thème clair ou sombre (par défaut), gardé pour la session
   function setTheme(theme) {
@@ -420,6 +426,7 @@
       }
       if (command.type === "lang") return switchLanguage(command.value);
       if (command.type === "help") say(message("help"));
+      else if (command.type === "shutdown") return confirmShutdown();
       else if (command.type === "linkedin") location.href = document.querySelector('a[href*="linkedin.com"]').getAttribute("href");
       else if (command.type === "email") location.href = "mailto:" + decode(document.querySelector("[data-mail]").getAttribute("data-mail"));
       else say(message("unknown", text));
@@ -547,13 +554,122 @@
     "Mounted /home/visiteur.", "Started Accessibility Daemon.", "Reached target Graphical Interface.",
   ];
 
+  function say2(fr, en) { return root.lang.indexOf("en") === 0 ? en : fr; }
+
+  // « - » : ligne sans statut ; « … » et « ~ » : lancement et arrêt en cours ; sinon terminé
+  function writer(log) {
+    return function (entry) {
+      var row = element("div", "", "");
+      if (entry.indexOf("- ") === 0) row.textContent = entry.slice(2);
+      else if (entry.indexOf("… ") === 0) row.textContent = "         Starting " + entry.slice(2);
+      else if (entry.indexOf("~ ") === 0) row.textContent = "         Stopping " + entry.slice(2);
+      else row.append("[  ", element("b", "", "OK"), "  ] " + entry);
+      log.appendChild(row);
+    };
+  }
+
+  // L'arrêt défait le démarrage, dans l'ordre inverse
+  function shutdownLines() {
+    var lines = ["- :: Shutting down SagotOS 2.0"];
+    BOOT_LINES.slice().reverse().forEach(function (entry) {
+      if (entry.indexOf("- ") === 0 || entry.indexOf("… ") === 0) return;
+      var started = /^Started (.+)\.$/.exec(entry);
+      if (started) return lines.push("~ " + started[1] + "...", "Stopped " + started[1] + ".");
+      lines.push(entry.replace(/^Reached target/, "Stopped target").replace(/^Mounted/, "Unmounted")
+        .replace(/^Created slice/, "Removed slice").replace(/^Finished/, "Stopped"));
+    });
+    return lines.concat("- [  912.004213] watchdog: watchdog0: watchdog did not stop!", "- :: Syncing filesystems",
+      "Reached target Power-Off.", "- [  913.118442] reboot: Power down");
+  }
+
+  // Écran éteint : un seul bouton au milieu, qui rejoue un démarrage neuf
+  function showOff() {
+    var box = element("div", "startup", "");
+    var start = element("button", "button primary startup-power", say2("Démarrer", "Start"));
+    start.type = "button";
+    start.addEventListener("click", function () {
+      try {
+        ["off", "booted", "mode", "setup"].forEach(function (key) { sessionStorage.removeItem(key); });
+      } catch (e) { /* le rechargement suffit */ }
+      location.replace(location.pathname);
+    });
+    box.appendChild(start);
+    root.setAttribute("data-startup", "");
+    document.body.appendChild(box);
+    start.focus({ preventScroll: true });
+  }
+
+  // Arrêt (10 s), passable par le bouton, une touche ou un clic (WCAG 2.2.2)
+  function runShutdown() {
+    try { sessionStorage.setItem("off", "1"); } catch (e) { /* un rechargement rallumera */ }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return showOff();
+    var box = element("div", "startup", "");
+    var log = element("pre", "startup-log", "");
+    var skip = element("button", "button startup-skip", say2("Passer", "Skip"));
+    var lines = shutdownLines(), write = writer(log);
+    var timers = lines.map(function (entry, i) { return setTimeout(write, i * 9400 / lines.length, entry); });
+    skip.type = "button";
+    log.lang = "en";
+    log.setAttribute("aria-hidden", "true");
+    box.append(skip, log);
+    root.setAttribute("data-startup", "");
+    document.body.appendChild(box);
+    skip.focus({ preventScroll: true });
+    function finish() {
+      timers.forEach(clearTimeout);
+      document.removeEventListener("keydown", onKey);
+      box.remove();
+      showOff();
+    }
+    function onKey(event) {
+      if (event.key === "Tab" || event.key === "Shift" || event.ctrlKey || event.metaKey || event.altKey) return;
+      event.preventDefault();
+      finish();
+    }
+    timers.push(setTimeout(finish, 10000));
+    // après la touche ou le clic qui a confirmé, pour qu'ils ne passent pas l'arrêt aussitôt
+    timers.push(setTimeout(function () {
+      document.addEventListener("keydown", onKey);
+      box.addEventListener("click", finish);
+    }, 0));
+    skip.addEventListener("click", finish);
+  }
+
+  // Confirmation avant de partir : un vrai dialogue (focus retenu, Échap), « Non » par défaut
+  function confirmShutdown() {
+    var dialog = element("dialog", "confirm", "");
+    var title = element("h2", "confirm-title", "> " + say2("Éteindre le système ?", "Shut down the system?"));
+    var yes = element("button", "setup-choice", "1) " + say2("Oui, éteindre", "Yes, shut down"));
+    var no = element("button", "setup-choice", "2) " + say2("Non, rester", "No, stay"));
+    title.id = "confirm-title";
+    dialog.setAttribute("aria-labelledby", "confirm-title");
+    yes.type = no.type = "button";
+    yes.setAttribute("data-answer", "yes");
+    no.setAttribute("data-answer", "no");
+    dialog.append(title, element("p", "", say2("Les services vont être arrêtés.", "All services will be stopped.")), yes, no);
+    document.body.appendChild(dialog);
+    yes.addEventListener("click", function () { dialog.close(); dialog.remove(); runShutdown(); });
+    no.addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("close", function () { dialog.remove(); });
+    // Chiffres et flèches : dans le dialogue seulement (WCAG 2.1.4)
+    dialog.addEventListener("keydown", function (event) {
+      if (event.key === "1") yes.click();
+      else if (event.key === "2") no.click();
+      else if (/^Arrow/.test(event.key)) (document.activeElement === no ? yes : no).focus();
+      else return;
+      event.preventDefault();
+    });
+    dialog.showModal();
+    no.focus();
+  }
+
   // Journal de démarrage (4 s) puis écran GS (2,5 s). Plus de 5 s au total : un bouton,
   // une touche ou un clic le passent (WCAG 2.2.2)
   function runStartup() {
     var box = element("div", "startup", "");
     var log = element("pre", "startup-log", "");
     var splash = element("div", "startup-splash", "");
-    var skip = element("button", "button startup-skip", root.lang.indexOf("en") === 0 ? "Skip" : "Passer");
+    var skip = element("button", "button startup-skip", say2("Passer", "Skip"));
     var timers = [];
     skip.type = "button";
     log.lang = "en";
@@ -565,13 +681,7 @@
     document.body.appendChild(box);
     skip.focus({ preventScroll: true });
 
-    function write(entry) {
-      var row = element("div", "", "");
-      if (entry.indexOf("- ") === 0) row.textContent = entry.slice(2);
-      else if (entry.indexOf("… ") === 0) row.textContent = "         Starting " + entry.slice(2);
-      else row.append("[  ", element("b", "", "OK"), "  ] " + entry);
-      log.appendChild(row);
-    }
+    var write = writer(log);
     BOOT_LINES.forEach(function (entry, i) {
       // cadence irrégulière, comme un vrai démarrage
       timers.push(setTimeout(write, i * 125 + (i % 4) * 40, entry));
@@ -598,7 +708,13 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (root.hasAttribute("data-startup")) runStartup();
+    var power = document.querySelector(".power-button");
+    if (power) {
+      power.hidden = false;
+      power.addEventListener("click", confirmShutdown);
+    }
+    if (off) showOff();
+    else if (root.hasAttribute("data-startup")) runStartup();
     if (isHome) setupTerminal();
     var themeToggle = document.querySelector(".theme-toggle");
     if (themeToggle) {

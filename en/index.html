@@ -20,10 +20,10 @@
 <meta property="og:locale:alternate" content="fr_CA">
 <meta name="theme-color" content="#181818">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script src="../assets/js/commands.js" integrity="sha384-iwYD68+HpyT1cTwiCrd2Gy2PZdNtmGNSLKDuRA9S3PflJGelTRjJlieQ1haUFXgU" crossorigin="anonymous"></script>
+<script src="../assets/js/commands.js" integrity="sha384-86zfdBljwUesFj9EX3BTL4Hou+pbtHDHKRlpxYStwPfg0qve8MOK1JYQWFTf8XZY" crossorigin="anonymous"></script>
 <script src="../assets/js/logos.js" integrity="sha384-I9o6vVEb6COv5aYhQWoiunXFPxdoz6sWbUsq0Ca7YWRLpO0xALRbwC91wS9Q/PLb" crossorigin="anonymous"></script>
-<script src="../assets/js/site.js" integrity="sha384-4GEqjW3BqwsKjecv/YTW5xvX4xCO6FQT9m6oh23zHIJajq83E+xH8FVQexuCo5rq" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-P/Spjqg9Vp8tFKwPspHW/7mpxRYL4uzfI2Sb1SDAVqDhColWnT9gEqrGLZSVPLsO" crossorigin="anonymous">
+<script src="../assets/js/site.js" integrity="sha384-aX4bBU46HaIaG8eMT6jMRnoPYoyKozrnxIa68EPGPVleS6gsPY/aIdK+YsGkOXpU" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-MAObnSLrN/2AiQHGOnrRzO4fh3cx1GNIfVsdpgwh46Hd642FZbMNoDWNLsQfY5ex" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -49,6 +49,7 @@
       <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button>
       <button type="button" class="mode-button" data-set-mode="simple">Simple mode</button>
       <button type="button" class="mode-button" data-set-mode="terminal">Terminal mode</button>
+      <button type="button" class="mode-button power-button" hidden>I/O<span class="visually-hidden">: shut down</span></button>
       <p class="lang-switch"><a href="../" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
     </div>
   </div>
@@ -259,14 +260,14 @@
     </div>
   </section>
   <div class="wrap log" role="log" aria-label="Log"
-         data-words="home help tree email linkedin simple clear reset theme lang"
+         data-words="home help tree email linkedin simple clear reset theme lang shutdown"
          data-light="Light theme on." data-dark="Dark theme on."
          data-same-lang="Already in English. Type lang fr for French."
          data-other-ids="profil competences experience formation langues interets contact"
          data-all="t: show all" data-quit="q: quit" data-keys="↑↓: move · Enter: open" data-cleared="Screen cleared." data-commands="Available commands"
          data-shown="{0} section displayed." data-home="Home displayed."
          data-unknown="SHagot: Unknown command: {0}. Type help."
-         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7, cd, cat), home, email, linkedin, simple, clear, reset, tree [-a], theme [light|dark], lang [en|fr]. Ctrl+L: clear; Ctrl+C: drop the line. Right arrow: accept the suggestion; up and down arrows: history."></div>
+         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7, cd, cat), home, email, linkedin, simple, clear, reset, shutdown, tree [-a], theme [light|dark], lang [en|fr]. Ctrl+L: clear; Ctrl+C: drop the line. Right arrow: accept the suggestion; up and down arrows: history."></div>
 
   <div class="wrap terminal">
     <form class="prompt">

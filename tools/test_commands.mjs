@@ -69,3 +69,7 @@ test("tree et son option « tout »", () => {
   }
   assert.deepEqual(parseCommand("tree xyz", []), { type: "unknown" });
 });
+
+test("shutdown", () => {
+  for (const input of ["shutdown", "Shutdown", "poweroff"]) assert.deepEqual(parseCommand(input, []), { type: "shutdown" }, input);
+});
