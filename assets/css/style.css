@@ -273,12 +273,19 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .banner { position: absolute; left: 0; top: 1.5rem; }
 }
 @media screen {
-  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .banner { display: block; animation: type 1.5s steps(16) backwards; }
-  [data-mode="boot"] .boot-lines span { animation: type .45s steps(20) backwards; }
-  [data-mode="boot"] .boot-lines span:nth-child(2) { animation-delay: .5s; }
-  [data-mode="boot"] .boot-lines span:nth-child(3) { animation-delay: 1s; }
-  [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 1.5s; }
-  [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2s; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .banner { display: block; animation: type .9s steps(16) backwards; }
+  /* Démarrage en une seule suite, de haut en bas : GS, nom, descriptions, puis le menu (3 s en tout) */
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .hero h1 { animation: type .25s steps(15) .9s backwards; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .headline { animation: type .2s steps(20) 1.15s backwards; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .lead { animation: scan .5s steps(4) 1.35s backwards; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .facts { animation: type .15s steps(12) 1.85s backwards; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .hero .actions { animation: type .2s steps(12) 2s backwards; }
+  [data-mode="boot"] .boot-lines span { animation: type .12s steps(12) 2.2s backwards; }
+  [data-mode="boot"] .boot-lines span:nth-child(2) { animation-delay: 2.32s; }
+  [data-mode="boot"] .boot-lines span:nth-child(3) { animation-delay: 2.44s; }
+  [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 2.56s; }
+  [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2.68s; }
+  [data-mode="boot"] .boot .actions { animation: type .2s steps(12) 2.8s backwards; }
   [data-mode="terminal"] main > section.current { animation: scan .6s steps(12) backwards; }
   [data-mode="terminal"] .current h2 { animation: glitch .3s steps(2) backwards; }
 }
