@@ -314,6 +314,7 @@
       }
       if (command.type === "lang") return switchLanguage(command.value);
       if (command.type === "help") say(message("help"));
+      else if (command.type === "linkedin") location.href = document.querySelector('a[href*="linkedin.com"]').getAttribute("href");
       else if (command.type === "email") location.href = "mailto:" + decode(document.querySelector("[data-mail]").getAttribute("data-mail"));
       else say(message("unknown", text));
       log.lastElementChild.scrollIntoView({ block: "nearest" });

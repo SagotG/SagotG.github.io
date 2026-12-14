@@ -254,6 +254,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   [data-mode="terminal"] .mode-button[data-set-mode="simple"],
   [data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
   [data-mode="terminal"] main > section:not(.current) { display: none; }
+  /* Courriel et LinkedIn sont des commandes du terminal ; la version accessible garde les boutons */
+  [data-mode="terminal"] .hero .actions { display: none; }
   /* Écran effacé : il ne reste que le titre, pour les lecteurs d'écran */
   [data-mode="terminal"] main.cleared .hero { padding: 0; }
   [data-mode="terminal"] main.cleared .hero > * {

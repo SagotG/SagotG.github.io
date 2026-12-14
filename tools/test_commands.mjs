@@ -60,3 +60,5 @@ test("thème et langue", () => {
     assert.deepEqual(parseCommand(input, ids), want, input);
   }
 });
+
+test("linkedin est une commande", () => assert.deepEqual(parseCommand("LinkedIn", []), { type: "linkedin" }));
