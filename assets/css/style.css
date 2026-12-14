@@ -278,6 +278,12 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   [data-mode="boot"] .setup-step { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-top: 1rem; text-transform: uppercase; }
 }
 
+/* Écran encore vide (aucune sortie) : l'invite est au milieu */
+@media screen {
+  [data-mode="terminal"] main { display: flex; flex-direction: column; }
+  [data-mode="terminal"] main:not(:has(> section.current, .history > *, .log > p:not(.visually-hidden))) > .terminal { max-width: 56rem; margin-block: auto; }
+}
+
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
 .banner { margin: 0 0 1rem; font: clamp(1rem, 2vw, 1.5rem)/1.15 var(--mono); color: var(--accent); }
 /* Accueil façon fastfetch : logo à gauche, informations à droite dès que la place le permet */
