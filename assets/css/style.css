@@ -285,7 +285,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   [data-mode="boot"] .boot-lines span:nth-child(3) { animation-delay: 2.44s; }
   [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 2.56s; }
   [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2.68s; }
-  [data-mode="boot"] .boot .actions { animation: type .2s steps(12) 2.8s backwards; }
+  [data-mode="boot"] .boot .actions, [data-mode="boot"] .boot-lang { animation: type .2s steps(12) 2.8s backwards; }
   [data-mode="terminal"] main > section.current { animation: scan .6s steps(12) backwards; }
   [data-mode="terminal"] .current h2 { animation: glitch .3s steps(2) backwards; }
 }
