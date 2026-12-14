@@ -1,6 +1,6 @@
 # sagotg.github.io
 
-Portfolio de Guillaume Sagot, développeur Front-End senior et Tech Lead (FR : `/`, EN : `/en/`).
+Portfolio de Guillaume Sagot, développeur Full Stack TypeScript (FR : `/`, EN : `/en/`).
 
 Site statique en HTML, CSS et JavaScript sans dépendance, présenté comme un terminal (thème sombre ou clair, effet d'écran cathodique), sans CDN ni outil de suivi.
 
