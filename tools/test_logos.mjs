@@ -13,6 +13,15 @@ test("les deux langues affichent les mêmes logos, tous dessinés", () => {
   for (const key of Object.values(fr).flat()) assert.ok(LOGOS[key], "logo absent : " + key);
 });
 
+test("chaque couleur a ses classes dans la feuille de style (pas de style en ligne, CSP)", () => {
+  const css = read("assets/css/style.css");
+  for (const hex of new Set(Object.values(LOGOS).flatMap((l) => Object.values(l.colors)))) {
+    for (const [prefix, property] of [["c", "color"], ["b", "background-color"]]) {
+      assert.ok(css.includes(`.${prefix}-${hex.slice(1)} { ${property}: ${hex}; }`), prefix + " " + hex);
+    }
+  }
+});
+
 test("les logos sont pleins, en couleur, et tiennent dans leur case", () => {
   for (const [key, { name, colors, art, fg, bg }] of Object.entries(LOGOS)) {
     assert.ok(name, key);

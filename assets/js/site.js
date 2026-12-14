@@ -37,7 +37,7 @@
     var current = null, echo = null, line = null;
     var history = [], cursor = 0, draft = "", fromCommand = false;
 
-    // Un span par suite de cases de même couleur ; style posé par le CSSOM, permis par la CSP
+    // Un span par suite de cases de même couleur ; des classes, car une copie d'attribut style tomberait sous la CSP
     function drawing(logo) {
       var pre = element("pre", "", "");
       logo.art.forEach(function (line, row) {
@@ -45,8 +45,8 @@
         for (var i = 1; i <= cells.length; i++) {
           if (i < cells.length && logo.fg[row][i] === logo.fg[row][start] && logo.bg[row][i] === logo.bg[row][start]) continue;
           var run = element("span", "", cells.slice(start, i).join(""));
-          run.style.color = logo.colors[logo.fg[row][start]] || "";
-          run.style.backgroundColor = logo.colors[logo.bg[row][start]] || "";
+          var ink = logo.colors[logo.fg[row][start]], paper = logo.colors[logo.bg[row][start]];
+          run.className = (ink ? "c-" + ink.slice(1) : "") + (paper ? " b-" + paper.slice(1) : "");
           pre.appendChild(run);
           start = i;
         }

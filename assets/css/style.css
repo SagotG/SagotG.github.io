@@ -148,6 +148,38 @@ ul { list-style-type: "- "; }
 .stack { color: var(--muted); font-size: .95rem; margin-top: .75rem; }
 .edu { margin-bottom: 1rem; }
 
+/* Couleurs officielles des logos, écrites par tools/gen_logos.py */
+/* logos:debut */
+.c-0062AD { color: #0062AD; }
+.b-0062AD { background-color: #0062AD; }
+.c-0078D4 { color: #0078D4; }
+.b-0078D4 { background-color: #0078D4; }
+.c-00ADD8 { color: #00ADD8; }
+.b-00ADD8 { background-color: #00ADD8; }
+.c-2496ED { color: #2496ED; }
+.b-2496ED { background-color: #2496ED; }
+.c-3178C6 { color: #3178C6; }
+.b-3178C6 { background-color: #3178C6; }
+.c-336791 { color: #336791; }
+.b-336791 { background-color: #336791; }
+.c-3CA5E8 { color: #3CA5E8; }
+.b-3CA5E8 { background-color: #3CA5E8; }
+.c-5FA04E { color: #5FA04E; }
+.b-5FA04E { background-color: #5FA04E; }
+.c-61DAFB { color: #61DAFB; }
+.b-61DAFB { background-color: #61DAFB; }
+.c-6DB33F { color: #6DB33F; }
+.b-6DB33F { background-color: #6DB33F; }
+.c-C3002F { color: #C3002F; }
+.b-C3002F { background-color: #C3002F; }
+.c-DD0031 { color: #DD0031; }
+.b-DD0031 { background-color: #DD0031; }
+.c-E0234E { color: #E0234E; }
+.b-E0234E { background-color: #E0234E; }
+.c-FFFFFF { color: #FFFFFF; }
+.b-FFFFFF { background-color: #FFFFFF; }
+/* logos:fin */
+
 /* Logos ASCII : moitié droite de chaque expérience, en mode terminal et sur grand écran seulement */
 .logos { display: none; }
 @media screen and (min-width: 75rem) {

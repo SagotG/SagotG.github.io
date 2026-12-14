@@ -1,4 +1,4 @@
-"""Dessine les logos des technologies en blocs de caractères colorés et écrit assets/js/logos.js.
+"""Dessine les logos des technologies en blocs colorés : écrit assets/js/logos.js et les classes de couleur de style.css.
 Chaque logo est décrit par des formes dans un carré 0..100 ; une case de texte vaut 2 x 2 points."""
 import math
 import pathlib
@@ -87,19 +87,21 @@ LOGOS = {
         stroke(WHITE, 9, (78, 36), (60, 36), (56, 45), (63, 52), (74, 55), (79, 63), (73, 72), (56, 72)),
     ]),
     "go": ("Go", [
-        stroke("#00ADD8", 7, (4, 34), (26, 34)), stroke("#00ADD8", 7, (0, 50), (22, 50)),
-        stroke("#00ADD8", 7, (10, 66), (24, 66)),
-        oval("#00ADD8", 47, 50, 19, 23, 0, .55), rect("#00ADD8", 47, 46, 19, 11),
-        oval("#00ADD8", 81, 50, 19, 23, 0, .52),
+        stroke("#00ADD8", 6, (6, 34), (20, 34)), stroke("#00ADD8", 6, (0, 50), (18, 50)),
+        stroke("#00ADD8", 6, (10, 66), (20, 66)),
+        oval("#00ADD8", 42, 50, 18, 30, 0, .55),
+        poly(None, (44, 36), (66, 22), (66, 48), (44, 48)),
+        rect("#00ADD8", 42, 46, 18, 12),
+        oval("#00ADD8", 82, 50, 18, 30, 0, .52),
     ]),
     "postgresql": ("PostgreSQL", [
-        oval("#336791", 30, 40, 27, 34), oval("#336791", 66, 36, 32, 34),
-        oval("#336791", 48, 32, 30, 31),
-        poly("#336791", (34, 52), (68, 52), (66, 90), (54, 100), (42, 94), (40, 72)),
-        stroke(WHITE, 5, (30, 14), (26, 40), (34, 66), (46, 62)),
-        stroke(WHITE, 5, (60, 12), (74, 30), (68, 54), (86, 70), (96, 66)),
-        stroke(WHITE, 5, (52, 40), (52, 86)),
-        oval(WHITE, 40, 34, 4, 4), oval(WHITE, 66, 32, 4, 4),
+        # silhouette blanche puis bleue : le contour détache l'éléphant du fond sombre
+        oval(WHITE, 25, 34, 25, 34), oval(WHITE, 75, 34, 25, 34), oval(WHITE, 50, 36, 32, 37),
+        stroke(WHITE, 30, (50, 50), (50, 82), (60, 90), (74, 84)),
+        oval("#336791", 25, 34, 20, 29), oval("#336791", 75, 34, 20, 29), oval("#336791", 50, 36, 27, 32),
+        stroke("#336791", 19, (50, 50), (50, 82), (60, 90), (73, 85)),
+        stroke(WHITE, 5, (32, 18), (26, 46), (36, 66)), stroke(WHITE, 5, (68, 18), (74, 46), (64, 66)),
+        oval(WHITE, 40, 36, 5, 6), oval(WHITE, 60, 36, 5, 6),
     ]),
     "docker": ("Docker", [
         *[rect("#2496ED", x, y, 11, 11) for x, y in ((17, 40), (30, 40), (43, 40), (56, 40), (30, 27), (43, 27), (56, 27), (56, 14))],
@@ -152,7 +154,14 @@ def main():
                 "      colors: { " + ", ".join(f'{k}: "{c}"' for k, c in colors.items()) + " },",
                 f"      art: {quote(art)},", f"      fg: {quote(fg)},", f"      bg: {quote(bg)} }},"]
     out += ["  };", "})(globalThis);", ""]
-    (pathlib.Path(__file__).resolve().parent.parent / "assets/js/logos.js").write_text("\n".join(out), encoding="utf-8")
+    root = pathlib.Path(__file__).resolve().parent.parent
+    (root / "assets/js/logos.js").write_text("\n".join(out), encoding="utf-8")
+    # La CSP interdit les styles en ligne : une classe par couleur, entre deux repères de la feuille
+    css = root / "assets/css/style.css"
+    head, rest = css.read_text(encoding="utf-8").split("/* logos:debut */")
+    hexes = sorted({color for _, shapes in LOGOS.values() for color, _ in shapes if color})
+    rules = "".join(f".c-{h[1:]} {{ color: {h}; }}\n.b-{h[1:]} {{ background-color: {h}; }}\n" for h in hexes)
+    css.write_text(f"{head}/* logos:debut */\n{rules}/* logos:fin */{rest.split('/* logos:fin */')[1]}", encoding="utf-8")
 
 
 if __name__ == "__main__":
