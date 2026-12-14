@@ -5,7 +5,7 @@ import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://sagotg.github.io/"
-AUDIT_DATE = ("2026-10-21", "21 octobre 2026", "October 21, 2026")
+AUDIT_DATE = ("2026-12-14", "14 décembre 2026", "December 14, 2026")
 MAIL = "AAYOHwsSEh4CXRQSABwTMwYRBRYGH0kQCB4="
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; "
        "form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'; upgrade-insecure-requests")
@@ -16,7 +16,7 @@ C, NA = "C", "NA"
 THEMES = [
     ("Images", "Images", [
         ("1.1", "Chaque image porteuse d’information a-t-elle une alternative textuelle?", "Does each informative image have a text alternative?", NA, "Aucune image dans les contenus.", "No images in the content."),
-        ("1.2", "Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance?", "Is each decorative image correctly ignored by assistive technologies?", NA, "Les symboles décoratifs générés en CSS ont une alternative vide.", "Decorative CSS-generated symbols have an empty alternative."),
+        ("1.2", "Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance?", "Is each decorative image correctly ignored by assistive technologies?", NA, "Les symboles décoratifs générés en CSS ont une alternative vide; voir 13.5 pour l’art ASCII.", "Decorative CSS-generated symbols have an empty alternative; see 13.5 for ASCII art."),
         ("1.3", "L’alternative de chaque image porteuse d’information est-elle pertinente?", "Is the alternative of each informative image relevant?", NA, "", ""),
         ("1.4", "L’alternative de chaque image test ou CAPTCHA permet-elle d’en identifier la nature et la fonction?", "Does each test image or CAPTCHA alternative identify its nature and function?", NA, "", ""),
         ("1.5", "Pour chaque CAPTCHA, une solution d’accès alternative est-elle présente?", "Is an alternative access solution provided for each CAPTCHA?", NA, "", ""),
@@ -30,9 +30,9 @@ THEMES = [
         ("2.2", "Chaque titre de cadre est-il pertinent?", "Is each frame title relevant?", NA, "", ""),
     ]),
     ("Couleurs", "Colours", [
-        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; l’état du bouton de thème est indiqué par un symbole et par aria-pressed.", "Links are underlined; the theme button state is shown by a symbol and aria-pressed."),
-        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, en thème clair comme en thème sombre.", "All text exceeds 7:1, in both light and dark themes."),
-        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures des boutons et contour de focus : au moins 3,4:1.", "Button borders and focus outline: at least 3.4:1."),
+        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; l’état du bouton de palette est indiqué par un symbole et par aria-pressed.", "Links are underlined; the palette button state is shown by a symbol and by aria-pressed."),
+        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, avec les palettes Pip-Boy et Night City.", "All text exceeds 7:1, with both the Pip-Boy and Night City palettes."),
+        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures des boutons et du champ de saisie, contour de focus : au moins 4:1.", "Button and input borders, focus outline: at least 4:1."),
     ]),
     ("Multimédia", "Multimedia", [
         (f"4.{i}", fr, en, NA, "Aucun média audio ou vidéo." if i == 1 else "", "No audio or video media." if i == 1 else "")
@@ -67,11 +67,11 @@ THEMES = [
         ("6.2", "Chaque lien a-t-il un intitulé?", "Does each link have a label?", C, "", ""),
     ]),
     ("Scripts", "Scripts", [
-        ("7.1", "Chaque script est-il, si nécessaire, compatible avec les technologies d’assistance?", "Is each script compatible with assistive technologies where needed?", C, "Bouton de thème : élément button avec aria-pressed. Copie du courriel : élément button.", "Theme toggle: button element with aria-pressed. Email copy: button element."),
-        ("7.2", "Pour chaque script ayant une alternative, cette alternative est-elle pertinente?", "Is the alternative to each script relevant?", C, "Sans JavaScript, les boutons sont masqués et un message renvoie vers LinkedIn.", "Without JavaScript, the buttons are hidden and a message points to LinkedIn."),
-        ("7.3", "Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?", "Is each script operable by keyboard and any pointing device?", C, "Éléments natifs (button, a).", "Native elements (button, a)."),
-        ("7.4", "Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?", "Is the user warned of, or in control of, each change of context?", C, "La messagerie ne s’ouvre qu’après un clic explicite sur « M’écrire ».", "The email client opens only after an explicit click on “Send me an email”."),
-        ("7.5", "Les messages de statut sont-ils correctement restitués par les technologies d’assistance?", "Are status messages correctly rendered by assistive technologies?", C, "Confirmation de copie dans une zone role=\"status\".", "Copy confirmation in a role=\"status\" region."),
+        ("7.1", "Chaque script est-il, si nécessaire, compatible avec les technologies d’assistance?", "Is each script compatible with assistive technologies where needed?", C, "Boutons natifs, champ étiqueté, journal en role=\"log\". L’art ASCII est masqué aux technologies d’assistance.", "Native buttons, labelled input, log with role=\"log\". ASCII art is hidden from assistive technologies."),
+        ("7.2", "Pour chaque script ayant une alternative, cette alternative est-elle pertinente?", "Is the alternative to each script relevant?", C, "Sans JavaScript, tout le contenu s’affiche; le terminal et les boutons sont masqués et un message renvoie vers LinkedIn.", "Without JavaScript, all content is shown; the terminal and buttons are hidden and a message points to LinkedIn."),
+        ("7.3", "Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?", "Is each script operable by keyboard and any pointing device?", C, "Éléments natifs (button, a, input). Les commandes se valident avec Entrée.", "Native elements (button, a, input). Commands are submitted with Enter."),
+        ("7.4", "Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?", "Is the user warned of, or in control of, each change of context?", C, "Changement de vue, de mode ou ouverture de la messagerie uniquement à la demande : lien, bouton ou commande validée.", "View change, mode change or email client only on request: link, button or submitted command."),
+        ("7.5", "Les messages de statut sont-ils correctement restitués par les technologies d’assistance?", "Are status messages correctly rendered by assistive technologies?", C, "Retours des commandes dans un journal role=\"log\"; confirmation de copie en role=\"status\".", "Command feedback in a role=\"log\" region; copy confirmation in a role=\"status\" region."),
     ]),
     ("Éléments obligatoires", "Mandatory elements", [
         ("8.1", "Chaque page est-elle définie par un type de document?", "Is each page defined by a document type?", C, "", ""),
@@ -79,7 +79,7 @@ THEMES = [
         ("8.3", "La langue par défaut est-elle présente?", "Is the default language present?", C, "", ""),
         ("8.4", "La langue par défaut est-elle pertinente?", "Is the default language relevant?", C, "fr-CA et en-CA.", "fr-CA and en-CA."),
         ("8.5", "Chaque page a-t-elle un titre de page?", "Does each page have a page title?", C, "", ""),
-        ("8.6", "Le titre de page est-il pertinent?", "Is the page title relevant?", C, "", ""),
+        ("8.6", "Le titre de page est-il pertinent?", "Is the page title relevant?", C, "Dans le terminal, le titre reprend la catégorie affichée.", "In the terminal, the title includes the displayed category."),
         ("8.7", "Chaque changement de langue est-il indiqué dans le code source?", "Is each change of language indicated in the source code?", C, "Termes anglais de la version française (Tech Lead, Product Owners, Full Stack…) balisés lang=\"en\".", "French terms in the English version (Baccalauréat, Français) are marked lang=\"fr\"."),
         ("8.8", "Le code de langue de chaque changement de langue est-il valide et pertinent?", "Is the language code of each change valid and relevant?", C, "", ""),
         ("8.9", "Les balises ne sont-elles pas utilisées uniquement à des fins de présentation?", "Are tags not used for presentation only?", C, "", ""),
@@ -108,7 +108,9 @@ THEMES = [
         ("10.14", "Les contenus additionnels apparaissant via CSS peuvent-ils être rendus visibles au clavier et au pointeur?", "Can additional CSS-revealed content be made visible by keyboard and pointer?", C, "Lien d’évitement visible à la prise de focus.", "Skip link shown on focus."),
     ]),
     ("Formulaires", "Forms", [
-        *[(f"11.{i}", fr, en, NA, "Aucun champ de formulaire." if i == 1 else "", "No form fields." if i == 1 else "")
+        # Un seul champ (la commande du terminal) : étiquette présente, pertinente et accolée
+        *[(f"11.{i}", fr, en, C if i in (1, 2, 4) else NA, "Champ de commande du terminal." if i == 1 else "",
+           "Terminal command input." if i == 1 else "")
           for i, (fr, en) in enumerate([
               ("Chaque champ de formulaire a-t-il une étiquette?", "Does each form field have a label?"),
               ("Chaque étiquette associée à un champ est-elle pertinente?", "Is each field label relevant?"),
@@ -119,9 +121,9 @@ THEMES = [
               ("Chaque légende de regroupement est-elle pertinente?", "Is each group legend relevant?"),
               ("Les items de même nature d’une liste de choix sont-ils regroupés?", "Are related options in a select list grouped?"),
           ], start=1)],
-        ("11.9", "L’intitulé de chaque bouton est-il pertinent?", "Is each button label relevant?", C, "« Mode sombre », « Copier l’adresse ».", "“Dark mode”, “Copy address”."),
-        ("11.10", "Le contrôle de saisie est-il utilisé de manière pertinente?", "Is input validation used relevantly?", NA, "", ""),
-        ("11.11", "Le contrôle de saisie est-il accompagné de suggestions?", "Is input validation accompanied by suggestions?", NA, "", ""),
+        ("11.9", "L’intitulé de chaque bouton est-il pertinent?", "Is each button label relevant?", C, "« Mode simple », « Night City », « Copier l’adresse ».", "“Simple mode”, “Night City”, “Copy address”."),
+        ("11.10", "Le contrôle de saisie est-il utilisé de manière pertinente?", "Is input validation used relevantly?", C, "Une commande inconnue est signalée dans le journal.", "An unknown command is reported in the log."),
+        ("11.11", "Le contrôle de saisie est-il accompagné de suggestions?", "Is input validation accompanied by suggestions?", C, "Le message d’erreur renvoie vers la commande « aide », qui liste les saisies possibles.", "The error message points to the “help” command, which lists the accepted entries."),
         ("11.12", "Les données à caractère financier, juridique ou personnel peuvent-elles être modifiées, vérifiées ou annulées?", "Can financial, legal or personal data be modified, checked or cancelled?", NA, "", ""),
         ("11.13", "La finalité d’un champ de saisie peut-elle être déduite?", "Can the purpose of an input field be determined?", NA, "", ""),
     ]),
@@ -135,7 +137,7 @@ THEMES = [
         ("12.7", "Un lien d’évitement ou d’accès rapide à la zone de contenu principal est-il présent?", "Is there a skip link to the main content?", C, "« Aller au contenu », premier élément focalisable.", "“Skip to content”, first focusable element."),
         ("12.8", "L’ordre de tabulation est-il cohérent?", "Is the tab order coherent?", C, "", ""),
         ("12.9", "La navigation ne contient-elle pas de piège au clavier?", "Is navigation free of keyboard traps?", C, "", ""),
-        ("12.10", "Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?", "Can single-key keyboard shortcuts be controlled?", NA, "Aucun raccourci clavier.", "No keyboard shortcuts."),
+        ("12.10", "Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?", "Can single-key keyboard shortcuts be controlled?", NA, "Aucun raccourci à une seule touche : les commandes se valident avec Entrée dans le champ.", "No single-key shortcut: commands are submitted with Enter inside the input."),
         ("12.11", "Les contenus additionnels apparaissant au survol, au focus ou à l’activation sont-ils atteignables au clavier?", "Are additional contents on hover, focus or activation keyboard reachable?", NA, "", ""),
     ]),
     ("Consultation", "Consultation", [
@@ -143,10 +145,10 @@ THEMES = [
         ("13.2", "L’ouverture d’une nouvelle fenêtre ne se fait-elle pas sans action de l’utilisateur?", "Do new windows open only on user action?", C, "Aucune ouverture automatique; les liens s’ouvrent dans le même onglet.", "No automatic opening; links open in the same tab."),
         ("13.3", "Chaque document bureautique en téléchargement a-t-il une version accessible?", "Does each downloadable office document have an accessible version?", NA, "Aucun document en téléchargement.", "No downloadable documents."),
         ("13.4", "La version accessible d’un document bureautique offre-t-elle la même information?", "Does the accessible version of an office document offer the same information?", NA, "", ""),
-        ("13.5", "Chaque contenu cryptique a-t-il une alternative?", "Does each cryptic content have an alternative?", C, "Symbole « # » des liens d’ancre doté d’un intitulé explicite.", "The “#” anchor symbol has an explicit label."),
+        ("13.5", "Chaque contenu cryptique a-t-il une alternative?", "Does each cryptic content have an alternative?", C, "Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.", "Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label."),
         ("13.6", "L’alternative de chaque contenu cryptique est-elle pertinente?", "Is the alternative of each cryptic content relevant?", C, "", ""),
-        ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", NA, "Aucune animation.", "No animation."),
-        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", NA, "Aucun carrousel ni contenu animé.", "No carousels or animated content."),
+        ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", C, "Animations brèves, sans flash ni changement brusque de luminosité.", "Short animations, with no flash or sudden brightness change."),
+        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Animations de 3 s au plus, sans boucle, désactivées par la préférence de mouvement réduit.", "Animations of 3 s at most, never looping, disabled by the reduced motion preference."),
         ("13.9", "Le contenu est-il consultable quelle que soit l’orientation de l’écran?", "Is content viewable in any screen orientation?", C, "", ""),
         ("13.10", "Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?", "Are complex-gesture features usable with a simple gesture?", NA, "", ""),
         ("13.11", "Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?", "Can single-pointer actions be cancelled?", C, "Éléments natifs, activation au relâchement.", "Native elements, activated on release."),
@@ -318,7 +320,7 @@ def a11y_page(lang):
       <ul class="plain">
         <li>{N_C} critères conformes</li>
         <li>{N_NC} critère{'s' if N_NC > 1 else ''} non conforme{'s' if N_NC > 1 else ''}</li>
-        <li>{N_NA} critères non applicables (aucune image, vidéo, cadre ni formulaire)</li>
+        <li>{N_NA} critères non applicables (aucune image, vidéo ni cadre)</li>
       </ul>
       <p>Au-delà du RGAA, les contrastes des textes respectent le niveau AAA des WCAG (au moins 7:1).</p>"""),
             ("non-accessibles", "Contenus non accessibles", """      <p>Aucun contenu non conforme ni dérogation n’a été identifié.</p>"""),
@@ -327,13 +329,14 @@ def a11y_page(lang):
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, en amélioration progressive : le site reste utilisable sans</li></ul>
       <h3>Environnement de test</h3>
       <ul class="plain">
-        <li>Google Chrome 155 sous Linux, en thème clair et en thème sombre</li>
-        <li>Largeurs d’écran de 320 px, 375 px et 1280 px, texte agrandi à 200 %</li>
+        <li>Google Chrome 155 sous Linux, palettes Pip-Boy et Night City, écran de démarrage, modes terminal et simple</li>
+        <li>Largeurs d’écran de 320 px et 1280 px, texte agrandi à 200 %, espacement du texte augmenté</li>
         <li>Navigation au clavier seul</li>
+        <li>Aucun essai avec un lecteur d’écran à ce jour</li>
       </ul>
       <h3>Outils d’évaluation</h3>
       <ul class="plain">
-        <li>axe-core 4.12.1 (règles WCAG 2.2 A, AA, AAA et bonnes pratiques)</li>
+        <li>axe-core 4.14.1 (règles WCAG 2.2 A, AA, AAA et bonnes pratiques)</li>
         <li>Validateur Nu du W3C (code HTML)</li>
         <li>Arbre d’accessibilité de Chrome (noms, rôles et états)</li>
         <li>Calcul des rapports de contraste selon la formule WCAG 2</li>
@@ -368,7 +371,7 @@ def a11y_page(lang):
       <ul class="plain">
         <li>{N_C} criteria compliant</li>
         <li>{N_NC} criteri{'a' if N_NC != 1 else 'on'} non-compliant</li>
-        <li>{N_NA} criteria not applicable (no images, video, frames or forms)</li>
+        <li>{N_NA} criteria not applicable (no images, video or frames)</li>
       </ul>
       <p>Beyond RGAA, text contrast meets WCAG level AAA (at least 7:1).</p>"""),
             ("non-accessible", "Non-accessible content", """      <p>No non-compliant content or exemption has been identified.</p>"""),
@@ -377,13 +380,14 @@ def a11y_page(lang):
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, as progressive enhancement: the site remains usable without it</li></ul>
       <h3>Test environment</h3>
       <ul class="plain">
-        <li>Google Chrome 155 on Linux, in light and dark themes</li>
-        <li>Screen widths of 320px, 375px and 1280px, text enlarged to 200%</li>
+        <li>Google Chrome 155 on Linux, Pip-Boy and Night City palettes, boot screen, terminal and simple modes</li>
+        <li>Screen widths of 320px and 1280px, text enlarged to 200%, increased text spacing</li>
         <li>Keyboard-only navigation</li>
+        <li>No screen reader testing yet</li>
       </ul>
       <h3>Evaluation tools</h3>
       <ul class="plain">
-        <li>axe-core 4.12.1 (WCAG 2.2 A, AA, AAA and best-practice rules)</li>
+        <li>axe-core 4.14.1 (WCAG 2.2 A, AA, AAA and best-practice rules)</li>
         <li>W3C Nu HTML validator</li>
         <li>Chrome accessibility tree (names, roles and states)</li>
         <li>Contrast ratios computed with the WCAG 2 formula</li>

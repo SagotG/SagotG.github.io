@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#04120A">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script src="../assets/js/site.js" integrity="sha384-9mPrTQrvVgLZvcFfvBe8tXs15BPXfT3yjwq32OQ3a89iF1o583uZfa1Flin+G9U7" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-vEaqWTUrIyKXX0dLeFXSG5vYhbHTugwXLegbn5KVzu24S7O9KnTy4abErcFvMHtJ" crossorigin="anonymous">
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-sxOAWv70JWXBzFbKH1ZrJjy6EfjV+E0SFjft35aMVvQALMN2tzipNXeVzJ4CqDlY" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -65,12 +65,12 @@
   <section id="resultats" aria-labelledby="resultats-titre">
     <div class="wrap">
       <div class="head"><h2 id="resultats-titre">Résultats des tests</h2><a class="anchor" href="#resultats"><span class="visually-hidden">Lien vers la section Résultats des tests</span></a></div>
-      <p>L’audit interne réalisé le <time datetime="2026-10-21">21 octobre 2026</time> révèle que <strong>100 %</strong> des
+      <p>L’audit interne réalisé le <time datetime="2026-12-14">14 décembre 2026</time> révèle que <strong>100 %</strong> des
       critères applicables sont respectés.</p>
       <ul class="plain">
-        <li>53 critères conformes</li>
+        <li>60 critères conformes</li>
         <li>0 critère non conforme</li>
-        <li>53 critères non applicables (aucune image, vidéo, cadre ni formulaire)</li>
+        <li>46 critères non applicables (aucune image, vidéo ni cadre)</li>
       </ul>
       <p>Au-delà du RGAA, les contrastes des textes respectent le niveau AAA des WCAG (au moins 7:1).</p>
     </div>
@@ -84,18 +84,19 @@
   <section id="etablissement" aria-labelledby="etablissement-titre">
     <div class="wrap">
       <div class="head"><h2 id="etablissement-titre">Établissement de cette déclaration</h2><a class="anchor" href="#etablissement"><span class="visually-hidden">Lien vers la section Établissement de cette déclaration</span></a></div>
-      <p>Déclaration établie le <time datetime="2026-10-21">21 octobre 2026</time>.</p>
+      <p>Déclaration établie le <time datetime="2026-12-14">14 décembre 2026</time>.</p>
       <h3>Technologies utilisées</h3>
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, en amélioration progressive : le site reste utilisable sans</li></ul>
       <h3>Environnement de test</h3>
       <ul class="plain">
-        <li>Google Chrome 155 sous Linux, en thème clair et en thème sombre</li>
-        <li>Largeurs d’écran de 320 px, 375 px et 1280 px, texte agrandi à 200 %</li>
+        <li>Google Chrome 155 sous Linux, palettes Pip-Boy et Night City, écran de démarrage, modes terminal et simple</li>
+        <li>Largeurs d’écran de 320 px et 1280 px, texte agrandi à 200 %, espacement du texte augmenté</li>
         <li>Navigation au clavier seul</li>
+        <li>Aucun essai avec un lecteur d’écran à ce jour</li>
       </ul>
       <h3>Outils d’évaluation</h3>
       <ul class="plain">
-        <li>axe-core 4.12.1 (règles WCAG 2.2 A, AA, AAA et bonnes pratiques)</li>
+        <li>axe-core 4.14.1 (règles WCAG 2.2 A, AA, AAA et bonnes pratiques)</li>
         <li>Validateur Nu du W3C (code HTML)</li>
         <li>Arbre d’accessibilité de Chrome (noms, rôles et états)</li>
         <li>Calcul des rapports de contraste selon la formule WCAG 2</li>
@@ -136,7 +137,7 @@
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
             <tr><th scope="row">1.1</th><td><p>Chaque image porteuse d’information a-t-elle une alternative textuelle?</p><p class="note">Aucune image dans les contenus.</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">1.2</th><td><p>Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance?</p><p class="note">Les symboles décoratifs générés en CSS ont une alternative vide.</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">1.2</th><td><p>Chaque image de décoration est-elle correctement ignorée par les technologies d’assistance?</p><p class="note">Les symboles décoratifs générés en CSS ont une alternative vide; voir 13.5 pour l’art ASCII.</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">1.3</th><td><p>L’alternative de chaque image porteuse d’information est-elle pertinente?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">1.4</th><td><p>L’alternative de chaque image test ou CAPTCHA permet-elle d’en identifier la nature et la fonction?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">1.5</th><td><p>Pour chaque CAPTCHA, une solution d’accès alternative est-elle présente?</p></td><td class="result-na">Non applicable</td></tr>
@@ -160,9 +161,9 @@
         <caption class="visually-hidden">Thématique 3 : Couleurs</caption>
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; l’état du bouton de thème est indiqué par un symbole et par aria-pressed.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, en thème clair comme en thème sombre.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures des boutons et contour de focus : au moins 3,4:1.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; l’état du bouton de palette est indiqué par un symbole et par aria-pressed.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, avec les palettes Pip-Boy et Night City.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures des boutons et du champ de saisie, contour de focus : au moins 4:1.</p></td><td class="result-c">Conforme</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="thematique-4"><h3>Thématique 4 : Multimédia</h3><a class="anchor" href="#thematique-4"><span class="visually-hidden">Lien vers la thématique 4, Multimédia</span></a></div>
@@ -214,11 +215,11 @@
         <caption class="visually-hidden">Thématique 7 : Scripts</caption>
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
-            <tr><th scope="row">7.1</th><td><p>Chaque script est-il, si nécessaire, compatible avec les technologies d’assistance?</p><p class="note">Bouton de thème : élément button avec aria-pressed. Copie du courriel : élément button.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">7.2</th><td><p>Pour chaque script ayant une alternative, cette alternative est-elle pertinente?</p><p class="note">Sans JavaScript, les boutons sont masqués et un message renvoie vers LinkedIn.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">7.3</th><td><p>Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?</p><p class="note">Éléments natifs (button, a).</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">7.4</th><td><p>Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?</p><p class="note">La messagerie ne s’ouvre qu’après un clic explicite sur « M’écrire ».</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">7.5</th><td><p>Les messages de statut sont-ils correctement restitués par les technologies d’assistance?</p><p class="note">Confirmation de copie dans une zone role="status".</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.1</th><td><p>Chaque script est-il, si nécessaire, compatible avec les technologies d’assistance?</p><p class="note">Boutons natifs, champ étiqueté, journal en role="log". L’art ASCII est masqué aux technologies d’assistance.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.2</th><td><p>Pour chaque script ayant une alternative, cette alternative est-elle pertinente?</p><p class="note">Sans JavaScript, tout le contenu s’affiche; le terminal et les boutons sont masqués et un message renvoie vers LinkedIn.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.3</th><td><p>Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?</p><p class="note">Éléments natifs (button, a, input). Les commandes se valident avec Entrée.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.4</th><td><p>Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?</p><p class="note">Changement de vue, de mode ou ouverture de la messagerie uniquement à la demande : lien, bouton ou commande validée.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.5</th><td><p>Les messages de statut sont-ils correctement restitués par les technologies d’assistance?</p><p class="note">Retours des commandes dans un journal role="log"; confirmation de copie en role="status".</p></td><td class="result-c">Conforme</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="thematique-8"><h3>Thématique 8 : Éléments obligatoires</h3><a class="anchor" href="#thematique-8"><span class="visually-hidden">Lien vers la thématique 8, Éléments obligatoires</span></a></div>
@@ -231,7 +232,7 @@
             <tr><th scope="row">8.3</th><td><p>La langue par défaut est-elle présente?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">8.4</th><td><p>La langue par défaut est-elle pertinente?</p><p class="note">fr-CA et en-CA.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">8.5</th><td><p>Chaque page a-t-elle un titre de page?</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">8.6</th><td><p>Le titre de page est-il pertinent?</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">8.6</th><td><p>Le titre de page est-il pertinent?</p><p class="note">Dans le terminal, le titre reprend la catégorie affichée.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">8.7</th><td><p>Chaque changement de langue est-il indiqué dans le code source?</p><p class="note">Termes anglais de la version française (Tech Lead, Product Owners, Full Stack…) balisés lang="en".</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">8.8</th><td><p>Le code de langue de chaque changement de langue est-il valide et pertinent?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">8.9</th><td><p>Les balises ne sont-elles pas utilisées uniquement à des fins de présentation?</p></td><td class="result-c">Conforme</td></tr>
@@ -275,17 +276,17 @@
         <caption class="visually-hidden">Thématique 11 : Formulaires</caption>
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
-            <tr><th scope="row">11.1</th><td><p>Chaque champ de formulaire a-t-il une étiquette?</p><p class="note">Aucun champ de formulaire.</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">11.2</th><td><p>Chaque étiquette associée à un champ est-elle pertinente?</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">11.1</th><td><p>Chaque champ de formulaire a-t-il une étiquette?</p><p class="note">Champ de commande du terminal.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">11.2</th><td><p>Chaque étiquette associée à un champ est-elle pertinente?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.3</th><td><p>Les étiquettes de champs de même fonction sont-elles cohérentes?</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">11.4</th><td><p>Chaque étiquette et son champ sont-ils accolés?</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">11.4</th><td><p>Chaque étiquette et son champ sont-ils accolés?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.5</th><td><p>Les champs de même nature sont-ils regroupés?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.6</th><td><p>Chaque regroupement de champs a-t-il une légende?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.7</th><td><p>Chaque légende de regroupement est-elle pertinente?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.8</th><td><p>Les items de même nature d’une liste de choix sont-ils regroupés?</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">11.9</th><td><p>L’intitulé de chaque bouton est-il pertinent?</p><p class="note">« Mode sombre », « Copier l’adresse ».</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">11.10</th><td><p>Le contrôle de saisie est-il utilisé de manière pertinente?</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">11.11</th><td><p>Le contrôle de saisie est-il accompagné de suggestions?</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">11.9</th><td><p>L’intitulé de chaque bouton est-il pertinent?</p><p class="note">« Mode simple », « Night City », « Copier l’adresse ».</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">11.10</th><td><p>Le contrôle de saisie est-il utilisé de manière pertinente?</p><p class="note">Une commande inconnue est signalée dans le journal.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">11.11</th><td><p>Le contrôle de saisie est-il accompagné de suggestions?</p><p class="note">Le message d’erreur renvoie vers la commande « aide », qui liste les saisies possibles.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.12</th><td><p>Les données à caractère financier, juridique ou personnel peuvent-elles être modifiées, vérifiées ou annulées?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.13</th><td><p>La finalité d’un champ de saisie peut-elle être déduite?</p></td><td class="result-na">Non applicable</td></tr>
         </tbody>
@@ -304,7 +305,7 @@
             <tr><th scope="row">12.7</th><td><p>Un lien d’évitement ou d’accès rapide à la zone de contenu principal est-il présent?</p><p class="note">« Aller au contenu », premier élément focalisable.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">12.8</th><td><p>L’ordre de tabulation est-il cohérent?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">12.9</th><td><p>La navigation ne contient-elle pas de piège au clavier?</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">12.10</th><td><p>Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?</p><p class="note">Aucun raccourci clavier.</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">12.10</th><td><p>Les raccourcis clavier utilisant une seule touche sont-ils contrôlables?</p><p class="note">Aucun raccourci à une seule touche : les commandes se valident avec Entrée dans le champ.</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">12.11</th><td><p>Les contenus additionnels apparaissant au survol, au focus ou à l’activation sont-ils atteignables au clavier?</p></td><td class="result-na">Non applicable</td></tr>
         </tbody>
       </table>
@@ -317,10 +318,10 @@
             <tr><th scope="row">13.2</th><td><p>L’ouverture d’une nouvelle fenêtre ne se fait-elle pas sans action de l’utilisateur?</p><p class="note">Aucune ouverture automatique; les liens s’ouvrent dans le même onglet.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.3</th><td><p>Chaque document bureautique en téléchargement a-t-il une version accessible?</p><p class="note">Aucun document en téléchargement.</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">13.4</th><td><p>La version accessible d’un document bureautique offre-t-elle la même information?</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">13.5</th><td><p>Chaque contenu cryptique a-t-il une alternative?</p><p class="note">Symbole « # » des liens d’ancre doté d’un intitulé explicite.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">13.5</th><td><p>Chaque contenu cryptique a-t-il une alternative?</p><p class="note">Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.6</th><td><p>L’alternative de chaque contenu cryptique est-elle pertinente?</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">13.7</th><td><p>Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?</p><p class="note">Aucune animation.</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">13.8</th><td><p>Chaque contenu en mouvement ou clignotant est-il contrôlable?</p><p class="note">Aucun carrousel ni contenu animé.</p></td><td class="result-na">Non applicable</td></tr>
+            <tr><th scope="row">13.7</th><td><p>Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?</p><p class="note">Animations brèves, sans flash ni changement brusque de luminosité.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">13.8</th><td><p>Chaque contenu en mouvement ou clignotant est-il contrôlable?</p><p class="note">Animations de 3 s au plus, sans boucle, désactivées par la préférence de mouvement réduit.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.9</th><td><p>Le contenu est-il consultable quelle que soit l’orientation de l’écran?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.10</th><td><p>Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">13.11</th><td><p>Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?</p><p class="note">Éléments natifs, activation au relâchement.</p></td><td class="result-c">Conforme</td></tr>

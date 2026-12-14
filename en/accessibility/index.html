@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#04120A">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <script src="../../assets/js/site.js" integrity="sha384-9mPrTQrvVgLZvcFfvBe8tXs15BPXfT3yjwq32OQ3a89iF1o583uZfa1Flin+G9U7" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-vEaqWTUrIyKXX0dLeFXSG5vYhbHTugwXLegbn5KVzu24S7O9KnTy4abErcFvMHtJ" crossorigin="anonymous">
+<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-sxOAWv70JWXBzFbKH1ZrJjy6EfjV+E0SFjft35aMVvQALMN2tzipNXeVzJ4CqDlY" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -66,12 +66,12 @@
   <section id="results" aria-labelledby="results-titre">
     <div class="wrap">
       <div class="head"><h2 id="results-titre">Test results</h2><a class="anchor" href="#results"><span class="visually-hidden">Link to the Test results section</span></a></div>
-      <p>The internal audit carried out on <time datetime="2026-10-21">October 21, 2026</time> shows that
+      <p>The internal audit carried out on <time datetime="2026-12-14">December 14, 2026</time> shows that
       <strong>100%</strong> of the applicable criteria are met.</p>
       <ul class="plain">
-        <li>53 criteria compliant</li>
+        <li>60 criteria compliant</li>
         <li>0 criteria non-compliant</li>
-        <li>53 criteria not applicable (no images, video, frames or forms)</li>
+        <li>46 criteria not applicable (no images, video or frames)</li>
       </ul>
       <p>Beyond RGAA, text contrast meets WCAG level AAA (at least 7:1).</p>
     </div>
@@ -85,18 +85,19 @@
   <section id="preparation" aria-labelledby="preparation-titre">
     <div class="wrap">
       <div class="head"><h2 id="preparation-titre">Preparation of this statement</h2><a class="anchor" href="#preparation"><span class="visually-hidden">Link to the Preparation of this statement section</span></a></div>
-      <p>Statement prepared on <time datetime="2026-10-21">October 21, 2026</time>.</p>
+      <p>Statement prepared on <time datetime="2026-12-14">December 14, 2026</time>.</p>
       <h3>Technologies used</h3>
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, as progressive enhancement: the site remains usable without it</li></ul>
       <h3>Test environment</h3>
       <ul class="plain">
-        <li>Google Chrome 155 on Linux, in light and dark themes</li>
-        <li>Screen widths of 320px, 375px and 1280px, text enlarged to 200%</li>
+        <li>Google Chrome 155 on Linux, Pip-Boy and Night City palettes, boot screen, terminal and simple modes</li>
+        <li>Screen widths of 320px and 1280px, text enlarged to 200%, increased text spacing</li>
         <li>Keyboard-only navigation</li>
+        <li>No screen reader testing yet</li>
       </ul>
       <h3>Evaluation tools</h3>
       <ul class="plain">
-        <li>axe-core 4.12.1 (WCAG 2.2 A, AA, AAA and best-practice rules)</li>
+        <li>axe-core 4.14.1 (WCAG 2.2 A, AA, AAA and best-practice rules)</li>
         <li>W3C Nu HTML validator</li>
         <li>Chrome accessibility tree (names, roles and states)</li>
         <li>Contrast ratios computed with the WCAG 2 formula</li>
@@ -138,7 +139,7 @@
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
             <tr><th scope="row">1.1</th><td><p>Does each informative image have a text alternative?</p><p class="note">No images in the content.</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">1.2</th><td><p>Is each decorative image correctly ignored by assistive technologies?</p><p class="note">Decorative CSS-generated symbols have an empty alternative.</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">1.2</th><td><p>Is each decorative image correctly ignored by assistive technologies?</p><p class="note">Decorative CSS-generated symbols have an empty alternative; see 13.5 for ASCII art.</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">1.3</th><td><p>Is the alternative of each informative image relevant?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">1.4</th><td><p>Does each test image or CAPTCHA alternative identify its nature and function?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">1.5</th><td><p>Is an alternative access solution provided for each CAPTCHA?</p></td><td class="result-na">Not applicable</td></tr>
@@ -162,9 +163,9 @@
         <caption class="visually-hidden">Topic 3: Colours</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the theme button state is shown by a symbol and aria-pressed.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, in both light and dark themes.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Button borders and focus outline: at least 3.4:1.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the palette button state is shown by a symbol and by aria-pressed.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, with both the Pip-Boy and Night City palettes.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Button and input borders, focus outline: at least 4:1.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="topic-4"><h3>Topic 4: Multimedia</h3><a class="anchor" href="#topic-4"><span class="visually-hidden">Link to topic 4, Multimedia</span></a></div>
@@ -216,11 +217,11 @@
         <caption class="visually-hidden">Topic 7: Scripts</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">7.1</th><td><p>Is each script compatible with assistive technologies where needed?</p><p class="note">Theme toggle: button element with aria-pressed. Email copy: button element.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">7.2</th><td><p>Is the alternative to each script relevant?</p><p class="note">Without JavaScript, the buttons are hidden and a message points to LinkedIn.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">7.3</th><td><p>Is each script operable by keyboard and any pointing device?</p><p class="note">Native elements (button, a).</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">7.4</th><td><p>Is the user warned of, or in control of, each change of context?</p><p class="note">The email client opens only after an explicit click on “Send me an email”.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">7.5</th><td><p>Are status messages correctly rendered by assistive technologies?</p><p class="note">Copy confirmation in a role="status" region.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.1</th><td><p>Is each script compatible with assistive technologies where needed?</p><p class="note">Native buttons, labelled input, log with role="log". ASCII art is hidden from assistive technologies.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.2</th><td><p>Is the alternative to each script relevant?</p><p class="note">Without JavaScript, all content is shown; the terminal and buttons are hidden and a message points to LinkedIn.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.3</th><td><p>Is each script operable by keyboard and any pointing device?</p><p class="note">Native elements (button, a, input). Commands are submitted with Enter.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.4</th><td><p>Is the user warned of, or in control of, each change of context?</p><p class="note">View change, mode change or email client only on request: link, button or submitted command.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.5</th><td><p>Are status messages correctly rendered by assistive technologies?</p><p class="note">Command feedback in a role="log" region; copy confirmation in a role="status" region.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="topic-8"><h3>Topic 8: Mandatory elements</h3><a class="anchor" href="#topic-8"><span class="visually-hidden">Link to topic 8, Mandatory elements</span></a></div>
@@ -233,7 +234,7 @@
             <tr><th scope="row">8.3</th><td><p>Is the default language present?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">8.4</th><td><p>Is the default language relevant?</p><p class="note">fr-CA and en-CA.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">8.5</th><td><p>Does each page have a page title?</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">8.6</th><td><p>Is the page title relevant?</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">8.6</th><td><p>Is the page title relevant?</p><p class="note">In the terminal, the title includes the displayed category.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">8.7</th><td><p>Is each change of language indicated in the source code?</p><p class="note">French terms in the English version (Baccalauréat, Français) are marked lang="fr".</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">8.8</th><td><p>Is the language code of each change valid and relevant?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">8.9</th><td><p>Are tags not used for presentation only?</p></td><td class="result-c">Compliant</td></tr>
@@ -277,17 +278,17 @@
         <caption class="visually-hidden">Topic 11: Forms</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">11.1</th><td><p>Does each form field have a label?</p><p class="note">No form fields.</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">11.2</th><td><p>Is each field label relevant?</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">11.1</th><td><p>Does each form field have a label?</p><p class="note">Terminal command input.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">11.2</th><td><p>Is each field label relevant?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.3</th><td><p>Are labels of fields with the same function consistent?</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">11.4</th><td><p>Are each label and its field adjacent?</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">11.4</th><td><p>Are each label and its field adjacent?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.5</th><td><p>Are related fields grouped?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.6</th><td><p>Does each group of fields have a legend?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.7</th><td><p>Is each group legend relevant?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.8</th><td><p>Are related options in a select list grouped?</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">11.9</th><td><p>Is each button label relevant?</p><p class="note">“Dark mode”, “Copy address”.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">11.10</th><td><p>Is input validation used relevantly?</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">11.11</th><td><p>Is input validation accompanied by suggestions?</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">11.9</th><td><p>Is each button label relevant?</p><p class="note">“Simple mode”, “Night City”, “Copy address”.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">11.10</th><td><p>Is input validation used relevantly?</p><p class="note">An unknown command is reported in the log.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">11.11</th><td><p>Is input validation accompanied by suggestions?</p><p class="note">The error message points to the “help” command, which lists the accepted entries.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.12</th><td><p>Can financial, legal or personal data be modified, checked or cancelled?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.13</th><td><p>Can the purpose of an input field be determined?</p></td><td class="result-na">Not applicable</td></tr>
         </tbody>
@@ -306,7 +307,7 @@
             <tr><th scope="row">12.7</th><td><p>Is there a skip link to the main content?</p><p class="note">“Skip to content”, first focusable element.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">12.8</th><td><p>Is the tab order coherent?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">12.9</th><td><p>Is navigation free of keyboard traps?</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">12.10</th><td><p>Can single-key keyboard shortcuts be controlled?</p><p class="note">No keyboard shortcuts.</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">12.10</th><td><p>Can single-key keyboard shortcuts be controlled?</p><p class="note">No single-key shortcut: commands are submitted with Enter inside the input.</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">12.11</th><td><p>Are additional contents on hover, focus or activation keyboard reachable?</p></td><td class="result-na">Not applicable</td></tr>
         </tbody>
       </table>
@@ -319,10 +320,10 @@
             <tr><th scope="row">13.2</th><td><p>Do new windows open only on user action?</p><p class="note">No automatic opening; links open in the same tab.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.3</th><td><p>Does each downloadable office document have an accessible version?</p><p class="note">No downloadable documents.</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">13.4</th><td><p>Does the accessible version of an office document offer the same information?</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">13.5</th><td><p>Does each cryptic content have an alternative?</p><p class="note">The “#” anchor symbol has an explicit label.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">13.5</th><td><p>Does each cryptic content have an alternative?</p><p class="note">Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.6</th><td><p>Is the alternative of each cryptic content relevant?</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">13.7</th><td><p>Are sudden brightness changes and flashes used correctly?</p><p class="note">No animation.</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">No carousels or animated content.</p></td><td class="result-na">Not applicable</td></tr>
+            <tr><th scope="row">13.7</th><td><p>Are sudden brightness changes and flashes used correctly?</p><p class="note">Short animations, with no flash or sudden brightness change.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">Animations of 3 s at most, never looping, disabled by the reduced motion preference.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.9</th><td><p>Is content viewable in any screen orientation?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.10</th><td><p>Are complex-gesture features usable with a simple gesture?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">13.11</th><td><p>Can single-pointer actions be cancelled?</p><p class="note">Native elements, activated on release.</p></td><td class="result-c">Compliant</td></tr>

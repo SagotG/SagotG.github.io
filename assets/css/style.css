@@ -48,7 +48,8 @@ a { color: var(--accent); text-decoration: underline; text-underline-offset: .18
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 
-h1, h2, h3, h4, dt, .site-header, .site-footer, .button, .tags, .headline, .facts, .meta, table.audit th { font-family: var(--mono); }
+h1, h2, h3, h4, dt, .site-header, .site-footer, .button, .tags, .headline, .facts, .meta { font-family: var(--mono); }
+h1, h2, h3 { overflow-wrap: anywhere; } /* un long mot en monospace ne doit pas élargir la page */
 h1, h2 { text-shadow: 0 0 .5em color-mix(in srgb, var(--accent) 55%, transparent); }
 h1, h2, .site-nav a { text-transform: uppercase; }
 h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
@@ -215,6 +216,12 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .audit .note { color: var(--muted); font-size: .9rem; margin-top: .25rem; }
 .audit .result-c { font-weight: 500; }
 .audit .result-na { color: var(--muted); }
+/* Petits écrans : la grille d'audit doit tenir en 320 px, même avec un espacement de texte augmenté */
+@media (max-width: 30rem) {
+  table.audit { font-size: .8rem; }
+  .audit th, .audit td { padding: .5rem .2rem; overflow-wrap: anywhere; }
+  .audit tbody th { white-space: normal; overflow-wrap: normal; }
+}
 .sitemap, .sitemap ul { padding-left: 1.25rem; }
 .sitemap li { margin: .375rem 0; }
 
