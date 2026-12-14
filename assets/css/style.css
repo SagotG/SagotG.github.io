@@ -286,6 +286,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 2.56s; }
   [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2.68s; }
   [data-mode="boot"] .boot .actions, [data-mode="boot"] .boot-lang { animation: type .2s steps(12) 2.8s backwards; }
+  /* L'invite arrive après la description */
+  [data-mode="terminal"] .terminal { animation: type .2s steps(12) 2.2s backwards; }
   [data-mode="terminal"] main > section.current { animation: scan .6s steps(12) backwards; }
   [data-mode="terminal"] .current h2 { animation: glitch .3s steps(2) backwards; }
 }
@@ -333,7 +335,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   }
   :root[data-refresh="on"]:not([data-mode="simple"]) body::after { animation: crawl .4s linear infinite; }
   :root[data-refresh="on"]:not([data-mode="simple"]) main { animation: tear 7s steps(1) infinite; }
+  :root[data-refresh="on"]:not([data-mode="simple"]) .prompt input:focus ~ .cursor { animation: blink 1.06s steps(1) infinite; }
 }
+@keyframes blink { 50% { opacity: 0; } }
 @keyframes roll { from { transform: translateY(-20vh); } to { transform: translateY(110vh); } }
 @keyframes crawl { from { background-position: 0 0; } to { background-position: 0 3px; } }
 /* Décrochage de l'image : deux soubresauts brefs par cycle */
@@ -371,6 +375,10 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .prompt input.invalid { color: var(--error); text-decoration: underline wavy; }
 .ghost { position: absolute; inset: 0 0 auto 0; pointer-events: none; white-space: pre; overflow: hidden; color: var(--muted); font-style: italic; }
 .ghost .typed { visibility: hidden; font-style: normal; }
+.prompt input.has-cursor { caret-color: transparent; }
+/* Curseur de shell : creux et fixe sans le focus, plein avec ; il défile avec la saisie, sans sortir du champ */
+.cursor { position: absolute; top: 0; bottom: 0; left: clamp(0px, calc(var(--col, 0) * 1ch - var(--scroll, 0px)), calc(100% - 1ch)); width: 1ch; overflow: hidden; white-space: pre; pointer-events: none; box-shadow: inset 0 0 0 1px var(--accent); color: transparent; text-shadow: none; }
+.prompt input:focus + .ghost + .cursor { background: var(--accent); color: var(--bg); }
 /* Écran trop bas (ou fort zoom) : rien ne reste collé */
 @media (max-height: 30rem) {
   .terminal, .site-footer { position: static; }
@@ -382,6 +390,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   .site-footer { border-top: 1px solid CanvasText; }
   .prompt input { border-bottom: 1px solid CanvasText; }
   .ghost { color: GrayText; }
+  .prompt input.has-cursor { caret-color: auto; }
+  .cursor { display: none; }
 }
 
 /* Impression : version papier sobre, sans navigation */

@@ -183,7 +183,30 @@
       input.classList.toggle("invalid", parseCommand(value, ids).type === "unknown");
       ghost.textContent = "";
       if (full) ghost.append(element("span", "typed", value), full.slice(value.length));
+      placeCursor();
     }
+
+    // Curseur bloc : celui du navigateur ne clignote qu'au focus et n'est pas un bloc partout.
+    // Police à chasse fixe : sa place se compte en caractères
+    var block = element("span", "cursor", "");
+    block.setAttribute("aria-hidden", "true");
+    input.parentNode.appendChild(block);
+    input.classList.add("has-cursor");
+    function placeCursor() {
+      requestAnimationFrame(function () {
+        var at = input.selectionEnd, under = input.value || "";
+        var full = at === under.length && suggestion();
+        block.textContent = (full || under).charAt(at) || "\u00a0";
+        block.style.setProperty("--col", at);
+        block.style.setProperty("--scroll", input.scrollLeft + "px");
+      });
+    }
+    ["input", "keydown", "keyup", "pointerup", "focus", "scroll", "select"].forEach(function (type) {
+      input.addEventListener(type, placeCursor);
+    });
+    document.addEventListener("selectionchange", placeCursor);
+    window.addEventListener("resize", placeCursor);
+    placeCursor();
 
     // Écran propre : il ne reste que l'invite. L'historique des commandes (↑) est conservé
     function clear() {
@@ -269,6 +292,9 @@
       input.value = cursor === history.length ? draft : history[cursor];
       refresh();
     });
+    // À l'arrivée dans le terminal, la saisie est prête comme dans un shell (pas sur un lien profond, ni au tactile)
+    if (inTerminal() && !location.hash && finePointer()) input.focus({ preventScroll: true });
+
     // Boutons « Effacer » et « Recommencer » : la même chose que taper la commande
     document.querySelectorAll("[data-run]").forEach(function (button) {
       button.addEventListener("click", function () {
