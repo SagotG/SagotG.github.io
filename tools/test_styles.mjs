@@ -30,3 +30,20 @@ for (const selector of [":root", ':root[data-theme="night"]']) {
 }
 
 test("aucune animation en boucle", () => assert.doesNotMatch(css, /\binfinite\b/));
+
+test("contraste des bordures annoncé dans la déclaration", () => {
+  const announced = /au moins ([\d,]+):1\.", "Button and input borders/.exec(readFileSync(new URL("build_pages.py", import.meta.url), "utf8"))[1];
+  for (const selector of [":root", ':root[data-theme="night"]']) {
+    const p = palette(selector);
+    for (const bg of ["bg", "surface"]) assert.ok(ratio(p.border, p[bg]) >= Number(announced.replace(",", ".")), `${selector} --border sur --${bg}`);
+  }
+});
+
+test("aucune conformité annoncée tant que le lecteur d'écran n'a pas été essayé", () => {
+  const read = (page) => readFileSync(new URL("../" + page, import.meta.url), "utf8");
+  if (!read("accessibilite/index.html").includes("Aucun essai avec un lecteur d’écran")) return;
+  for (const page of ["index.html", "en/index.html", "accessibilite/index.html", "en/accessibility/index.html",
+    "plan-du-site/index.html", "en/site-map/index.html", "404.html"]) {
+    assert.doesNotMatch(read(page), /totalement conforme|fully compliant/, page);
+  }
+});

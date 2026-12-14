@@ -32,7 +32,7 @@ THEMES = [
     ("Couleurs", "Colours", [
         ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; l’état du bouton de palette est indiqué par un symbole et par aria-pressed.", "Links are underlined; the palette button state is shown by a symbol and by aria-pressed."),
         ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, avec les palettes Pip-Boy et Night City.", "All text exceeds 7:1, with both the Pip-Boy and Night City palettes."),
-        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures des boutons et du champ de saisie, contour de focus : au moins 4:1.", "Button and input borders, focus outline: at least 4:1."),
+        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures des boutons et du champ de saisie, contour de focus : au moins 3,6:1.", "Button and input borders, focus outline: at least 3.6:1."),
     ]),
     ("Multimédia", "Multimedia", [
         (f"4.{i}", fr, en, NA, "Aucun média audio ou vidéo." if i == 1 else "", "No audio or video media." if i == 1 else "")
@@ -160,13 +160,18 @@ ALL = [c for t in THEMES for c in t[2]]
 N_C, N_NA = sum(c[3] == C for c in ALL), sum(c[3] == NA for c in ALL)
 N_NC = len(ALL) - N_C - N_NA
 RATE = round(100 * N_C / (N_C + N_NC))
+# Tant que l'essai au lecteur d'écran n'est pas fait, aucun niveau de conformité n'est annoncé.
+# Après l'essai : passer à True, ajuster la grille et AUDIT_DATE, puis le pied de page de 404.html.
+SR_TESTED = False
+STATUS_FR, STATUS_EN = (("totalement conforme", "fully compliant") if N_NC == 0 else ("partiellement conforme", "partially compliant")) \
+    if SR_TESTED else ("en cours de vérification", "under review")
 
 # ------------------------------------------------------------------ Textes par langue
 L = {
     "fr": dict(
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
         nav=[("", "Accueil"), ("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("langues", "Langues"), ("interets", "Intérêts"), ("contact", "Contact")],
-        toggle="Night City", footer_a11y=f"Accessibilité : {'totalement conforme' if N_NC == 0 else 'partiellement conforme'}",
+        toggle="Night City", footer_a11y=f"Accessibilité : {STATUS_FR}",
         footer_map="Plan du site", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
         a11y_dir="accessibilite/", map_dir="plan-du-site/", home="",
@@ -174,7 +179,7 @@ L = {
     "en": dict(
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
         nav=[("", "Home"), ("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("languages", "Languages"), ("interests", "Interests"), ("contact", "Contact")],
-        toggle="Night City", footer_a11y=f"Accessibility: {'fully compliant' if N_NC == 0 else 'partially compliant'}",
+        toggle="Night City", footer_a11y=f"Accessibility: {STATUS_EN}",
         footer_map="Site map", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
         a11y_dir="en/accessibility/", map_dir="en/site-map/", home="en/",
@@ -280,7 +285,15 @@ def a11y_page(lang):
     title = "Déclaration d’accessibilité | Guillaume SAGOT" if fr else "Accessibility statement | Guillaume SAGOT"
     desc = ("Déclaration d’accessibilité RGAA 4.1.2 du portfolio de Guillaume Sagot : état de conformité, résultats et grille d’audit détaillée."
             if fr else "RGAA 4.1.2 accessibility statement for Guillaume Sagot’s portfolio: compliance status, results and detailed audit grid.")
-    status_word = ("totalement conforme" if N_NC == 0 else "partiellement conforme") if fr else ("fully compliant" if N_NC == 0 else "partially compliant")
+    if SR_TESTED:
+        verdict = (f"Le site est <strong>{STATUS_FR}</strong> avec le RGAA 4.1.2." if fr
+                   else f"This website is <strong>{STATUS_EN}</strong> with RGAA 4.1.2.")
+        provisional, sr_line = "", ""
+    else:
+        verdict = (f"La conformité au RGAA 4.1.2 est <strong>{STATUS_FR}</strong> : l’essai avec un lecteur d’écran reste à faire." if fr
+                   else f"Compliance with RGAA 4.1.2 is <strong>{STATUS_EN}</strong>: screen reader testing is still to be done.")
+        provisional = "<strong>Résultats provisoires.</strong> " if fr else "<strong>Provisional results.</strong> "
+        sr_line = ("\n        <li>Aucun essai avec un lecteur d’écran à ce jour</li>" if fr else "\n        <li>No screen reader testing yet</li>")
     mail = (f'<a href="#retour" data-mail="{MAIL}">m’écrire un courriel</a>' if fr
             else f'<a href="#feedback" data-mail="{MAIL}">send me an email</a>')
     linkedin = '<a href="https://www.linkedin.com/in/guillaume-sagot-365758bb/" rel="noopener noreferrer">LinkedIn</a>'
@@ -314,8 +327,8 @@ def a11y_page(lang):
             ("etat", "État de conformité", f"""      <p>Guillaume Sagot s’engage à rendre son site accessible, conformément au Référentiel général d’amélioration de
       l’accessibilité (RGAA), version 4.1.2, qui reprend les critères des WCAG 2.1 de niveaux A et AA.</p>
       <p>Cette déclaration s’applique au site <a href="{rel(page_dir, '')}">sagotg.github.io</a>, en français et en anglais.</p>
-      <p class="callout">Le site est <strong>{status_word}</strong> avec le RGAA 4.1.2.</p>"""),
-            ("resultats", "Résultats des tests", f"""      <p>L’audit interne réalisé le <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[1]}</time> révèle que <strong>{RATE} %</strong> des
+      <p class="callout">{verdict}</p>"""),
+            ("resultats", "Résultats des tests", f"""      <p>{provisional}L’audit interne réalisé le <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[1]}</time> révèle que <strong>{RATE} %</strong> des
       critères applicables sont respectés.</p>
       <ul class="plain">
         <li>{N_C} critères conformes</li>
@@ -331,8 +344,7 @@ def a11y_page(lang):
       <ul class="plain">
         <li>Google Chrome 155 sous Linux, palettes Pip-Boy et Night City, écran de démarrage, modes terminal et simple</li>
         <li>Largeurs d’écran de 320 px et 1280 px, texte agrandi à 200 %, espacement du texte augmenté</li>
-        <li>Navigation au clavier seul</li>
-        <li>Aucun essai avec un lecteur d’écran à ce jour</li>
+        <li>Navigation au clavier seul</li>{sr_line}
       </ul>
       <h3>Outils d’évaluation</h3>
       <ul class="plain">
@@ -365,8 +377,8 @@ def a11y_page(lang):
       standard RGAA (Référentiel général d’amélioration de l’accessibilité) version 4.1.2, which covers the WCAG 2.1
       level A and AA success criteria.</p>
       <p>This statement applies to <a href="{rel(page_dir, 'en/')}">sagotg.github.io</a>, in French and English.</p>
-      <p class="callout">This website is <strong>{status_word}</strong> with RGAA 4.1.2.</p>"""),
-            ("results", "Test results", f"""      <p>The internal audit carried out on <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[2]}</time> shows that
+      <p class="callout">{verdict}</p>"""),
+            ("results", "Test results", f"""      <p>{provisional}The internal audit carried out on <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[2]}</time> shows that
       <strong>{RATE}%</strong> of the applicable criteria are met.</p>
       <ul class="plain">
         <li>{N_C} criteria compliant</li>
@@ -382,8 +394,7 @@ def a11y_page(lang):
       <ul class="plain">
         <li>Google Chrome 155 on Linux, Pip-Boy and Night City palettes, boot screen, terminal and simple modes</li>
         <li>Screen widths of 320px and 1280px, text enlarged to 200%, increased text spacing</li>
-        <li>Keyboard-only navigation</li>
-        <li>No screen reader testing yet</li>
+        <li>Keyboard-only navigation</li>{sr_line}
       </ul>
       <h3>Evaluation tools</h3>
       <ul class="plain">

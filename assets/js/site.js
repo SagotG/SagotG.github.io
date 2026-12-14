@@ -84,8 +84,12 @@
       try { sessionStorage.setItem("mode", mode); } catch (e) { /* stockage indisponible : le choix vaut pour la page */ }
       showFromHash(false);
       // Pas de focus automatique sur la saisie au tactile : il ouvrirait le clavier
-      if (mode === "terminal" && window.matchMedia("(pointer: fine)").matches) input.focus();
-      else focusOn(document.querySelector("h1"));
+      if (mode === "terminal" && window.matchMedia("(pointer: fine)").matches) return input.focus();
+      // En mode simple avec une section choisie, le titre principal est hors écran : focus sur le titre de section
+      var target = mode === "simple" && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      var heading = target && target.querySelector("h2, h3");
+      if (heading) heading.scrollIntoView({ block: "nearest" });
+      focusOn(heading || document.querySelector("h1"));
     }
 
     function run(text) {
