@@ -193,3 +193,15 @@ La refonte est totale : **toute la grille est à réauditer**. Points les plus e
 ## 10. Laissé à l'implémentation
 
 Dessin de l'art ASCII, textes de démarrage et d'aide, détail du CSS, découpage de `site.js`.
+
+## 11. Révision du 2026-12-14 (après essai)
+
+Demandé : en mode terminal, toute la largeur de l'écran ; un usage proche de fish sur CachyOS ; en première page « GS » en art ASCII, le nom, les explications actuelles et le choix du mode. Ces points remplacent les §4.1, §4.2 et §5 quand ils se contredisent.
+
+Choix d'implémentation **(proposé)** :
+
+- Accueil façon fastfetch : logo « GS » à gauche, informations et menu à droite ; empilé sur petit écran. Ordre de tabulation : évitement, courriel, LinkedIn, Continuer, Mode simple.
+- Invite collée en bas, à la « pure » : `visiteur@sagot ~/section` puis `❯`, rouge après une erreur.
+- Suggestion en gris acceptée par → ou Fin ; ↑ ↓ cherchent par préfixe ; commande inconnue soulignée en rouge. `Tab` reste libre (12.9).
+- `cd section`, `cat section`, `cd`, `fastfetch` en plus des commandes existantes.
+- Une seule section affichée à la fois ; le journal garde 4 lignes. L'empilement des sorties, comme un vrai terminal, reste à décider.

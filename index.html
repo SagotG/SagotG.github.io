@@ -20,9 +20,9 @@
 <meta property="og:locale:alternate" content="en_CA">
 <meta name="theme-color" content="#04120A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="assets/js/commands.js" integrity="sha384-INYkww8DMKCd3CUqmhw1rYZcXZL4OIzDfYpRGu9uqtYfN/719n7xnx3tYlewmeFE" crossorigin="anonymous"></script>
-<script src="assets/js/site.js" integrity="sha384-YfL7yYxtCnsSIox6OwyFD+Ze2LDb7heoBWk1I14bSdoQtWGzgM0oznygiOs68cJ4" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-sxOAWv70JWXBzFbKH1ZrJjy6EfjV+E0SFjft35aMVvQALMN2tzipNXeVzJ4CqDlY" crossorigin="anonymous">
+<script src="assets/js/commands.js" integrity="sha384-Nch0IzayaTT5WYor5Cgzs4RDmuLKiDY7W0powdhB0uOGra2JYf+HG4Zd0b7wPO20" crossorigin="anonymous"></script>
+<script src="assets/js/site.js" integrity="sha384-WYquSWpBTUAWJTQ+RGjQALaUEc31swa9Z7BltsxXkq2vFQWdpfkfOdDCh94q9Gkb" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-OZdirOEC310vNIHCMPSxln1WzB4whOWiRGciv0AJc9BpKf93XvFL4tVh3w/BWHV3" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -53,11 +53,12 @@
 <main id="contenu" tabindex="-1">
   <div class="wrap">
     <div class="hero">
-<pre class="banner" aria-hidden="true">███████  █████   ██████   ██████  ████████
-██      ██   ██ ██       ██    ██    ██
-███████ ███████ ██   ███ ██    ██    ██
-     ██ ██   ██ ██    ██ ██    ██    ██
-███████ ██   ██  ██████   ██████     ██</pre>
+<pre class="banner" aria-hidden="true"> ██████╗ ███████╗
+██╔════╝ ██╔════╝
+██║  ███╗███████╗
+██║   ██║╚════██║
+╚██████╔╝███████║
+ ╚═════╝ ╚══════╝</pre>
       <h1>Guillaume SAGOT</h1>
       <p class="headline">Développeur Front-End senior et <span lang="en">Tech Lead</span></p>
       <p class="lead">Je conçois des applications web rapides, accessibles et faciles à maintenir, surtout en Angular, React
@@ -83,14 +84,6 @@
     <p class="boot-lang"><a href="en/" hreflang="en-CA" lang="en-CA">English version</a></p>
   </div>
 
-  <div class="wrap terminal">
-    <div class="log" role="log" aria-label="Journal"
-         data-shown="Section {0} affichée." data-home="Accueil affiché."
-         data-unknown="Commande inconnue : {0}. Tapez aide."
-         data-help="profil, competences, experience, formation, langues, interets, contact (ou 1 à 7), accueil, courriel, simple, theme, clear"></div>
-    <form class="prompt"><label for="cmd">Commande (aide pour la liste)</label>
-      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
-  </div>
 
   <section id="profil" aria-labelledby="profil-titre">
     <div class="wrap">
@@ -258,6 +251,17 @@
       </ul>
     </div>
   </section>
+  <div class="wrap terminal">
+    <div class="log" role="log" aria-label="Journal"
+         data-words="accueil aide courriel simple theme clear"
+         data-shown="Section {0} affichée." data-home="Accueil affiché."
+         data-unknown="fish: Commande inconnue : {0}. Tapez aide."
+         data-help="profil, competences, experience, formation, langues, interets, contact (ou 1 à 7, cd, cat), accueil, courriel, simple, theme, clear. Flèche droite : accepter la suggestion ; flèches haut et bas : historique."></div>
+    <form class="prompt">
+      <label for="cmd"><span class="user">visiteur@sagot</span> <span class="path">~</span> <span class="hint">Commande (aide pour la liste)</span></label>
+      <span class="line"><span class="arrow" aria-hidden="true">❯</span><span class="field"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ghost" aria-hidden="true"></span></span></span>
+    </form>
+  </div>
 </main>
 
 <footer class="site-footer">

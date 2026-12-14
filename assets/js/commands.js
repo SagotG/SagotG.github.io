@@ -6,14 +6,30 @@
   var COMMANDS = new Map([
     ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"],
     ["courriel", "email"], ["email", "email"], ["simple", "simple"], ["theme", "theme"], ["clear", "clear"],
+    ["fastfetch", "home"],
   ]);
 
   global.parseCommand = function (input, ids) {
     var word = input.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
     if (!word) return { type: "empty" };
+    // Comme dans un shell : « cd section », « cat section », « cd » seul pour revenir à l'accueil
+    var shell = /^(cd|cat)(?:\s+(.*))?$/.exec(word);
+    if (shell) {
+      if (shell[1] === "cd" && (!shell[2] || shell[2] === "~" || shell[2] === "..")) return { type: "home" };
+      word = shell[2] || "";
+    }
     var id = /^[1-9]$/.test(word) ? ids[word - 1] : ids.includes(word) ? word : null;
     if (id) return { type: "section", id: id };
-    return { type: COMMANDS.get(word) || "unknown" };
+    return { type: (!shell && COMMANDS.get(word)) || "unknown" };
+  };
+
+  // Suggestion en gris à la fish : le premier mot, par ordre de priorité, qui prolonge la saisie
+  global.suggest = function (input, words) {
+    var parts = /^((?:(?:cd|cat)\s+)?)(.*)$/i.exec(input);
+    var typed = parts[2].toLowerCase();
+    if (!typed || /^(cd|cat)$/.test(typed)) return null;
+    var found = words.find(function (w) { return w.length > typed.length && w.toLowerCase().startsWith(typed); });
+    return found ? input + found.slice(typed.length) : null;
   };
 
   global.initialMode = function (saved, hash) {

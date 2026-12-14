@@ -38,9 +38,13 @@
     var ids = sections.map(function (s) { return s.id; });
     var terminal = document.querySelector(".terminal");
     var log = terminal.querySelector(".log");
+    var prompt = terminal.querySelector(".prompt");
+    var path = prompt.querySelector(".path");
+    var ghost = prompt.querySelector(".ghost");
     var input = document.getElementById("cmd");
+    var words = log.getAttribute("data-words").split(" ");
     var baseTitle = document.title;
-    var history = [], cursor = 0, fromCommand = false;
+    var history = [], cursor = 0, draft = "", fromCommand = false;
 
     function inTerminal() { return root.getAttribute("data-mode") === "terminal"; }
     function focusOn(el) {
@@ -51,8 +55,24 @@
       var line = document.createElement("p");
       line.textContent = text;
       log.appendChild(line);
-      // Journal court : pas de zone défilante à rendre accessible
-      while (log.childElementCount > 6) log.firstElementChild.remove();
+      // Journal court, collé à l'invite : pas de zone défilante à rendre accessible
+      while (log.childElementCount > 4) log.firstElementChild.remove();
+    }
+    function suggestion() {
+      var atEnd = input.selectionStart === input.value.length;
+      return atEnd ? suggest(input.value, history.slice().reverse().concat(words, ids)) : null;
+    }
+    // Couleur de la commande et suggestion, à chaque changement de la saisie
+    function refresh() {
+      var value = input.value, full = suggestion();
+      var type = parseCommand(value, ids).type;
+      input.classList.toggle("invalid", type === "unknown");
+      ghost.textContent = "";
+      if (!full) return;
+      var typed = document.createElement("span"), rest = document.createTextNode(full.slice(value.length));
+      typed.className = "typed";
+      typed.textContent = value;
+      ghost.append(typed, rest);
     }
     function message(name, value) { return log.getAttribute("data-" + name).replace("{0}", function () { return value; }); }
 
@@ -63,12 +83,13 @@
       var section = target && target.closest("main > section");
       if (named && !section) return;
       sections.forEach(function (s) { s.classList.toggle("current", s === section); });
+      path.textContent = section ? "~/" + section.id : "~";
       document.title = baseTitle;
       if (!inTerminal()) return;
       if (section) {
         document.title = section.querySelector("h2").textContent + " | " + baseTitle;
-        // Section entière : on cadre sur l'invite, pour qu'elle reste visible au-dessus
-        (target === section ? terminal : target).scrollIntoView();
+        // L'invite reste collée en bas : on cadre sur le début de ce qui vient d'être affiché
+        target.scrollIntoView();
       }
       if (moveFocus) focusOn(section ? section.querySelector("h2") : document.querySelector("h1"));
     }
@@ -95,10 +116,11 @@
     function run(text) {
       var command = parseCommand(text, ids);
       if (command.type === "empty") return;
+      prompt.classList.toggle("failed", command.type === "unknown");
       history.push(text);
       cursor = history.length;
       if (command.type === "clear") return log.replaceChildren();
-      say("> " + text);
+      say("❯ " + text);
       if (command.type === "section") {
         go("#" + command.id);
         say(message("shown", document.getElementById(command.id).querySelector("h2").textContent));
@@ -112,17 +134,37 @@
       else say(message("unknown", text));
     }
 
-    terminal.querySelector(".prompt").addEventListener("submit", function (event) {
+    prompt.addEventListener("submit", function (event) {
       event.preventDefault();
       var text = input.value;
       input.value = "";
+      refresh();
       run(text);
     });
+    input.addEventListener("input", function () {
+      cursor = history.length;
+      refresh();
+    });
+    // Comme fish : → ou Fin accepte la suggestion, ↑ ↓ cherchent dans l'historique ce qui commence par la saisie.
+    // Tab n'est jamais intercepté (pas de piège au clavier).
     input.addEventListener("keydown", function (event) {
+      if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "ArrowRight" || event.key === "End") {
+        var full = suggestion();
+        if (!full) return;
+        event.preventDefault();
+        input.value = full;
+        return refresh();
+      }
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
       event.preventDefault();
-      cursor = Math.max(0, Math.min(history.length, cursor + (event.key === "ArrowUp" ? -1 : 1)));
-      input.value = history[cursor] || "";
+      if (cursor === history.length) draft = input.value;
+      var step = event.key === "ArrowUp" ? -1 : 1, next = cursor + step;
+      while (next >= 0 && next < history.length && !history[next].startsWith(draft)) next += step;
+      if (next < 0) return;
+      cursor = Math.min(next, history.length);
+      input.value = cursor === history.length ? draft : history[cursor];
+      refresh();
     });
     document.querySelectorAll("[data-set-mode]").forEach(function (button) {
       button.addEventListener("click", function () { setMode(button.getAttribute("data-set-mode")); });

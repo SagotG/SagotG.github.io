@@ -20,9 +20,9 @@
 <meta property="og:locale:alternate" content="fr_CA">
 <meta name="theme-color" content="#04120A">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script src="../assets/js/commands.js" integrity="sha384-INYkww8DMKCd3CUqmhw1rYZcXZL4OIzDfYpRGu9uqtYfN/719n7xnx3tYlewmeFE" crossorigin="anonymous"></script>
-<script src="../assets/js/site.js" integrity="sha384-YfL7yYxtCnsSIox6OwyFD+Ze2LDb7heoBWk1I14bSdoQtWGzgM0oznygiOs68cJ4" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-sxOAWv70JWXBzFbKH1ZrJjy6EfjV+E0SFjft35aMVvQALMN2tzipNXeVzJ4CqDlY" crossorigin="anonymous">
+<script src="../assets/js/commands.js" integrity="sha384-Nch0IzayaTT5WYor5Cgzs4RDmuLKiDY7W0powdhB0uOGra2JYf+HG4Zd0b7wPO20" crossorigin="anonymous"></script>
+<script src="../assets/js/site.js" integrity="sha384-WYquSWpBTUAWJTQ+RGjQALaUEc31swa9Z7BltsxXkq2vFQWdpfkfOdDCh94q9Gkb" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-OZdirOEC310vNIHCMPSxln1WzB4whOWiRGciv0AJc9BpKf93XvFL4tVh3w/BWHV3" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -53,11 +53,12 @@
 <main id="content" tabindex="-1">
   <div class="wrap">
     <div class="hero">
-<pre class="banner" aria-hidden="true">███████  █████   ██████   ██████  ████████
-██      ██   ██ ██       ██    ██    ██
-███████ ███████ ██   ███ ██    ██    ██
-     ██ ██   ██ ██    ██ ██    ██    ██
-███████ ██   ██  ██████   ██████     ██</pre>
+<pre class="banner" aria-hidden="true"> ██████╗ ███████╗
+██╔════╝ ██╔════╝
+██║  ███╗███████╗
+██║   ██║╚════██║
+╚██████╔╝███████║
+ ╚═════╝ ╚══════╝</pre>
       <h1>Guillaume SAGOT</h1>
       <p class="headline">Senior Front-End Developer and Tech Lead</p>
       <p class="lead">I build fast, accessible and maintainable web applications, mainly with Angular, React and TypeScript.
@@ -83,14 +84,6 @@
     <p class="boot-lang"><a href="../" hreflang="fr-CA" lang="fr-CA">Version française</a></p>
   </div>
 
-  <div class="wrap terminal">
-    <div class="log" role="log" aria-label="Log"
-         data-shown="{0} section displayed." data-home="Home displayed."
-         data-unknown="Unknown command: {0}. Type help."
-         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7), home, email, simple, theme, clear"></div>
-    <form class="prompt"><label for="cmd">Command (help for the list)</label>
-      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
-  </div>
 
   <section id="summary" aria-labelledby="summary-title">
     <div class="wrap">
@@ -255,6 +248,17 @@
       </ul>
     </div>
   </section>
+  <div class="wrap terminal">
+    <div class="log" role="log" aria-label="Log"
+         data-words="home help email simple theme clear"
+         data-shown="{0} section displayed." data-home="Home displayed."
+         data-unknown="fish: Unknown command: {0}. Type help."
+         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7, cd, cat), home, email, simple, theme, clear. Right arrow: accept the suggestion; up and down arrows: history."></div>
+    <form class="prompt">
+      <label for="cmd"><span class="user">visitor@sagot</span> <span class="path">~</span> <span class="hint">Command (help for the list)</span></label>
+      <span class="line"><span class="arrow" aria-hidden="true">❯</span><span class="field"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ghost" aria-hidden="true"></span></span></span>
+    </form>
+  </div>
 </main>
 
 <footer class="site-footer">

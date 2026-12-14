@@ -22,7 +22,7 @@ function ratio(a, b) {
 for (const selector of [":root", ':root[data-theme="night"]']) {
   test("contrastes " + selector, () => {
     const p = palette(selector);
-    for (const fg of ["text", "accent", "muted"]) {
+    for (const fg of ["text", "accent", "muted", "error"]) {
       for (const bg of ["bg", "surface"]) assert.ok(ratio(p[fg], p[bg]) >= 7, `--${fg} sur --${bg}`);
     }
     assert.ok(ratio(p.border, p.bg) >= 3, "--border sur --bg");

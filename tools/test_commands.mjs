@@ -34,3 +34,19 @@ test("mode initial", () => {
   assert.equal(initialMode(null, "#contenu"), "boot");
   assert.equal(initialMode(null, "#content"), "boot");
 });
+
+test("cd et cat comme dans un shell", () => {
+  assert.deepEqual(run("cd experience"), { type: "section", id: "experience" });
+  assert.deepEqual(run("cat  Compétences"), { type: "section", id: "competences" });
+  for (const input of ["cd", "cd ~", "cd ..", "fastfetch"]) assert.equal(run(input).type, "home", input);
+  for (const input of ["cd sudo", "cat", "cd aide"]) assert.equal(run(input).type, "unknown", input);
+});
+
+test("suggestion à la fish : premier mot qui commence par la saisie", () => {
+  const words = ["contact", ...ids, "aide"];
+  assert.equal(suggest("exp", words), "experience");
+  assert.equal(suggest("Exp", words), "Experience");
+  assert.equal(suggest("co", words), "contact");
+  assert.equal(suggest("cd form", words), "cd formation");
+  for (const input of ["", "zzz", "experience", "cd ", "cd"]) assert.equal(suggest(input, words), null, input);
+});

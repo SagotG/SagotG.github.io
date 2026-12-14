@@ -15,6 +15,7 @@
   --muted: #6FCF97;
   --border: #3F8F5F;
   --rule: #1E4A31;
+  --error: #FF8A94;
   --measure: 46rem;
   --mono: "JetBrains Mono", ui-monospace, "Courier New", monospace;
 }
@@ -27,6 +28,7 @@
   --muted: #00F0FF;
   --border: #6E6E8A;
   --rule: #2A2A3D;
+  --error: #FF8A94;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -96,13 +98,22 @@ h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 .boot, .terminal, .mode-button, .banner { display: none; }
 @media screen {
   [data-mode="boot"] .boot { display: block; }
-  [data-mode="boot"] .site-header, [data-mode="boot"] main > section, [data-mode="boot"] .hero > :not(h1, .banner) { display: none; }
+  [data-mode="boot"] .site-header, [data-mode="boot"] main > section { display: none; }
   [data-mode="terminal"] .terminal { display: block; }
   [data-mode="terminal"] .mode-button[data-set-mode="simple"],
   [data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
   [data-mode="terminal"] main > section:not(.current) { display: none; }
   [data-mode="terminal"] main:has(> section.current) .hero { padding: 1.5rem 0 0; }
   [data-mode="terminal"] main:has(> section.current) .hero > :not(h1) { display: none; }
+  /* Plein écran en mode terminal et au démarrage ; les paragraphes restent lisibles */
+  :is([data-mode="boot"], [data-mode="terminal"]) .wrap { max-width: none; padding-left: clamp(1rem, 3vw, 3rem); padding-right: clamp(1rem, 3vw, 3rem); }
+  :is([data-mode="boot"], [data-mode="terminal"]) main :is(p, li) { max-width: 100ch; }
+  [data-mode="terminal"] .skills { grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr)); }
+  [data-mode="terminal"] { scroll-padding-bottom: 12rem; }
+  [data-mode="terminal"] .current { scroll-margin-top: 0; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(:has(> section.current)) .hero { padding-top: 1.5rem; padding-bottom: 1rem; }
+  [data-mode="boot"] .boot-lines { margin: 0; }
+  [data-mode="boot"] .boot .actions { margin-top: .75rem; }
   [data-mode="terminal"] main:has(> section.current) .hero h1 { font-size: 1.25rem; }
   [data-mode="terminal"] .site-nav ul { counter-reset: category -1; }
   [data-mode="terminal"] .site-nav li { counter-increment: category; }
@@ -110,11 +121,15 @@ h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 }
 
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
-.banner { margin: 0 0 .75rem; font: .875rem/1.15 var(--mono); color: var(--accent); }
-@media screen and (min-width: 30rem) {
-  [data-mode="boot"] .banner, [data-mode="terminal"] .banner { display: block; }
+.banner { margin: 0 0 1rem; font: clamp(1rem, 2vw, 1.5rem)/1.15 var(--mono); color: var(--accent); }
+/* Accueil façon fastfetch : logo à gauche, informations à droite dès que la place le permet */
+@media screen and (min-width: 60rem) {
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(:has(> section.current)) .hero { position: relative; padding-left: 21rem; }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(:has(> section.current)) .boot { padding-left: calc(clamp(1rem, 3vw, 3rem) + 21rem); }
+  :is([data-mode="boot"], [data-mode="terminal"]) main:not(:has(> section.current)) .banner { position: absolute; left: 0; top: 1.5rem; }
 }
 @media screen {
+  [data-mode="boot"] .banner, [data-mode="terminal"] .banner { display: block; }
   [data-mode="boot"] .banner, [data-mode="terminal"] .banner { animation: type 1.5s steps(43) backwards; }
   [data-mode="boot"] .boot-lines span { animation: type .45s steps(20) backwards; }
   [data-mode="boot"] .boot-lines span:nth-child(2) { animation-delay: .5s; }
@@ -136,14 +151,27 @@ h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 .boot-lines, .log, .prompt { font-family: var(--mono); }
 .boot-lines { white-space: pre-wrap; font-size: clamp(.7rem, 3vw, 1rem); color: var(--accent); }
 .boot-lines span { display: block; }
-.terminal { padding-top: 1rem; padding-bottom: 1rem; scroll-margin-top: 1rem; }
-.log p { margin: 0 0 .25rem; color: var(--muted); overflow-wrap: anywhere; }
-.prompt { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
-.prompt label { color: var(--muted); font-size: .95rem; }
+/* Invite collée en bas de l'écran, à la fish */
+.terminal { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--rule); padding-top: .5rem; padding-bottom: .75rem; font-size: .95rem; }
+.log p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.prompt label { display: block; color: var(--muted); }
+.prompt .user { color: var(--accent); }
+.prompt .path { color: var(--text); }
+.prompt .hint { margin-left: 1rem; font-size: .85rem; }
+.prompt .line { display: flex; gap: .5rem; align-items: center; }
+.prompt .arrow { color: var(--accent); }
+.prompt.failed .arrow { color: var(--error); }
+.prompt .field { position: relative; flex: 1; min-width: 0; }
+.prompt input, .ghost { font: inherit; padding: .25rem 0; letter-spacing: normal; }
 .prompt input {
-  flex: 1 1 12rem; min-width: 0; font: inherit; color: var(--text); caret-color: var(--accent);
-  background: var(--surface); border: 1px solid var(--border); padding: .375rem .625rem;
+  display: block; width: 100%; color: var(--accent); caret-color: var(--accent);
+  background: transparent; border: 0; border-bottom: 1px solid var(--border);
 }
+.prompt input:focus-visible { outline-offset: 0; }
+/* Commande inconnue : couleur et soulignement, puis message à la validation */
+.prompt input.invalid { color: var(--error); text-decoration: underline wavy; }
+.ghost { position: absolute; inset: 0 0 auto 0; pointer-events: none; white-space: pre; overflow: hidden; color: var(--muted); font-style: italic; }
+.ghost .typed { visibility: hidden; font-style: normal; }
 button.button { font: inherit; font-family: var(--mono); cursor: pointer; }
 button.button.secondary { background: transparent; }
 
@@ -236,7 +264,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 
 /* Contraste forcé (Windows) : laisser le système gérer les couleurs */
 @media (forced-colors: active) {
-  .button, .tags li, .lang-switch a, .theme-toggle, .mode-button, .site-nav a, .prompt input { border: 1px solid CanvasText; }
+  .button, .tags li, .lang-switch a, .theme-toggle, .mode-button, .site-nav a { border: 1px solid CanvasText; }
+  .prompt input { border-bottom: 1px solid CanvasText; }
+  .ghost { color: GrayText; }
 }
 
 /* Impression : version papier sobre, sans navigation */
