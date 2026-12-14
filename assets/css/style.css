@@ -148,6 +148,20 @@ ul { list-style-type: "- "; }
 .stack { color: var(--muted); font-size: .95rem; margin-top: .75rem; }
 .edu { margin-bottom: 1rem; }
 
+/* Logos ASCII : moitié droite de chaque expérience, en mode terminal et sur grand écran seulement */
+.logos { display: none; }
+@media screen and (min-width: 75rem) {
+  [data-mode="terminal"] .job[data-logos] { display: flow-root; }
+  [data-mode="terminal"] .job[data-logos] > :not(.logos) { max-width: 48%; }
+  [data-mode="terminal"] .logos {
+    display: flex; float: right; width: 50%; flex-wrap: wrap; align-content: flex-start; gap: 1.25rem 2rem;
+    font-family: var(--mono); color: var(--accent);
+  }
+  .logo { width: 17ch; text-align: center; font-size: .8rem; }
+  .logo pre { margin: 0 0 .25rem; font: inherit; line-height: 1.15; text-align: left; min-height: 8lh; display: flex; flex-direction: column; justify-content: flex-end; white-space: pre; }
+  .logo span { color: var(--muted); }
+}
+
 /* Pages annexes : déclaration d'accessibilité et plan du site */
 .page-hero { padding-bottom: 1rem; }
 .callout { border-left: 4px solid var(--accent); background: var(--surface); padding: .75rem 1rem; }

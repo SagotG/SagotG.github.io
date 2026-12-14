@@ -37,6 +37,18 @@
     var current = null, echo = null, line = null;
     var history = [], cursor = 0, draft = "", fromCommand = false;
 
+    // Logos ASCII des technologies citées par chaque poste (affichés sur grand écran, voir le CSS)
+    document.querySelectorAll("article[data-logos]").forEach(function (job) {
+      var box = element("div", "logos", "");
+      box.setAttribute("aria-hidden", "true");
+      job.getAttribute("data-logos").split(" ").forEach(function (key) {
+        var figure = element("div", "logo", "");
+        figure.append(element("pre", "", LOGOS[key].art), element("span", "", LOGOS[key].name));
+        box.appendChild(figure);
+      });
+      job.prepend(box);
+    });
+
     function inTerminal() { return root.getAttribute("data-mode") === "terminal"; }
     function finePointer() { return window.matchMedia("(pointer: fine)").matches; }
     function focusOn(el) {

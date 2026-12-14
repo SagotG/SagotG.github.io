@@ -18,4 +18,4 @@ jobs:
       - name: Empreintes SRI à jour
         run: python3 tools/sri.py --check
       - name: Tests des commandes et des contrastes
-        run: node --test tools/test_commands.mjs tools/test_styles.mjs
+        run: node --test tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs

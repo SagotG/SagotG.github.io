@@ -16,5 +16,5 @@ Après toute modification des pages ou de `assets/`, régénérer puis mettre à
 ```sh
 python3 tools/build_pages.py
 python3 tools/sri.py
-node --test tools/test_commands.mjs tools/test_styles.mjs
+node --test tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs
 ```
