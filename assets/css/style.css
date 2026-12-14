@@ -53,7 +53,7 @@ h1, h2 { text-shadow: 0 0 .5em color-mix(in srgb, var(--accent) 55%, transparent
 h1, h2, .site-nav a { text-transform: uppercase; }
 h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 /* Coins biseautés « cyberpunk » (arrondis là où corner-shape n'existe pas) */
-.button, .tags li, .theme-toggle, .lang-switch a { border-radius: 0 .625rem 0 .625rem; corner-shape: bevel; }
+.button, .tags li, .theme-toggle, .mode-button, .lang-switch a, .site-nav a { border-radius: 0 .625rem 0 .625rem; corner-shape: bevel; }
 
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1rem; }
 .visually-hidden {
@@ -75,19 +75,50 @@ h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 .site-nav { flex: 1 1 auto; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .site-nav a, .lang-switch a { display: inline-block; padding: .25rem 0; color: var(--text); text-decoration: none; font-size: .95rem; }
+.site-nav a { border: 1px solid var(--border); padding: .125rem .5rem; }
 .site-nav a:hover, .lang-switch a:hover { color: var(--accent); text-decoration: underline; }
-.header-tools { display: flex; align-items: center; gap: .5rem; margin-left: auto; }
+.header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: auto; }
 .lang-switch { margin: 0; }
-.theme-toggle {
+.theme-toggle, .mode-button {
   font: inherit; font-size: .95rem; font-weight: 500; color: var(--text); background: transparent; cursor: pointer;
   border: 1px solid var(--border); padding: .25rem .625rem;
 }
 /* Symboles décoratifs : alternative vide (« / "" ») pour ne pas être lus par les lecteurs d'écran */
 .theme-toggle::before { content: "○"; content: "○" / ""; margin-right: .375rem; }
 .theme-toggle[aria-pressed="true"]::before { content: "●"; content: "●" / ""; }
-.theme-toggle:hover { color: var(--accent); text-decoration: underline; }
+.theme-toggle:hover, .mode-button:hover { color: var(--accent); text-decoration: underline; }
 [hidden] { display: none !important; }
 .lang-switch a { border: 1px solid var(--border); padding: .25rem .625rem; font-weight: 500; }
+
+/* Modes de l'accueil. Sans JavaScript, aucun data-mode : tout le contenu s'affiche, sans terminal */
+.boot, .terminal, .mode-button { display: none; }
+[data-mode="boot"] .boot { display: block; }
+[data-mode="boot"] .site-header, [data-mode="boot"] main > section, [data-mode="boot"] .hero > :not(h1) { display: none; }
+[data-mode="terminal"] .terminal { display: block; }
+[data-mode="terminal"] .mode-button[data-set-mode="simple"],
+[data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
+[data-mode="terminal"] main > section:not(.current) { display: none; }
+[data-mode="terminal"] main:has(> section.current) .hero { padding: 1.5rem 0 0; }
+[data-mode="terminal"] main:has(> section.current) .hero > :not(h1) { display: none; }
+[data-mode="terminal"] main:has(> section.current) .hero h1 { font-size: 1.25rem; }
+[data-mode="terminal"] .site-nav ul { counter-reset: category -1; }
+[data-mode="terminal"] .site-nav li { counter-increment: category; }
+[data-mode="terminal"] .site-nav li + li a::before { content: counter(category) " "; content: counter(category) " " / ""; color: var(--muted); }
+
+/* Démarrage et invite de commande */
+.boot-lines, .log, .prompt { font-family: var(--mono); }
+.boot-lines { white-space: pre-wrap; font-size: clamp(.75rem, 3.2vw, 1rem); color: var(--accent); }
+.boot-lines span { display: block; }
+.terminal { padding-top: 1rem; padding-bottom: 1rem; scroll-margin-top: 1rem; }
+.log p { margin: 0 0 .25rem; color: var(--muted); overflow-wrap: anywhere; }
+.prompt { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.prompt label { color: var(--muted); font-size: .95rem; }
+.prompt input {
+  flex: 1 1 12rem; min-width: 0; font: inherit; color: var(--text); caret-color: var(--accent);
+  background: var(--surface); border: 1px solid var(--border); padding: .375rem .625rem;
+}
+button.button { font: inherit; font-family: var(--mono); cursor: pointer; }
+button.button.secondary { background: transparent; }
 
 /* Présentation */
 .hero { padding: 3rem 0 2rem; }
@@ -172,7 +203,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 
 /* Contraste forcé (Windows) : laisser le système gérer les couleurs */
 @media (forced-colors: active) {
-  .button, .tags li, .lang-switch a, .theme-toggle { border: 1px solid CanvasText; }
+  .button, .tags li, .lang-switch a, .theme-toggle, .mode-button, .site-nav a, .prompt input { border: 1px solid CanvasText; }
 }
 
 /* Impression : version papier sobre, sans navigation */

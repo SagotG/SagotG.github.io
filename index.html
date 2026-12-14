@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr-CA">
+<html lang="fr-CA" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,8 +20,9 @@
 <meta property="og:locale:alternate" content="en_CA">
 <meta name="theme-color" content="#04120A">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="assets/js/site.js" integrity="sha384-kQ2/c5YEoCPYJb8ceImV9BNihU3vj/K9SPg4ICdsqt25TCFLWL1B03NzR3mCK2ZM" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-w8Vv9ZM6VEciS5olX+gtWKMUJ+CsUr+98d2r3vJ1PxiKskGFKmpa489No6vb+GPJ" crossorigin="anonymous">
+<script src="assets/js/commands.js" integrity="sha384-INYkww8DMKCd3CUqmhw1rYZcXZL4OIzDfYpRGu9uqtYfN/719n7xnx3tYlewmeFE" crossorigin="anonymous"></script>
+<script src="assets/js/site.js" integrity="sha384-9mPrTQrvVgLZvcFfvBe8tXs15BPXfT3yjwq32OQ3a89iF1o583uZfa1Flin+G9U7" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-5+c0CAXXB/d+4bQqUoIwyjFDYJWcadYwUnBqm95dtl5oJF1ks3gZxe5Mp/ce6ohv" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -30,14 +31,19 @@
   <div class="wrap">
     <nav class="site-nav" aria-label="Sections de la page">
       <ul>
+        <li><a href="#">Accueil</a></li>
         <li><a href="#profil">Profil</a></li>
         <li><a href="#competences">Compétences</a></li>
         <li><a href="#experience">Expérience</a></li>
         <li><a href="#formation">Formation</a></li>
+        <li><a href="#langues">Langues</a></li>
+        <li><a href="#interets">Intérêts</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
     <div class="header-tools">
+      <button type="button" class="mode-button" data-set-mode="simple">Mode simple</button>
+      <button type="button" class="mode-button" data-set-mode="terminal">Mode terminal</button>
       <button type="button" class="theme-toggle" aria-pressed="false" hidden>Night City</button>
       <p class="lang-switch"><a href="en/" hreflang="en-CA" lang="en-CA">English<span class="visually-hidden"> version</span></a></p>
     </div>
@@ -61,6 +67,24 @@
         <a class="button secondary" href="https://www.linkedin.com/in/guillaume-sagot-365758bb/" rel="noopener noreferrer">Profil LinkedIn</a>
       </p>
     </div>
+  </div>
+
+  <div class="wrap boot">
+    <pre class="boot-lines" aria-hidden="true"><span>SAGOT-OS v2.0</span><span>&gt; chargement du profil ........... [OK]</span><span>&gt; modules : angular react ts ..... [OK]</span><span>&gt; choisissez un mode</span></pre>
+    <p class="actions">
+      <button type="button" class="button primary" data-set-mode="terminal">Continuer en mode terminal</button>
+      <button type="button" class="button secondary" data-set-mode="simple">Mode simple et accessible</button>
+    </p>
+    <p class="boot-lang"><a href="en/" hreflang="en-CA" lang="en-CA">English version</a></p>
+  </div>
+
+  <div class="wrap terminal">
+    <div class="log" role="log" aria-label="Journal"
+         data-shown="Section {0} affichée." data-home="Accueil affiché."
+         data-unknown="Commande inconnue : {0}. Tapez aide."
+         data-help="profil, competences, experience, formation, langues, interets, contact (ou 1 à 7), accueil, courriel, simple, theme, clear"></div>
+    <form class="prompt"><label for="cmd">Commande (aide pour la liste)</label>
+      <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
   </div>
 
   <section id="profil" aria-labelledby="profil-titre">

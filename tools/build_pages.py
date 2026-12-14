@@ -163,7 +163,7 @@ RATE = round(100 * N_C / (N_C + N_NC))
 L = {
     "fr": dict(
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
-        nav=[("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("contact", "Contact")],
+        nav=[("", "Accueil"), ("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("langues", "Langues"), ("interets", "Intérêts"), ("contact", "Contact")],
         toggle="Night City", footer_a11y=f"Accessibilité : {'totalement conforme' if N_NC == 0 else 'partiellement conforme'}",
         footer_map="Plan du site", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
@@ -171,7 +171,7 @@ L = {
     ),
     "en": dict(
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
-        nav=[("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("contact", "Contact")],
+        nav=[("", "Home"), ("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("languages", "Languages"), ("interests", "Interests"), ("contact", "Contact")],
         toggle="Night City", footer_a11y=f"Accessibility: {'fully compliant' if N_NC == 0 else 'partially compliant'}",
         footer_map="Site map", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
@@ -434,6 +434,8 @@ def sitemap_page(lang):
     secs = re.findall(r'<section id="([^"]+)" aria-labelledby="[^"]+">\s*<div class="wrap">\s*<div class="head"><h2 id="[^"]+">(.*?)</h2>', src)
     jobs = re.findall(r'<article class="job" id="([^"]+)"[^>]*>\s*<div class="head"><h3 id="[^"]+">(.*?)</h3>', src)
     orgs = re.findall(r'<p class="org">([^<,]+)', src)
+    # Ce balisage est lu par expressions régulières : sans ces vérifications, le plan se viderait sans erreur
+    assert len(secs) == 7 and len(jobs) == 5, f"accueil illisible : {len(secs)} sections, {len(jobs)} postes"
     items = []
     for sid, label in secs:
         sub = ""
