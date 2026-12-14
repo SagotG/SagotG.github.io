@@ -334,6 +334,10 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
     animation: roll 6s linear infinite;
   }
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body::after { animation: crawl .4s linear infinite; }
+  /* Le décrochage incline la page : sans cela une barre horizontale apparaît un instant.
+     Le « auto » sur html évite que le « clip » de body soit reporté sur la fenêtre */
+  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) { overflow-x: auto; }
+  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body { overflow-x: clip; }
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) main { animation: tear 7s steps(1) infinite; }
   :root[data-refresh="on"]:not([data-mode="simple"]) .prompt input:focus ~ .cursor { animation: blink 1.06s steps(1) infinite; }
 }
