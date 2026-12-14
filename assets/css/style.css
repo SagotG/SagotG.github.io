@@ -90,24 +90,50 @@ h2::before { content: "> "; content: "> " / ""; color: var(--accent); }
 [hidden] { display: none !important; }
 .lang-switch a { border: 1px solid var(--border); padding: .25rem .625rem; font-weight: 500; }
 
-/* Modes de l'accueil. Sans JavaScript, aucun data-mode : tout le contenu s'affiche, sans terminal */
-.boot, .terminal, .mode-button { display: none; }
-[data-mode="boot"] .boot { display: block; }
-[data-mode="boot"] .site-header, [data-mode="boot"] main > section, [data-mode="boot"] .hero > :not(h1) { display: none; }
-[data-mode="terminal"] .terminal { display: block; }
-[data-mode="terminal"] .mode-button[data-set-mode="simple"],
-[data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
-[data-mode="terminal"] main > section:not(.current) { display: none; }
-[data-mode="terminal"] main:has(> section.current) .hero { padding: 1.5rem 0 0; }
-[data-mode="terminal"] main:has(> section.current) .hero > :not(h1) { display: none; }
-[data-mode="terminal"] main:has(> section.current) .hero h1 { font-size: 1.25rem; }
-[data-mode="terminal"] .site-nav ul { counter-reset: category -1; }
-[data-mode="terminal"] .site-nav li { counter-increment: category; }
-[data-mode="terminal"] .site-nav li + li a::before { content: counter(category) " "; content: counter(category) " " / ""; color: var(--muted); }
+/* Modes de l'accueil. Sans JavaScript, aucun data-mode : tout le contenu s'affiche, sans terminal.
+   Règles limitées à l'écran : à l'impression, la page sort comme sans JavaScript */
+.boot, .terminal, .mode-button, .banner { display: none; }
+@media screen {
+  [data-mode="boot"] .boot { display: block; }
+  [data-mode="boot"] .site-header, [data-mode="boot"] main > section, [data-mode="boot"] .hero > :not(h1, .banner) { display: none; }
+  [data-mode="terminal"] .terminal { display: block; }
+  [data-mode="terminal"] .mode-button[data-set-mode="simple"],
+  [data-mode="simple"] .mode-button[data-set-mode="terminal"] { display: inline-block; }
+  [data-mode="terminal"] main > section:not(.current) { display: none; }
+  [data-mode="terminal"] main:has(> section.current) .hero { padding: 1.5rem 0 0; }
+  [data-mode="terminal"] main:has(> section.current) .hero > :not(h1) { display: none; }
+  [data-mode="terminal"] main:has(> section.current) .hero h1 { font-size: 1.25rem; }
+  [data-mode="terminal"] .site-nav ul { counter-reset: category -1; }
+  [data-mode="terminal"] .site-nav li { counter-increment: category; }
+  [data-mode="terminal"] .site-nav li + li a::before { content: counter(category) " "; content: counter(category) " " / ""; color: var(--muted); }
+}
+
+/* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
+.banner { margin: 0 0 .75rem; font: .875rem/1.15 var(--mono); color: var(--accent); }
+@media screen and (min-width: 30rem) {
+  [data-mode="boot"] .banner, [data-mode="terminal"] .banner { display: block; }
+}
+@media screen {
+  [data-mode="boot"] .banner, [data-mode="terminal"] .banner { animation: type 1.5s steps(43) backwards; }
+  [data-mode="boot"] .boot-lines span { animation: type .45s steps(20) backwards; }
+  [data-mode="boot"] .boot-lines span:nth-child(2) { animation-delay: .5s; }
+  [data-mode="boot"] .boot-lines span:nth-child(3) { animation-delay: 1s; }
+  [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 1.5s; }
+  [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2s; }
+  [data-mode="terminal"] main > section.current { animation: scan .6s steps(12) backwards; }
+  [data-mode="terminal"] .current h2 { animation: glitch .3s steps(2) backwards; }
+}
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes scan { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+/* Décalage de couleurs sans changement de luminosité : pas de flash */
+@keyframes glitch {
+  0% { transform: translateX(-4px); text-shadow: 3px 0 #FF5C6C, -3px 0 #00F0FF; }
+  50% { transform: translateX(3px); text-shadow: -3px 0 #FF5C6C, 3px 0 #00F0FF; }
+}
 
 /* Démarrage et invite de commande */
 .boot-lines, .log, .prompt { font-family: var(--mono); }
-.boot-lines { white-space: pre-wrap; font-size: clamp(.75rem, 3.2vw, 1rem); color: var(--accent); }
+.boot-lines { white-space: pre-wrap; font-size: clamp(.7rem, 3vw, 1rem); color: var(--accent); }
 .boot-lines span { display: block; }
 .terminal { padding-top: 1rem; padding-bottom: 1rem; scroll-margin-top: 1rem; }
 .log p { margin: 0 0 .25rem; color: var(--muted); overflow-wrap: anywhere; }
