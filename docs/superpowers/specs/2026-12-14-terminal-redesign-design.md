@@ -205,3 +205,13 @@ Choix d'implémentation **(proposé)** :
 - Suggestion en gris acceptée par → ou Fin ; ↑ ↓ cherchent par préfixe ; commande inconnue soulignée en rouge. `Tab` reste libre (12.9).
 - `cd section`, `cat section`, `cd`, `fastfetch` en plus des commandes existantes.
 - Une seule section affichée à la fois ; le journal garde 4 lignes. L'empilement des sorties, comme un vrai terminal, reste à décider.
+
+## 12. Seconde révision du 2026-12-14
+
+Demandé : plus proche d'un vrai terminal, effet d'écran cathodique, Night City seul et par défaut, pied de page fixé en bas. Remplace ce qui précède en cas de contradiction.
+
+- Les sorties s'empilent. Seule la dernière est la vraie section ; les précédentes (4 au plus) sont des copies figées, inertes et masquées aux technologies d'assistance.
+- L'invite suit la sortie et reste au-dessus de la barre d'état. Le pied de page est cette barre, collée en bas sur toutes les pages (rien n'est collé quand l'écran est trop bas).
+- Présentation en texte : monospace, navigation en liste de fenêtres tmux, boutons entre crochets.
+- Effet cathodique **(proposé)** : lignes de balayage, vignettage, halo, décalage de couleurs, allumage unique. Aucun scintillement en boucle (13.8). Retiré en mode simple, à l'impression et en contraste forcé.
+- Une seule palette. Plus de commande `theme` ni de `localStorage` : seul le mode est gardé, en `sessionStorage`.

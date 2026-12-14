@@ -1,21 +1,9 @@
-// Palette Pip-Boy ou Night City, et courriel protégé contre les robots d'aspiration et l'OCR.
+// Terminal de l'accueil et courriel protégé contre les robots d'aspiration et l'OCR.
 // L'adresse n'est jamais écrite dans la page : elle est décodée seulement au moment d'un clic.
 (function () {
   "use strict";
 
   var root = document.documentElement;
-  var KEY = "theme";
-
-  function readTheme() {
-    try { return localStorage.getItem(KEY); } catch (e) { return null; }
-  }
-  function saveTheme(value) {
-    try { localStorage.setItem(KEY, value); } catch (e) { /* stockage indisponible : le choix vaut pour la visite */ }
-  }
-
-  // Appliqué avant l'affichage (script chargé dans <head>) pour éviter un flash de l'autre palette.
-  // Pip-Boy par défaut : toute autre valeur enregistrée est ignorée.
-  if (readTheme() === "night") root.setAttribute("data-theme", "night");
 
   // Mode de l'accueil (démarrage, terminal, simple), gardé pour la session seulement
   var isHome = root.getAttribute("data-page") === "home";
@@ -34,47 +22,71 @@
   }
 
   function setupTerminal() {
+    var main = document.querySelector("main");
     var sections = Array.from(document.querySelectorAll("main > section"));
     var ids = sections.map(function (s) { return s.id; });
+    var past = document.querySelector(".history");
+    var log = document.querySelector(".log");
     var terminal = document.querySelector(".terminal");
-    var log = terminal.querySelector(".log");
     var prompt = terminal.querySelector(".prompt");
     var path = prompt.querySelector(".path");
     var ghost = prompt.querySelector(".ghost");
     var input = document.getElementById("cmd");
     var words = log.getAttribute("data-words").split(" ");
     var baseTitle = document.title;
+    var current = null, echo = null, line = null;
     var history = [], cursor = 0, draft = "", fromCommand = false;
 
     function inTerminal() { return root.getAttribute("data-mode") === "terminal"; }
+    function finePointer() { return window.matchMedia("(pointer: fine)").matches; }
     function focusOn(el) {
       el.tabIndex = -1; // posé ici et non dans le HTML, que tools/build_pages.py relit
       el.focus({ preventScroll: true });
     }
-    function say(text) {
-      var line = document.createElement("p");
-      line.textContent = text;
-      log.appendChild(line);
-      // Journal court, collé à l'invite : pas de zone défilante à rendre accessible
-      while (log.childElementCount > 4) log.firstElementChild.remove();
-    }
-    function suggestion() {
-      var atEnd = input.selectionStart === input.value.length;
-      return atEnd ? suggest(input.value, history.slice().reverse().concat(words, ids)) : null;
-    }
-    // Couleur de la commande et suggestion, à chaque changement de la saisie
-    function refresh() {
-      var value = input.value, full = suggestion();
-      var type = parseCommand(value, ids).type;
-      input.classList.toggle("invalid", type === "unknown");
-      ghost.textContent = "";
-      if (!full) return;
-      var typed = document.createElement("span"), rest = document.createTextNode(full.slice(value.length));
-      typed.className = "typed";
-      typed.textContent = value;
-      ghost.append(typed, rest);
+    function element(tag, className, text) {
+      var el = document.createElement(tag);
+      el.className = className;
+      el.textContent = text;
+      return el;
     }
     function message(name, value) { return log.getAttribute("data-" + name).replace("{0}", function () { return value; }); }
+    // quiet : annoncé aux lecteurs d'écran seulement, la sortie à l'écran parle d'elle-même
+    function say(text, quiet) {
+      log.appendChild(element("p", quiet ? "visually-hidden" : "", text));
+      while (log.childElementCount > 12) log.firstElementChild.remove();
+    }
+    function markNav() {
+      var here = current ? "#" + current.id : "#";
+      document.querySelectorAll(".site-nav a").forEach(function (a) {
+        if (a.getAttribute("href") === here) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    }
+
+    // Copie figée d'une sortie passée : sans identifiants ni attributs actifs
+    function frozen(section) {
+      var copy = section.cloneNode(true);
+      copy.classList.remove("current");
+      [copy].concat(Array.from(copy.querySelectorAll("*"))).forEach(function (el) {
+        ["id", "aria-labelledby", "data-mail", "data-copy", "tabindex"].forEach(function (name) { el.removeAttribute(name); });
+      });
+      return copy;
+    }
+    // Ce qui est à l'écran monte dans l'historique (inerte : ni focus ni lecteur d'écran)
+    function flush() {
+      if (current) {
+        current.classList.remove("current");
+        past.append(echo, frozen(current));
+        current = echo = null;
+      }
+      // Les annonces masquées restent : le changement de vue arrive après elles (hashchange est asynchrone)
+      log.querySelectorAll("p:not(.visually-hidden)").forEach(function (p) { past.appendChild(p); });
+      while (past.querySelectorAll(":scope > section").length > 4 || past.childElementCount > 40) past.firstElementChild.remove();
+    }
+    function wipe() {
+      flush();
+      past.replaceChildren();
+    }
 
     // La catégorie affichée est le fragment d'URL ; un fragment inconnu (lien d'évitement) ne change rien
     function showFromHash(moveFocus) {
@@ -82,22 +94,40 @@
       var target = named ? document.getElementById(location.hash.slice(1)) : null;
       var section = target && target.closest("main > section");
       if (named && !section) return;
-      sections.forEach(function (s) { s.classList.toggle("current", s === section); });
-      path.textContent = section ? "~/" + section.id : "~";
+      var typed = line;
+      line = null;
+      if (section && (section !== current || typed)) {
+        flush();
+        current = section;
+        current.classList.add("current");
+        echo = element("p", "wrap echo", "❯ " + (typed || section.id));
+        echo.setAttribute("aria-hidden", "true");
+        main.insertBefore(echo, section);
+        main.classList.remove("cleared");
+      } else if (!section && current) flush();
+      path.textContent = current ? "~/" + current.id : "~";
+      markNav();
       document.title = baseTitle;
       if (!inTerminal()) return;
-      if (section) {
-        document.title = section.querySelector("h2").textContent + " | " + baseTitle;
-        // L'invite reste collée en bas : on cadre sur le début de ce qui vient d'être affiché
-        target.scrollIntoView();
+      if (current) {
+        document.title = current.querySelector("h2").textContent + " | " + baseTitle;
+        (target === current ? echo : target).scrollIntoView();
       }
-      if (moveFocus) focusOn(section ? section.querySelector("h2") : document.querySelector("h1"));
+      if (moveFocus) focusOn(current ? current.querySelector("h2") : document.querySelector("h1"));
     }
 
-    function go(hash) {
+    function go(hash, text) {
+      line = text;
       if (location.hash === hash || (!hash && !location.hash)) return showFromHash(false);
       fromCommand = true;
       location.hash = hash;
+    }
+    // « fastfetch », « cd » : écran neuf avec la présentation
+    function home() {
+      wipe();
+      main.classList.remove("cleared");
+      go("", null);
+      window.scrollTo(0, 0);
     }
 
     function setMode(mode) {
@@ -105,12 +135,24 @@
       try { sessionStorage.setItem("mode", mode); } catch (e) { /* stockage indisponible : le choix vaut pour la page */ }
       showFromHash(false);
       // Pas de focus automatique sur la saisie au tactile : il ouvrirait le clavier
-      if (mode === "terminal" && window.matchMedia("(pointer: fine)").matches) return input.focus();
+      if (mode === "terminal" && finePointer()) return input.focus();
       // En mode simple avec une section choisie, le titre principal est hors écran : focus sur le titre de section
       var target = mode === "simple" && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
       var heading = target && target.querySelector("h2, h3");
       if (heading) heading.scrollIntoView({ block: "nearest" });
       focusOn(heading || document.querySelector("h1"));
+    }
+
+    function suggestion() {
+      var atEnd = input.selectionStart === input.value.length;
+      return atEnd ? suggest(input.value, history.slice().reverse().concat(words, ids)) : null;
+    }
+    // Couleur de la commande et suggestion, à chaque changement de la saisie
+    function refresh() {
+      var value = input.value, full = suggestion();
+      input.classList.toggle("invalid", parseCommand(value, ids).type === "unknown");
+      ghost.textContent = "";
+      if (full) ghost.append(element("span", "typed", value), full.slice(value.length));
     }
 
     function run(text) {
@@ -119,19 +161,26 @@
       prompt.classList.toggle("failed", command.type === "unknown");
       history.push(text);
       cursor = history.length;
-      if (command.type === "clear") return log.replaceChildren();
-      say("❯ " + text);
+      log.querySelectorAll(".visually-hidden").forEach(function (p) { p.remove(); });
+      if (command.type === "clear") {
+        wipe();
+        main.classList.add("cleared");
+        return markNav();
+      }
       if (command.type === "section") {
-        go("#" + command.id);
-        say(message("shown", document.getElementById(command.id).querySelector("h2").textContent));
-      } else if (command.type === "home") {
-        go("");
-        say(message("home"));
-      } else if (command.type === "help") say(message("help"));
+        go("#" + command.id, text);
+        return say(message("shown", document.getElementById(command.id).querySelector("h2").textContent), true);
+      }
+      if (command.type === "home") {
+        home();
+        return say(message("home"), true);
+      }
+      if (command.type === "simple") return setMode("simple");
+      say("❯ " + text);
+      if (command.type === "help") say(message("help"));
       else if (command.type === "email") location.href = "mailto:" + decode(document.querySelector("[data-mail]").getAttribute("data-mail"));
-      else if (command.type === "simple") setMode("simple");
-      else if (command.type === "theme") document.querySelector(".theme-toggle").click();
       else say(message("unknown", text));
+      log.lastElementChild.scrollIntoView({ block: "nearest" });
     }
 
     prompt.addEventListener("submit", function (event) {
@@ -166,6 +215,19 @@
       input.value = cursor === history.length ? draft : history[cursor];
       refresh();
     });
+    // Comme dans un terminal, un clic dans le vide de l'écran redonne la main à la saisie
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest("a");
+      // Recliquer la catégorie courante (après « clear ») l'affiche à nouveau : hashchange ne part pas
+      if (link && inTerminal() && link.getAttribute("href") === (location.hash || "#") && !link.hasAttribute("data-mail")) {
+        if (link.getAttribute("href") === "#") home();
+        else if (!current) showFromHash(true);
+        return;
+      }
+      if (inTerminal() && finePointer() && !event.target.closest("a, button, input, label") && !String(window.getSelection())) {
+        input.focus({ preventScroll: true });
+      }
+    });
     document.querySelectorAll("[data-set-mode]").forEach(function (button) {
       button.addEventListener("click", function () { setMode(button.getAttribute("data-set-mode")); });
     });
@@ -180,18 +242,16 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (isHome) setupTerminal();
-    var toggle = document.querySelector(".theme-toggle");
-    if (toggle) {
-      var sync = function () { toggle.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "night")); };
-      toggle.hidden = false;
-      sync();
-      toggle.addEventListener("click", function () {
-        var night = root.getAttribute("data-theme") !== "night";
-        if (night) root.setAttribute("data-theme", "night");
-        else root.removeAttribute("data-theme");
-        saveTheme(night ? "night" : "pipboy");
-        sync();
-      });
+    // Hauteur de la barre d'état : l'invite se colle juste au-dessus (CSSOM, permis par la CSP)
+    var footer = document.querySelector(".site-footer");
+    if (footer && window.ResizeObserver) {
+      var legal = footer.querySelector("p");
+      new ResizeObserver(function () {
+        // Sur écran étroit, la mention légale reste sous le bord : seule la partie visible compte
+        var hidden = legal ? parseFloat(window.getComputedStyle(footer).getPropertyValue("--fold")) * legal.offsetHeight : 0;
+        root.style.setProperty("--legal", (legal ? legal.offsetHeight : 0) + "px");
+        root.style.setProperty("--footer", (footer.offsetHeight - (hidden || 0)) + "px");
+      }).observe(footer);
     }
 
     document.querySelectorAll("[data-mail]").forEach(function (link) {

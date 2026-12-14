@@ -14,13 +14,13 @@ test("sections par nom ou numéro, sans tenir compte de la casse et des accents"
 
 test("commandes FR et EN", () => {
   for (const [input, type] of [["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"],
-    ["courriel", "email"], ["email", "email"], ["simple", "simple"], ["thème", "theme"], ["clear", "clear"], ["   ", "empty"]]) {
+    ["courriel", "email"], ["email", "email"], ["simple", "simple"], ["clear", "clear"], ["   ", "empty"]]) {
     assert.equal(run(input).type, type, input);
   }
 });
 
 test("saisies inconnues", () => {
-  for (const input of ["0", "8", "01", "sudo", "<img>", "constructor", "__proto__"]) {
+  for (const input of ["theme", "thème", "0", "8", "01", "sudo", "<img>", "constructor", "__proto__"]) {
     assert.equal(run(input).type, "unknown", input);
   }
 });

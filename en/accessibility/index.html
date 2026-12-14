@@ -16,10 +16,10 @@
 <meta property="og:title" content="Accessibility statement | Guillaume SAGOT">
 <meta property="og:url" content="https://sagotg.github.io/en/accessibility/">
 <meta property="og:locale" content="en_CA">
-<meta name="theme-color" content="#04120A">
+<meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<script src="../../assets/js/site.js" integrity="sha384-WYquSWpBTUAWJTQ+RGjQALaUEc31swa9Z7BltsxXkq2vFQWdpfkfOdDCh94q9Gkb" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-OZdirOEC310vNIHCMPSxln1WzB4whOWiRGciv0AJc9BpKf93XvFL4tVh3w/BWHV3" crossorigin="anonymous">
+<script src="../../assets/js/site.js" integrity="sha384-WdhspBmUmpB7/Kb+qhuREbS+5q2prNjXwymH7RNrwlwDq1dP+LfSgngILj5yV28U" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-sxkkxvoNW/0sS3CeV1yzO6r3SerjTu3W/NanmOvh91ZvK1du5FwURp2S5FS9ZEzb" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -39,7 +39,6 @@
       </ul>
     </nav>
     <div class="header-tools">
-      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Night City</button>
       <p class="lang-switch"><a href="../../accessibilite/" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
     </div>
   </div>
@@ -90,7 +89,7 @@
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, as progressive enhancement: the site remains usable without it</li></ul>
       <h3>Test environment</h3>
       <ul class="plain">
-        <li>Google Chrome 155 on Linux, Pip-Boy and Night City palettes, boot screen, terminal and simple modes</li>
+        <li>Google Chrome 155 on Linux, boot screen, terminal and simple modes</li>
         <li>Screen widths of 320px and 1280px, text enlarged to 200%, increased text spacing</li>
         <li>Keyboard-only navigation</li>
         <li>No screen reader testing yet</li>
@@ -163,9 +162,9 @@
         <caption class="visually-hidden">Topic 3: Colours</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the palette button state is shown by a symbol and by aria-pressed.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, with both the Pip-Boy and Night City palettes.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Button and input borders, focus outline: at least 3.6:1.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the current category is marked with a “*” and an unknown command is underlined and reported in a message.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, including under the scan lines of the CRT effect.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Borders and focus outline: at least 3.6:1.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="topic-4"><h3>Topic 4: Multimedia</h3><a class="anchor" href="#topic-4"><span class="visually-hidden">Link to topic 4, Multimedia</span></a></div>
@@ -221,7 +220,7 @@
             <tr><th scope="row">7.2</th><td><p>Is the alternative to each script relevant?</p><p class="note">Without JavaScript, all content is shown; the terminal and buttons are hidden and a message points to LinkedIn.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">7.3</th><td><p>Is each script operable by keyboard and any pointing device?</p><p class="note">Native elements (button, a, input). Commands are submitted with Enter; the right arrow accepts the suggestion and Tab is never intercepted.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">7.4</th><td><p>Is the user warned of, or in control of, each change of context?</p><p class="note">View change, mode change or email client only on request: link, button or submitted command.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">7.5</th><td><p>Are status messages correctly rendered by assistive technologies?</p><p class="note">Command feedback in a role="log" region; copy confirmation in a role="status" region.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">7.5</th><td><p>Are status messages correctly rendered by assistive technologies?</p><p class="note">Command feedback in a role="log" region; copy confirmation in a role="status" region. The visual output history is hidden from assistive technologies: all content remains reachable through a command or the menu.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="topic-8"><h3>Topic 8: Mandatory elements</h3><a class="anchor" href="#topic-8"><span class="visually-hidden">Link to topic 8, Mandatory elements</span></a></div>
@@ -286,7 +285,7 @@
             <tr><th scope="row">11.6</th><td><p>Does each group of fields have a legend?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.7</th><td><p>Is each group legend relevant?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">11.8</th><td><p>Are related options in a select list grouped?</p></td><td class="result-na">Not applicable</td></tr>
-            <tr><th scope="row">11.9</th><td><p>Is each button label relevant?</p><p class="note">“Simple mode”, “Night City”, “Copy address”.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">11.9</th><td><p>Is each button label relevant?</p><p class="note">“Simple mode”, “Copy address”.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.10</th><td><p>Is input validation used relevantly?</p><p class="note">An unknown command is reported in the log.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.11</th><td><p>Is input validation accompanied by suggestions?</p><p class="note">The error message points to the “help” command, which lists the accepted entries.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">11.12</th><td><p>Can financial, legal or personal data be modified, checked or cancelled?</p></td><td class="result-na">Not applicable</td></tr>
@@ -323,7 +322,7 @@
             <tr><th scope="row">13.5</th><td><p>Does each cryptic content have an alternative?</p><p class="note">Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.6</th><td><p>Is the alternative of each cryptic content relevant?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.7</th><td><p>Are sudden brightness changes and flashes used correctly?</p><p class="note">Short animations, with no flash or sudden brightness change.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">Animations of 3 s at most, never looping, disabled by the reduced motion preference.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">Animations of 3 s at most, never looping or flickering, disabled by the reduced motion preference.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.9</th><td><p>Is content viewable in any screen orientation?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.10</th><td><p>Are complex-gesture features usable with a simple gesture?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">13.11</th><td><p>Can single-pointer actions be cancelled?</p><p class="note">Native elements, activated on release.</p></td><td class="result-c">Compliant</td></tr>

@@ -16,10 +16,10 @@
 <meta property="og:title" content="Déclaration d’accessibilité | Guillaume SAGOT">
 <meta property="og:url" content="https://sagotg.github.io/accessibilite/">
 <meta property="og:locale" content="fr_CA">
-<meta name="theme-color" content="#04120A">
+<meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script src="../assets/js/site.js" integrity="sha384-WYquSWpBTUAWJTQ+RGjQALaUEc31swa9Z7BltsxXkq2vFQWdpfkfOdDCh94q9Gkb" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-OZdirOEC310vNIHCMPSxln1WzB4whOWiRGciv0AJc9BpKf93XvFL4tVh3w/BWHV3" crossorigin="anonymous">
+<script src="../assets/js/site.js" integrity="sha384-WdhspBmUmpB7/Kb+qhuREbS+5q2prNjXwymH7RNrwlwDq1dP+LfSgngILj5yV28U" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-sxkkxvoNW/0sS3CeV1yzO6r3SerjTu3W/NanmOvh91ZvK1du5FwURp2S5FS9ZEzb" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -39,7 +39,6 @@
       </ul>
     </nav>
     <div class="header-tools">
-      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Night City</button>
       <p class="lang-switch"><a href="../en/accessibility/" hreflang="en-CA" lang="en-CA">English<span class="visually-hidden"> version</span></a></p>
     </div>
   </div>
@@ -89,7 +88,7 @@
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, en amélioration progressive : le site reste utilisable sans</li></ul>
       <h3>Environnement de test</h3>
       <ul class="plain">
-        <li>Google Chrome 155 sous Linux, palettes Pip-Boy et Night City, écran de démarrage, modes terminal et simple</li>
+        <li>Google Chrome 155 sous Linux, écran de démarrage, modes terminal et simple</li>
         <li>Largeurs d’écran de 320 px et 1280 px, texte agrandi à 200 %, espacement du texte augmenté</li>
         <li>Navigation au clavier seul</li>
         <li>Aucun essai avec un lecteur d’écran à ce jour</li>
@@ -161,9 +160,9 @@
         <caption class="visually-hidden">Thématique 3 : Couleurs</caption>
         <thead><tr><th scope="col">Critère</th><th scope="col">Intitulé</th><th scope="col">Résultat</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; l’état du bouton de palette est indiqué par un symbole et par aria-pressed.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, avec les palettes Pip-Boy et Night City.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures des boutons et du champ de saisie, contour de focus : au moins 3,6:1.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.1</th><td><p>L’information n’est-elle pas donnée uniquement par la couleur?</p><p class="note">Les liens sont soulignés; la catégorie courante est marquée d’un « * » et une commande inconnue est soulignée et signalée par un message.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.2</th><td><p>Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?</p><p class="note">Tous les textes dépassent 7:1, y compris sous les lignes de balayage de l’effet d’écran cathodique.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">3.3</th><td><p>Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?</p><p class="note">Bordures et contour de focus : au moins 3,6:1.</p></td><td class="result-c">Conforme</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="thematique-4"><h3>Thématique 4 : Multimédia</h3><a class="anchor" href="#thematique-4"><span class="visually-hidden">Lien vers la thématique 4, Multimédia</span></a></div>
@@ -219,7 +218,7 @@
             <tr><th scope="row">7.2</th><td><p>Pour chaque script ayant une alternative, cette alternative est-elle pertinente?</p><p class="note">Sans JavaScript, tout le contenu s’affiche; le terminal et les boutons sont masqués et un message renvoie vers LinkedIn.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">7.3</th><td><p>Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?</p><p class="note">Éléments natifs (button, a, input). Les commandes se valident avec Entrée ; la flèche droite accepte la suggestion et Tab n’est jamais intercepté.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">7.4</th><td><p>Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?</p><p class="note">Changement de vue, de mode ou ouverture de la messagerie uniquement à la demande : lien, bouton ou commande validée.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">7.5</th><td><p>Les messages de statut sont-ils correctement restitués par les technologies d’assistance?</p><p class="note">Retours des commandes dans un journal role="log"; confirmation de copie en role="status".</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">7.5</th><td><p>Les messages de statut sont-ils correctement restitués par les technologies d’assistance?</p><p class="note">Retours des commandes dans un journal role="log"; confirmation de copie en role="status". L’historique visuel des sorties est masqué aux technologies d’assistance : chaque contenu reste accessible par une commande ou le menu.</p></td><td class="result-c">Conforme</td></tr>
         </tbody>
       </table>
       <div class="head grid-head" id="thematique-8"><h3>Thématique 8 : Éléments obligatoires</h3><a class="anchor" href="#thematique-8"><span class="visually-hidden">Lien vers la thématique 8, Éléments obligatoires</span></a></div>
@@ -284,7 +283,7 @@
             <tr><th scope="row">11.6</th><td><p>Chaque regroupement de champs a-t-il une légende?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.7</th><td><p>Chaque légende de regroupement est-elle pertinente?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">11.8</th><td><p>Les items de même nature d’une liste de choix sont-ils regroupés?</p></td><td class="result-na">Non applicable</td></tr>
-            <tr><th scope="row">11.9</th><td><p>L’intitulé de chaque bouton est-il pertinent?</p><p class="note">« Mode simple », « Night City », « Copier l’adresse ».</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">11.9</th><td><p>L’intitulé de chaque bouton est-il pertinent?</p><p class="note">« Mode simple », « Copier l’adresse ».</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.10</th><td><p>Le contrôle de saisie est-il utilisé de manière pertinente?</p><p class="note">Une commande inconnue est signalée dans le journal.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.11</th><td><p>Le contrôle de saisie est-il accompagné de suggestions?</p><p class="note">Le message d’erreur renvoie vers la commande « aide », qui liste les saisies possibles.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">11.12</th><td><p>Les données à caractère financier, juridique ou personnel peuvent-elles être modifiées, vérifiées ou annulées?</p></td><td class="result-na">Non applicable</td></tr>
@@ -321,7 +320,7 @@
             <tr><th scope="row">13.5</th><td><p>Chaque contenu cryptique a-t-il une alternative?</p><p class="note">Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.6</th><td><p>L’alternative de chaque contenu cryptique est-elle pertinente?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.7</th><td><p>Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?</p><p class="note">Animations brèves, sans flash ni changement brusque de luminosité.</p></td><td class="result-c">Conforme</td></tr>
-            <tr><th scope="row">13.8</th><td><p>Chaque contenu en mouvement ou clignotant est-il contrôlable?</p><p class="note">Animations de 3 s au plus, sans boucle, désactivées par la préférence de mouvement réduit.</p></td><td class="result-c">Conforme</td></tr>
+            <tr><th scope="row">13.8</th><td><p>Chaque contenu en mouvement ou clignotant est-il contrôlable?</p><p class="note">Animations de 3 s au plus, sans boucle ni scintillement, désactivées par la préférence de mouvement réduit.</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.9</th><td><p>Le contenu est-il consultable quelle que soit l’orientation de l’écran?</p></td><td class="result-c">Conforme</td></tr>
             <tr><th scope="row">13.10</th><td><p>Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?</p></td><td class="result-na">Non applicable</td></tr>
             <tr><th scope="row">13.11</th><td><p>Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?</p><p class="note">Éléments natifs, activation au relâchement.</p></td><td class="result-c">Conforme</td></tr>

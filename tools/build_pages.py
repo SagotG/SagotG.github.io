@@ -30,9 +30,9 @@ THEMES = [
         ("2.2", "Chaque titre de cadre est-il pertinent?", "Is each frame title relevant?", NA, "", ""),
     ]),
     ("Couleurs", "Colours", [
-        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; l’état du bouton de palette est indiqué par un symbole et par aria-pressed.", "Links are underlined; the palette button state is shown by a symbol and by aria-pressed."),
-        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, avec les palettes Pip-Boy et Night City.", "All text exceeds 7:1, with both the Pip-Boy and Night City palettes."),
-        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures des boutons et du champ de saisie, contour de focus : au moins 3,6:1.", "Button and input borders, focus outline: at least 3.6:1."),
+        ("3.1", "L’information n’est-elle pas donnée uniquement par la couleur?", "Is information not conveyed by colour alone?", C, "Les liens sont soulignés; la catégorie courante est marquée d’un « * » et une commande inconnue est soulignée et signalée par un message.", "Links are underlined; the current category is marked with a “*” and an unknown command is underlined and reported in a message."),
+        ("3.2", "Le contraste entre la couleur du texte et celle de son arrière-plan est-il suffisant?", "Is the contrast between text and background colours sufficient?", C, "Tous les textes dépassent 7:1, y compris sous les lignes de balayage de l’effet d’écran cathodique.", "All text exceeds 7:1, including under the scan lines of the CRT effect."),
+        ("3.3", "Les couleurs des composants d’interface et des éléments graphiques porteurs d’information sont-elles suffisamment contrastées?", "Do user interface components and informative graphics have sufficient contrast?", C, "Bordures et contour de focus : au moins 3,6:1.", "Borders and focus outline: at least 3.6:1."),
     ]),
     ("Multimédia", "Multimedia", [
         (f"4.{i}", fr, en, NA, "Aucun média audio ou vidéo." if i == 1 else "", "No audio or video media." if i == 1 else "")
@@ -71,7 +71,7 @@ THEMES = [
         ("7.2", "Pour chaque script ayant une alternative, cette alternative est-elle pertinente?", "Is the alternative to each script relevant?", C, "Sans JavaScript, tout le contenu s’affiche; le terminal et les boutons sont masqués et un message renvoie vers LinkedIn.", "Without JavaScript, all content is shown; the terminal and buttons are hidden and a message points to LinkedIn."),
         ("7.3", "Chaque script est-il contrôlable par le clavier et par tout dispositif de pointage?", "Is each script operable by keyboard and any pointing device?", C, "Éléments natifs (button, a, input). Les commandes se valident avec Entrée ; la flèche droite accepte la suggestion et Tab n’est jamais intercepté.", "Native elements (button, a, input). Commands are submitted with Enter; the right arrow accepts the suggestion and Tab is never intercepted."),
         ("7.4", "Pour chaque script qui initie un changement de contexte, l’utilisateur est-il averti ou en a-t-il le contrôle?", "Is the user warned of, or in control of, each change of context?", C, "Changement de vue, de mode ou ouverture de la messagerie uniquement à la demande : lien, bouton ou commande validée.", "View change, mode change or email client only on request: link, button or submitted command."),
-        ("7.5", "Les messages de statut sont-ils correctement restitués par les technologies d’assistance?", "Are status messages correctly rendered by assistive technologies?", C, "Retours des commandes dans un journal role=\"log\"; confirmation de copie en role=\"status\".", "Command feedback in a role=\"log\" region; copy confirmation in a role=\"status\" region."),
+        ("7.5", "Les messages de statut sont-ils correctement restitués par les technologies d’assistance?", "Are status messages correctly rendered by assistive technologies?", C, "Retours des commandes dans un journal role=\"log\"; confirmation de copie en role=\"status\". L’historique visuel des sorties est masqué aux technologies d’assistance : chaque contenu reste accessible par une commande ou le menu.", "Command feedback in a role=\"log\" region; copy confirmation in a role=\"status\" region. The visual output history is hidden from assistive technologies: all content remains reachable through a command or the menu."),
     ]),
     ("Éléments obligatoires", "Mandatory elements", [
         ("8.1", "Chaque page est-elle définie par un type de document?", "Is each page defined by a document type?", C, "", ""),
@@ -121,7 +121,7 @@ THEMES = [
               ("Chaque légende de regroupement est-elle pertinente?", "Is each group legend relevant?"),
               ("Les items de même nature d’une liste de choix sont-ils regroupés?", "Are related options in a select list grouped?"),
           ], start=1)],
-        ("11.9", "L’intitulé de chaque bouton est-il pertinent?", "Is each button label relevant?", C, "« Mode simple », « Night City », « Copier l’adresse ».", "“Simple mode”, “Night City”, “Copy address”."),
+        ("11.9", "L’intitulé de chaque bouton est-il pertinent?", "Is each button label relevant?", C, "« Mode simple », « Copier l’adresse ».", "“Simple mode”, “Copy address”."),
         ("11.10", "Le contrôle de saisie est-il utilisé de manière pertinente?", "Is input validation used relevantly?", C, "Une commande inconnue est signalée dans le journal.", "An unknown command is reported in the log."),
         ("11.11", "Le contrôle de saisie est-il accompagné de suggestions?", "Is input validation accompanied by suggestions?", C, "Le message d’erreur renvoie vers la commande « aide », qui liste les saisies possibles.", "The error message points to the “help” command, which lists the accepted entries."),
         ("11.12", "Les données à caractère financier, juridique ou personnel peuvent-elles être modifiées, vérifiées ou annulées?", "Can financial, legal or personal data be modified, checked or cancelled?", NA, "", ""),
@@ -148,7 +148,7 @@ THEMES = [
         ("13.5", "Chaque contenu cryptique a-t-il une alternative?", "Does each cryptic content have an alternative?", C, "Art ASCII décoratif masqué aux technologies d’assistance (le nom est en texte dans le h1); symbole « # » des liens d’ancre doté d’un intitulé explicite.", "Decorative ASCII art hidden from assistive technologies (the name is real text in the h1); the “#” anchor symbol has an explicit label."),
         ("13.6", "L’alternative de chaque contenu cryptique est-elle pertinente?", "Is the alternative of each cryptic content relevant?", C, "", ""),
         ("13.7", "Les changements brusques de luminosité et les effets de flash sont-ils correctement utilisés?", "Are sudden brightness changes and flashes used correctly?", C, "Animations brèves, sans flash ni changement brusque de luminosité.", "Short animations, with no flash or sudden brightness change."),
-        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Animations de 3 s au plus, sans boucle, désactivées par la préférence de mouvement réduit.", "Animations of 3 s at most, never looping, disabled by the reduced motion preference."),
+        ("13.8", "Chaque contenu en mouvement ou clignotant est-il contrôlable?", "Can each moving or blinking content be controlled?", C, "Animations de 3 s au plus, sans boucle ni scintillement, désactivées par la préférence de mouvement réduit.", "Animations of 3 s at most, never looping or flickering, disabled by the reduced motion preference."),
         ("13.9", "Le contenu est-il consultable quelle que soit l’orientation de l’écran?", "Is content viewable in any screen orientation?", C, "", ""),
         ("13.10", "Les fonctionnalités utilisables par un geste complexe le sont-elles par un geste simple?", "Are complex-gesture features usable with a simple gesture?", NA, "", ""),
         ("13.11", "Les actions déclenchées au pointeur sur un point unique peuvent-elles être annulées?", "Can single-pointer actions be cancelled?", C, "Éléments natifs, activation au relâchement.", "Native elements, activated on release."),
@@ -171,7 +171,7 @@ L = {
     "fr": dict(
         lang="fr-CA", og="fr_CA", skip="Aller au contenu", main_id="contenu", nav_label="Sections de la page",
         nav=[("", "Accueil"), ("profil", "Profil"), ("competences", "Compétences"), ("experience", "Expérience"), ("formation", "Formation"), ("langues", "Langues"), ("interets", "Intérêts"), ("contact", "Contact")],
-        toggle="Night City", footer_a11y=f"Accessibilité : {STATUS_FR}",
+        footer_a11y=f"Accessibilité : {STATUS_FR}",
         footer_map="Plan du site", footer_note="© 2026 Guillaume Sagot. Site statique, sans témoins (cookies) ni outil de suivi.",
         footer_label="Liens de pied de page", other="English", other_lang="en-CA", other_hidden=" version",
         a11y_dir="accessibilite/", map_dir="plan-du-site/", home="",
@@ -179,7 +179,7 @@ L = {
     "en": dict(
         lang="en-CA", og="en_CA", skip="Skip to content", main_id="content", nav_label="Page sections",
         nav=[("", "Home"), ("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"), ("education", "Education"), ("languages", "Languages"), ("interests", "Interests"), ("contact", "Contact")],
-        toggle="Night City", footer_a11y=f"Accessibility: {STATUS_EN}",
+        footer_a11y=f"Accessibility: {STATUS_EN}",
         footer_map="Site map", footer_note="© 2026 Guillaume Sagot. Static site, no cookies, no tracking.",
         footer_label="Footer links", other="Français", other_lang="fr-CA", other_hidden=" (version française)",
         a11y_dir="en/accessibility/", map_dir="en/site-map/", home="en/",
@@ -219,7 +219,7 @@ def head_block(lang, page_dir, other_dir, title, desc):
 <meta property="og:title" content="{title}">
 <meta property="og:url" content="{SITE}{page_dir}">
 <meta property="og:locale" content="{t['og']}">
-<meta name="theme-color" content="#04120A">
+<meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="{rel(page_dir, 'favicon.svg')}" type="image/svg+xml">
 <script src="{rel(page_dir, 'assets/js/site.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="{rel(page_dir, 'assets/css/style.css')}" integrity="sha384-SRI" crossorigin="anonymous">
@@ -241,7 +241,6 @@ def header_block(lang, page_dir, other_dir):
       </ul>
     </nav>
     <div class="header-tools">
-      <button type="button" class="theme-toggle" aria-pressed="false" hidden>{t['toggle']}</button>
       <p class="lang-switch"><a href="{rel(page_dir, other_dir)}" hreflang="{t['other_lang']}" lang="{t['other_lang']}">{t['other']}<span class="visually-hidden">{t['other_hidden']}</span></a></p>
     </div>
   </div>
@@ -342,7 +341,7 @@ def a11y_page(lang):
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, en amélioration progressive : le site reste utilisable sans</li></ul>
       <h3>Environnement de test</h3>
       <ul class="plain">
-        <li>Google Chrome 155 sous Linux, palettes Pip-Boy et Night City, écran de démarrage, modes terminal et simple</li>
+        <li>Google Chrome 155 sous Linux, écran de démarrage, modes terminal et simple</li>
         <li>Largeurs d’écran de 320 px et 1280 px, texte agrandi à 200 %, espacement du texte augmenté</li>
         <li>Navigation au clavier seul</li>{sr_line}
       </ul>
@@ -392,7 +391,7 @@ def a11y_page(lang):
       <ul class="plain"><li>HTML5</li><li>CSS</li><li>JavaScript, as progressive enhancement: the site remains usable without it</li></ul>
       <h3>Test environment</h3>
       <ul class="plain">
-        <li>Google Chrome 155 on Linux, Pip-Boy and Night City palettes, boot screen, terminal and simple modes</li>
+        <li>Google Chrome 155 on Linux, boot screen, terminal and simple modes</li>
         <li>Screen widths of 320px and 1280px, text enlarged to 200%, increased text spacing</li>
         <li>Keyboard-only navigation</li>{sr_line}
       </ul>

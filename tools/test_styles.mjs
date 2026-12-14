@@ -19,21 +19,26 @@ function ratio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-for (const selector of [":root", ':root[data-theme="night"]']) {
-  test("contrastes " + selector, () => {
-    const p = palette(selector);
-    for (const fg of ["text", "accent", "muted", "error"]) {
-      for (const bg of ["bg", "surface"]) assert.ok(ratio(p[fg], p[bg]) >= 7, `--${fg} sur --${bg}`);
+test("contrastes, y compris sous les lignes de balayage de l'écran cathodique", () => {
+  const p = palette(":root");
+  const alpha = Number(/--scan:\s*([\d.]+)/.exec(css)?.[1]);
+  assert.ok(alpha > 0, "--scan absent");
+  const dim = (hex) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, "0")).join("");
+  for (const fg of ["text", "accent", "muted", "error"]) {
+    for (const bg of ["bg", "surface"]) {
+      assert.ok(ratio(p[fg], p[bg]) >= 7, `--${fg} sur --${bg}`);
+      assert.ok(ratio(dim(p[fg]), dim(p[bg])) >= 7, `--${fg} sur --${bg}, sous une ligne de balayage`);
     }
-    assert.ok(ratio(p.border, p.bg) >= 3, "--border sur --bg");
-  });
-}
+  }
+  assert.ok(ratio(p.border, p.bg) >= 3, "--border sur --bg");
+  assert.doesNotMatch(css, /data-theme/);
+});
 
 test("aucune animation en boucle", () => assert.doesNotMatch(css, /\binfinite\b/));
 
 test("contraste des bordures annoncé dans la déclaration", () => {
-  const announced = /au moins ([\d,]+):1\.", "Button and input borders/.exec(readFileSync(new URL("build_pages.py", import.meta.url), "utf8"))[1];
-  for (const selector of [":root", ':root[data-theme="night"]']) {
+  const announced = /au moins ([\d,]+):1\.", "Borders and focus/.exec(readFileSync(new URL("build_pages.py", import.meta.url), "utf8"))[1];
+  for (const selector of [":root"]) {
     const p = palette(selector);
     for (const bg of ["bg", "surface"]) assert.ok(ratio(p.border, p[bg]) >= Number(announced.replace(",", ".")), `${selector} --border sur --${bg}`);
   }

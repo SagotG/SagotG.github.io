@@ -18,11 +18,11 @@
 <meta property="og:url" content="https://sagotg.github.io/en/">
 <meta property="og:locale" content="en_CA">
 <meta property="og:locale:alternate" content="fr_CA">
-<meta name="theme-color" content="#04120A">
+<meta name="theme-color" content="#0A0A12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<script src="../assets/js/commands.js" integrity="sha384-Nch0IzayaTT5WYor5Cgzs4RDmuLKiDY7W0powdhB0uOGra2JYf+HG4Zd0b7wPO20" crossorigin="anonymous"></script>
-<script src="../assets/js/site.js" integrity="sha384-WYquSWpBTUAWJTQ+RGjQALaUEc31swa9Z7BltsxXkq2vFQWdpfkfOdDCh94q9Gkb" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-OZdirOEC310vNIHCMPSxln1WzB4whOWiRGciv0AJc9BpKf93XvFL4tVh3w/BWHV3" crossorigin="anonymous">
+<script src="../assets/js/commands.js" integrity="sha384-ay0hUhEBu/KDZ8oGpd5U023iNyXNiCNvSs1A0+nufbsacRC10e6UYAMnxRmJ6tS6" crossorigin="anonymous"></script>
+<script src="../assets/js/site.js" integrity="sha384-WdhspBmUmpB7/Kb+qhuREbS+5q2prNjXwymH7RNrwlwDq1dP+LfSgngILj5yV28U" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-sxkkxvoNW/0sS3CeV1yzO6r3SerjTu3W/NanmOvh91ZvK1du5FwURp2S5FS9ZEzb" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -44,7 +44,6 @@
     <div class="header-tools">
       <button type="button" class="mode-button" data-set-mode="simple">Simple mode</button>
       <button type="button" class="mode-button" data-set-mode="terminal">Terminal mode</button>
-      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Night City</button>
       <p class="lang-switch"><a href="../" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
     </div>
   </div>
@@ -84,6 +83,8 @@
     <p class="boot-lang"><a href="../" hreflang="fr-CA" lang="fr-CA">Version française</a></p>
   </div>
 
+
+  <div class="history" inert aria-hidden="true"></div>
 
   <section id="summary" aria-labelledby="summary-title">
     <div class="wrap">
@@ -248,12 +249,13 @@
       </ul>
     </div>
   </section>
-  <div class="wrap terminal">
-    <div class="log" role="log" aria-label="Log"
-         data-words="home help email simple theme clear"
+  <div class="wrap log" role="log" aria-label="Log"
+         data-words="home help email simple clear"
          data-shown="{0} section displayed." data-home="Home displayed."
          data-unknown="fish: Unknown command: {0}. Type help."
-         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7, cd, cat), home, email, simple, theme, clear. Right arrow: accept the suggestion; up and down arrows: history."></div>
+         data-help="summary, skills, experience, education, languages, interests, contact (or 1 to 7, cd, cat), home, email, simple, clear. Right arrow: accept the suggestion; up and down arrows: history."></div>
+
+  <div class="wrap terminal">
     <form class="prompt">
       <label for="cmd"><span class="user">visitor@sagot</span> <span class="path">~</span> <span class="hint">Command (help for the list)</span></label>
       <span class="line"><span class="arrow" aria-hidden="true">❯</span><span class="field"><input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ghost" aria-hidden="true"></span></span></span>

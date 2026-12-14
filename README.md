@@ -2,7 +2,7 @@
 
 Portfolio de Guillaume Sagot, développeur Front-End senior et Tech Lead (FR : `/`, EN : `/en/`).
 
-Site statique en HTML, CSS et JavaScript sans dépendance, présenté comme un terminal (palettes Pip-Boy et Night City), sans CDN ni outil de suivi.
+Site statique en HTML, CSS et JavaScript sans dépendance, présenté comme un terminal (thème Night City, effet d'écran cathodique), sans CDN ni outil de suivi.
 
 - **Modes** : un écran d'arrivée propose le terminal (commandes au clavier, `aide` pour la liste) ou le mode simple et accessible (toute la page, un bouton par section). Le choix est gardé pour la session. Sans JavaScript, tout le contenu s'affiche.
 - **Accessibilité** : audit RGAA 4.1.2 en cours, aucune conformité annoncée avant l'essai au lecteur d'écran (`SR_TESTED` dans `tools/build_pages.py`) (déclaration : `/accessibilite/`, EN : `/en/accessibility/`), contrastes AAA, animations brèves désactivées par `prefers-reduced-motion`. Essai au lecteur d'écran à faire.
