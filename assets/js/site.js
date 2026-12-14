@@ -97,6 +97,42 @@
       job.prepend(box);
     });
 
+    // Écran de choix : la langue, puis la version. Chiffres et flèches seulement quand un choix a le
+    // focus : pas de raccourci d'une touche sur toute la page (WCAG 2.1.4)
+    function setupWizard() {
+      var steps = Array.from(document.querySelectorAll(".setup-step"));
+      function show(step, focus) {
+        steps.forEach(function (s) {
+          s.hidden = s.getAttribute("data-step") !== step;
+          // après un choix, l'étape suivante apparaît tout de suite : sans l'animation d'arrivée
+          if (focus) s.classList.add("now");
+        });
+        try { sessionStorage.setItem("setup", step); } catch (e) { /* l'autre langue reprendra à la première étape */ }
+        if (focus) document.querySelector('.setup-step[data-step="' + step + '"] button').focus({ preventScroll: true });
+      }
+      try { if (sessionStorage.getItem("setup") === "mode") show("mode", false); } catch (e) { /* première étape */ }
+      steps.forEach(function (step) {
+        var buttons = Array.from(step.querySelectorAll("button"));
+        step.addEventListener("keydown", function (event) {
+          if (event.ctrlKey || event.altKey || event.metaKey) return;
+          var move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+          var chosen = buttons.find(function (b) { return b.textContent.indexOf(event.key + ")") === 0; });
+          if (move) buttons[(buttons.indexOf(document.activeElement) + move + buttons.length) % buttons.length].focus();
+          else if (chosen) chosen.click();
+          else return;
+          event.preventDefault();
+        });
+      });
+      document.querySelectorAll(".setup-choice[data-lang]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (button.getAttribute("data-lang") === root.lang.slice(0, 2)) return show("mode", true);
+          try { sessionStorage.setItem("setup", "mode"); } catch (e) { /* idem */ }
+          location.href = document.querySelector(".lang-switch a").getAttribute("href");
+        });
+      });
+      document.querySelector("[data-back]").addEventListener("click", function () { show("lang", true); });
+    }
+
     function inTerminal() { return root.getAttribute("data-mode") === "terminal"; }
     function finePointer() { return window.matchMedia("(pointer: fine)").matches; }
     function focusOn(el) {
@@ -371,6 +407,8 @@
         input.focus({ preventScroll: true });
       }
     });
+    setupWizard();
+
     document.querySelectorAll("[data-set-mode]").forEach(function (button) {
       button.addEventListener("click", function () { setMode(button.getAttribute("data-set-mode")); });
     });
@@ -444,7 +482,7 @@
       box.remove();
       root.removeAttribute("data-startup");
       window.scrollTo(0, 0);
-      var next = document.querySelector('.boot [data-set-mode="terminal"]');
+      var next = document.querySelector(".setup-step:not([hidden]) button");
       if (next) next.focus({ preventScroll: true });
     }
     document.addEventListener("keydown", onKey);

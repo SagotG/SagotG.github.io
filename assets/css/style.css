@@ -271,8 +271,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   :is([data-mode="boot"], [data-mode="terminal"]) .hero h1 { font-size: 1.5rem; color: var(--accent); }
   :is([data-mode="boot"], [data-mode="terminal"]) .hero { padding: 1.5rem 0 1rem; }
   :is([data-mode="boot"], [data-mode="terminal"]) main section > .wrap > .head::after { content: ""; flex: 1; align-self: center; border-top: 1px solid var(--rule); }
-  [data-mode="boot"] .boot-lines { margin: 0; }
-  [data-mode="boot"] .boot .actions { flex-direction: column; align-items: flex-start; gap: .25rem; margin-top: .75rem; }
+  /* Écran de choix : l'essentiel seulement, puis un assistant en capitales */
+  [data-mode="boot"] .hero :is(.lead, .actions, .headline-extra) { display: none; }
+  [data-mode="boot"] .setup-step { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; margin-top: 1rem; text-transform: uppercase; }
 }
 
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
@@ -291,12 +292,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .lead { animation: scan .5s steps(4) 1.35s backwards; }
   :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .facts { animation: type .15s steps(12) 1.85s backwards; }
   :is([data-mode="boot"], [data-mode="terminal"]) main:not(.cleared) .hero .actions { animation: type .2s steps(12) 2s backwards; }
-  [data-mode="boot"] .boot-lines span { animation: type .12s steps(12) 2.2s backwards; }
-  [data-mode="boot"] .boot-lines span:nth-child(2) { animation-delay: 2.32s; }
-  [data-mode="boot"] .boot-lines span:nth-child(3) { animation-delay: 2.44s; }
-  [data-mode="boot"] .boot-lines span:nth-child(4) { animation-delay: 2.56s; }
-  [data-mode="boot"] .boot-lines span:nth-child(5) { animation-delay: 2.68s; }
-  [data-mode="boot"] .boot .actions, [data-mode="boot"] .boot-lang { animation: type .2s steps(12) 2.8s backwards; }
+  [data-mode="boot"] main .hero .facts { animation-delay: 1.35s; }
+  [data-mode="boot"] .setup-step { animation: type .25s steps(12) 1.5s backwards; }
+  [data-mode="boot"] .setup-step.now { animation: none; }
   /* L'invite arrive après la description */
   [data-mode="terminal"] .terminal { animation: type .2s steps(12) 2.2s backwards; }
   [data-mode="terminal"] main > section.current { animation: scan .6s steps(12) backwards; }
@@ -362,8 +360,9 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 }
 
 /* Démarrage et invite de commande */
-.boot-lines { white-space: pre-wrap; font: clamp(.7rem, 3vw, .95rem)/1.55 var(--mono); color: var(--accent); }
-.boot-lines span { display: block; }
+.setup-title { margin: 0 0 .25rem; color: var(--accent); }
+.setup-choice { font: inherit; text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--radius); padding: .15rem .6rem; cursor: pointer; }
+.setup-choice:hover, .setup-choice:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; }
 .history, .log, .echo, .terminal { font-family: var(--mono); }
 .echo, .log p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .log p { padding-top: .125rem; padding-bottom: .125rem; }

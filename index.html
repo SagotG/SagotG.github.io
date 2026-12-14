@@ -22,8 +22,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="assets/js/commands.js" integrity="sha384-wATOO0PNd2ARRuRtiE6MKRYpwYJWFP24wbLhfrqvkoPNHpva1IUOlhlTB39dothT" crossorigin="anonymous"></script>
 <script src="assets/js/logos.js" integrity="sha384-I9o6vVEb6COv5aYhQWoiunXFPxdoz6sWbUsq0Ca7YWRLpO0xALRbwC91wS9Q/PLb" crossorigin="anonymous"></script>
-<script src="assets/js/site.js" integrity="sha384-XpNX19lttnKrynaVO11tMgpOJLk8q/EeUIgj9rHQpxTtwVYB86ucg3Tk9Rm26i4O" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-JL3Jl4a3x9Pg18EWz8k4r+MwN60/kpfaZS7nDP/Y4FSaLjTstLRbzpaQYmswqKgy" crossorigin="anonymous">
+<script src="assets/js/site.js" integrity="sha384-Ui/IraKAKknsTEjmTk2CWhmwLyTOMIEsxKoNdZfSl1aB8sRNvnlQWQgcmv1Vj6X4" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-BhzQeC5WJLcr/U+rrEohzZJ/C3H/dTZCXdvGKwbi92vKY7yOC8AjuIjVeQ5PGCq0" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -64,7 +64,7 @@
 ╚██████╔╝███████║
  ╚═════╝ ╚══════╝</pre>
       <h1>Guillaume SAGOT</h1>
-      <p class="headline">Développeur Front-End senior et <span lang="en">Tech Lead</span></p>
+      <p class="headline">Développeur Front-End senior<span class="headline-extra"> et <span lang="en">Tech Lead</span></span></p>
       <p class="lead">Je conçois des applications web rapides, accessibles et faciles à maintenir, surtout en Angular, React
       et TypeScript. J’ai dirigé pendant près de 3 ans une équipe de 7 personnes à la Société Générale CIB.</p>
       <ul class="facts" aria-label="En bref">
@@ -80,12 +80,17 @@
   </div>
 
   <div class="wrap boot">
-    <pre class="boot-lines" aria-hidden="true"><span>SAGOT-OS v2.0</span><span>&gt; chargement du profil ........... [OK]</span><span>&gt; modules : angular react ts ..... [OK]</span><span>[████████████████████] 100%</span><span>&gt; choisissez un mode</span></pre>
-    <p class="actions">
-      <button type="button" class="button primary" data-set-mode="terminal">Continuer en mode terminal</button>
-      <button type="button" class="button secondary" data-set-mode="simple">Mode simple et accessible</button>
-    </p>
-    <p class="boot-lang"><a href="en/" hreflang="en-CA" lang="en-CA">English version</a></p>
+    <div class="setup-step" data-step="lang" role="group" aria-labelledby="setup-lang">
+      <p class="setup-title" id="setup-lang">&gt; Langue / Language</p>
+      <button type="button" class="setup-choice" data-lang="fr" lang="fr-CA">1) Français</button>
+      <button type="button" class="setup-choice" data-lang="en" lang="en-CA">2) English</button>
+    </div>
+    <div class="setup-step" data-step="mode" role="group" aria-labelledby="setup-mode" hidden>
+      <p class="setup-title" id="setup-mode">&gt; Version</p>
+      <button type="button" class="setup-choice" data-set-mode="terminal">1) Terminal</button>
+      <button type="button" class="setup-choice" data-set-mode="simple">2) Accessible</button>
+      <button type="button" class="setup-choice" data-back>0) Langue</button>
+    </div>
   </div>
 
 

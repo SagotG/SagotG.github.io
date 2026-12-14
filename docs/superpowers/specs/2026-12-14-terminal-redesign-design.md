@@ -243,3 +243,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - À la première arrivée de la session sur l'écran de choix : journal de démarrage façon Linux (4 s), puis logo GS centré avec barre de chargement (2,5 s), puis l'écran de choix.
 - Bouton « Passer », toute touche (sauf Tab) ou clic pour l'interrompre. Absent en mouvement réduit, sur un lien profond, sans JavaScript et si le mode est déjà choisi.
+
+## 18. Assistant de configuration (2026-12-14)
+
+- Écran de choix : GS, nom, « Développeur Front-End senior » et infos. La description, « et Tech Lead » et les boutons de contact n'apparaissent qu'ensuite.
+- En capitales : 1) Français / 2) English, puis 1) Terminal / 2) Accessible / 0) Langue. Clic, Tab, flèches ou chiffres (quand un choix a le focus). Remplace les lignes « SAGOT-OS », les deux boutons et le lien de langue.
