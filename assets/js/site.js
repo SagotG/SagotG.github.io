@@ -1,6 +1,4 @@
-// Terminal de l'accueil et courriel protégé contre les robots d'aspiration et l'OCR.
-// L'adresse n'est jamais écrite dans la page : elle est décodée seulement au moment d'un clic.
-// Chaque morceau d'interface est un composant (voir hooks.js) : son état d'un côté, la page de l'autre.
+// L’adresse courriel n’est jamais en clair dans la page, elle n’est décodée qu’au clic.
 (function () {
   "use strict";
 
@@ -11,18 +9,14 @@
   var root = document.documentElement;
   var isHome = root.getAttribute("data-page") === "home";
 
-  // ---- État partagé. Posé dès l'en-tête, avant le premier affichage ----
-
-  // Mode de l'accueil (démarrage, terminal, simple), gardé pour la session
+  // Tout ce qui précède DOMContentLoaded s’exécute avant le premier affichage, pour éviter un flash.
   var modeStore = createStore(isHome ? initialMode(session.get("mode"), location.hash) : null);
-  // Thème clair ou sombre (par défaut)
   var themeStore = createStore(session.get("theme") === "light" ? "light" : "dark");
 
   if (isHome) mount(function Mode() {
     var mode = useStore(modeStore);
     useEffect(function () {
       root.setAttribute("data-mode", mode);
-      // Arrivée par un lien direct : sans cela le démarrage revient au rechargement
       if (mode !== "boot") session.set("mode", mode);
     }, [mode]);
   });
@@ -42,23 +36,16 @@
   function reducedMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function finePointer() { return window.matchMedia("(pointer: fine)").matches; }
 
-  // Faux démarrage d'un système, à la première arrivée de la session seulement. Posé dès l'en-tête
-  // pour que la page ne s'affiche pas avant lui
   if (modeStore.get() === "boot" && !reducedMotion()) {
     if (!session.get("booted")) root.setAttribute("data-startup", "");
     session.set("booted", "1");
   }
-  // Système éteint (commande shutdown) : il le reste au rechargement, jusqu'au bouton « Démarrer »
   var off = isHome && session.get("off") === "1";
   if (off) root.setAttribute("data-startup", "");
-  // « Précédent » peut rendre une page gardée en mémoire, allumée, après un arrêt fait ailleurs
   if (isHome) window.addEventListener("pageshow", function (event) {
     if (event.persisted && session.get("off") === "1") location.reload();
   });
 
-  // ---- Petits outils ----
-
-  // Adresse encodée (XOR puis base64) : illisible dans le code source pour un robot
   function decode(encoded) {
     var key = "gs", raw = atob(encoded), out = "";
     for (var i = 0; i < raw.length; i++) {
@@ -79,13 +66,12 @@
     return el;
   }
   function focusOn(el) {
-    el.tabIndex = -1; // posé ici et non dans le HTML, que tools/build_pages.py relit
+    // Posé ici et non dans le HTML, que tools/build_pages.py relit.
+    el.tabIndex = -1;
     el.focus({ preventScroll: true });
   }
 
-  // ---- Hooks de l'interface ----
-
-  // Touches sans modificateur, dans un composant seulement (WCAG 2.1.4). « false » : touche laissée au navigateur
+  // Les raccourcis d’une touche n’agissent que dans leur composant (WCAG 2.1.4).
   function useKeys(target, handler) {
     useEvent(target, "keydown", function (event) {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -93,7 +79,6 @@
     });
   }
 
-  // Élément créé par un composant, retiré quand il se démonte
   function useNode(build) {
     var ref = useRef(null);
     if (!ref.current) ref.current = build();
@@ -104,7 +89,6 @@
     return ref.current;
   }
 
-  // Minuteries posées au montage, annulées au démontage
   function useTimeouts(plan) {
     useEffect(function () {
       var timers = plan().map(function (step) { return setTimeout(step[1], step[0]); });
@@ -112,12 +96,10 @@
     }, []);
   }
 
-  // Écran ou dialogue passager : le composant reçoit de quoi se démonter
   function open(component) {
     var app = mount(function () { component(function () { app.unmount(); }); });
   }
 
-  // Hauteur d'un élément reportée dans des variables CSS (CSSOM, permis par la CSP)
   function useSize(target, measure) {
     useEffect(function () {
       if (!target || !window.ResizeObserver) return;
@@ -130,7 +112,6 @@
     }, [target]);
   }
 
-  // « - » : ligne sans statut ; « … » : service en cours de lancement ; sinon service lancé
   var BOOT_LINES = [
     "- :: Booting SagotOS 2.0 (linux-sagot)",
     "- [    0.000000] Command line: BOOT_IMAGE=/vmlinuz-linux root=/dev/nvme0n1p2 rw",
@@ -150,7 +131,6 @@
 
   function say2(fr, en) { return root.lang.indexOf("en") === 0 ? en : fr; }
 
-  // « - » : ligne sans statut ; « … » et « ~ » : lancement et arrêt en cours ; sinon terminé
   function writer(log) {
     return function (entry) {
       var row = element("div", "", "");
@@ -169,7 +149,6 @@
     return box;
   }
 
-  // L'arrêt défait le démarrage, dans l'ordre inverse
   function shutdownLines() {
     var lines = ["- :: Shutting down SagotOS 2.0"];
     BOOT_LINES.slice().reverse().forEach(function (entry) {
@@ -183,9 +162,6 @@
       "Reached target Power-Off.", "- [  913.118442] reboot: Power down");
   }
 
-  // ---- Écrans d'arrêt et de démarrage ----
-
-  // Écran éteint : un seul bouton au milieu, qui rejoue un démarrage neuf
   function showOff() {
     var title = say2("Système éteint", "System off");
     var box = screenBox(title);
@@ -201,7 +177,7 @@
     start.focus({ preventScroll: true });
   }
 
-  // Passer un écran : une touche (ni Tab ni un raccourci) ou un clic (WCAG 2.2.2)
+  // Tout écran animé de plus de 5 s doit pouvoir être passé (WCAG 2.2.2).
   function useSkip(box, finish) {
     useEvent(box, "keydown", function (event) {
       if (event.key === "Tab" || event.key === "Shift" || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -211,7 +187,6 @@
     useEvent(box, "click", function () { finish(); });
   }
 
-  // Écran commun : un journal et un bouton « Passer »
   function journal(title) {
     var box = screenBox(title);
     var log = element("pre", "startup-log", "");
@@ -222,9 +197,8 @@
     return { box: box, log: log, skip: skip };
   }
 
-  // Arrêt (10 s), passable
   function runShutdown() {
-    session.set("off", "1"); // sinon un rechargement rallumerait
+    session.set("off", "1");
     if (reducedMotion()) return showOff();
     open(function Shutdown(close) {
       var view = useRef(null);
@@ -232,7 +206,7 @@
         view.current = journal(say2("Arrêt du système", "Shutting down"));
         return view.current.box;
       });
-      // après la touche ou le clic qui a confirmé, pour qu'ils ne passent pas l'arrêt aussitôt
+      // Écoute différée pour que le geste qui a confirmé ne passe pas l’arrêt aussitôt.
       var armed = useState(false);
       function finish() {
         close();
@@ -251,7 +225,6 @@
     });
   }
 
-  // Confirmation avant de partir : un vrai dialogue (focus retenu, Échap), « Non » par défaut
   function confirmShutdown() {
     open(function Confirm(close) {
       var choices = useRef(null);
@@ -285,8 +258,6 @@
     });
   }
 
-  // Journal de démarrage (4 s) puis écran GS (2,5 s). Plus de 5 s au total : un bouton,
-  // une touche ou un clic le passent (WCAG 2.2.2)
   function runStartup() {
     open(function Startup(close) {
       var view = useRef(null);
@@ -313,15 +284,12 @@
       useEffect(function () { view.current.skip.focus({ preventScroll: true }); }, []);
       useTimeouts(function () {
         var write = writer(view.current.log);
-        // cadence irrégulière, comme un vrai démarrage
         return BOOT_LINES.map(function (entry, i) { return [i * 125 + (i % 4) * 40, function () { write(entry); }]; })
           .concat([[4000, function () { splash[1](true); }], [6500, finish]]);
       });
       useSkip(box, finish);
     });
   }
-
-  // ---- Composants de l'en-tête et du pied de page ----
 
   function ThemeToggle(button) {
     var theme = useStore(themeStore);
@@ -330,7 +298,6 @@
     useEvent(button, "click", toggleTheme);
   }
 
-  // Défaut de rafraîchissement : actif par défaut, arrêt gardé pour la session
   function RefreshToggle(button) {
     var on = useState(function () { return session.get("refresh") !== "off"; });
     useEffect(function () {
@@ -344,8 +311,6 @@
     });
   }
 
-  // Volet de l'en-tête (menu des sections, réglages) : un bouton qui déplie. Sans JavaScript,
-  // son contenu reste à plat
   function Disclosure(button, panel, closeOn) {
     var box = button.parentNode;
     var shown = useState(false), isOpen = shown[0], setOpen = shown[1];
@@ -370,7 +335,6 @@
     useEvent(document, "click", function (event) {
       if (!box.contains(event.target)) setOpen(false);
     });
-    // Une commande ou une section choisie referme le volet, sans laisser le focus dans le vide
     useEvent(panel, "click", function (event) {
       if (!event.target.closest(closeOn)) return;
       if (panel.contains(document.activeElement)) button.focus({ preventScroll: true });
@@ -378,7 +342,7 @@
     });
   }
 
-  // Horloge au centre de la barre. Elle change toute seule : un clic la fige (WCAG 2.2.2)
+  // Un clic fige l’horloge, car un contenu qui change seul doit pouvoir s’arrêter (WCAG 2.2.2).
   function Clock(button) {
     function now() { return new Date().toTimeString().slice(0, 8); }
     var time = useState(now), frozen = useState(false);
@@ -397,13 +361,12 @@
     });
   }
 
-  // Tailles dont la mise en page a besoin : rien ne doit défiler sous la barre ou l'invite (WCAG 2.4.11)
+  // Rien ne doit rester caché sous les barres collées (WCAG 2.4.11).
   function Sizes() {
     useSize(document.querySelector(".site-header"), function (el) { return { "--topbar": el.offsetHeight }; });
     useSize(document.querySelector(".terminal"), function (el) { return { "--prompt": el.offsetHeight }; });
     useSize(document.querySelector(".site-footer"), function (footer) {
       var legal = footer.querySelector("p"), height = legal ? legal.offsetHeight : 0;
-      // Sur écran étroit, la mention légale reste sous le bord : seule la partie visible compte
       var hidden = legal ? parseFloat(window.getComputedStyle(footer).getPropertyValue("--fold")) * height : 0;
       return { "--legal": height, "--footer": footer.offsetHeight - (hidden || 0) };
     });
@@ -413,13 +376,12 @@
     var fallback = useRef(link.getAttribute("href"));
     useEvent(link, "click", function () {
       link.setAttribute("href", "mailto:" + decode(link.getAttribute("data-mail")));
-      // L'adresse ne reste pas dans la page après le clic
       setTimeout(function () { link.setAttribute("href", fallback.current); }, 0);
     });
   }
 
   function CopyButton(button) {
-    var result = useState(null); // un objet neuf à chaque copie, pour que le message soit annoncé de nouveau
+    var result = useState(null);
     useEffect(function () { button.hidden = false; }, []);
     useEffect(function () {
       var status = document.getElementById(button.getAttribute("data-status"));
@@ -432,8 +394,6 @@
         function () { done(true); }, function () { done(false); });
     });
   }
-
-  // ---- Terminal de l'accueil ----
 
   function setupTerminal() {
     var main = document.querySelector("main");
@@ -448,20 +408,19 @@
     var words = log.getAttribute("data-words").split(" ");
     var baseTitle = document.title;
 
-    var currentStore = createStore(null); // section affichée par le terminal
-    var dashStore = createStore(null); // tableau de bord ouvert : { row, all }
+    var currentStore = createStore(null);
+    var dashStore = createStore(null);
     var echo = null, typed = null, fromCommand = false;
     var history = [], cursor = 0, draft = "";
 
     function inTerminal() { return modeStore.get() === "terminal"; }
     function message(name, value) { return log.getAttribute("data-" + name).replace("{0}", function () { return value; }); }
-    // quiet : annoncé aux lecteurs d'écran seulement, la sortie à l'écran parle d'elle-même
     function say(text, quiet) {
       log.appendChild(element("p", quiet ? "visually-hidden" : "", text));
       while (log.childElementCount > 12) log.firstElementChild.remove();
     }
 
-    // Un span par suite de cases de même couleur ; des classes, car une copie d'attribut style tomberait sous la CSP
+    // Des classes et non des attributs style, que la CSP refuse.
     function drawing(logo) {
       var pre = element("pre", "", "");
       logo.art.forEach(function (line, row) {
@@ -479,7 +438,6 @@
       return pre;
     }
 
-    // Logo ASCII de l'entreprise, en haut à gauche du poste
     document.querySelectorAll("article[data-company]").forEach(function (job) {
       var box = element("div", "company", "");
       box.setAttribute("aria-hidden", "true");
@@ -487,7 +445,6 @@
       job.prepend(box);
     });
 
-    // Logos ASCII des technologies citées par chaque poste (affichés sur grand écran, voir le CSS)
     document.querySelectorAll("article[data-logos]").forEach(function (job) {
       var box = element("div", "logos", "");
       box.setAttribute("aria-hidden", "true");
@@ -499,10 +456,8 @@
       job.prepend(box);
     });
 
-    // Tableau de bord « tree », à la btop : la liste façon « ls -la » à gauche, les sections réelles à droite
     var rows = [];
     function size(node) {
-      // les dessins ne comptent pas dans la « taille » affichée par le tableau de bord
       var n = node.textContent.replace(/\s+/g, " ").length;
       node.querySelectorAll(".logos, .company").forEach(function (art) { n -= art.textContent.replace(/\s+/g, " ").length; });
       return n < 1000 ? String(n) : (n / 1000).toFixed(1) + "K";
@@ -554,7 +509,6 @@
       });
       useEvent(node.all, "click", toggleAll);
       useEvent(node.quit, "click", quitDash);
-      // Lettres et flèches : seulement quand le focus est dans le tableau
       useKeys(node.dash, function (event) {
         var move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
         if (move) {
@@ -568,7 +522,6 @@
       });
     }
 
-    // Ce que la page montre : la section courante, ou le tableau de bord
     function View() {
       var current = useStore(currentStore), dash = useStore(dashStore);
       var box = main.querySelector(".dash");
@@ -599,7 +552,6 @@
 
     function openDash(all) {
       flush();
-      // l'adresse ne désigne plus une section : un onglet de l'en-tête sortira du tableau de bord
       window.history.replaceState(null, "", location.pathname + location.search);
       main.classList.remove("cleared");
       path.textContent = "~";
@@ -608,7 +560,6 @@
       rows[0].button.focus({ preventScroll: true });
     }
 
-    // Copie figée d'une sortie passée : sans identifiants ni attributs actifs
     function frozen(section) {
       var copy = section.cloneNode(true);
       copy.classList.remove("current");
@@ -617,7 +568,6 @@
       });
       return copy;
     }
-    // Ce qui est à l'écran monte dans l'historique (inerte : ni focus ni lecteur d'écran)
     function flush() {
       var current = currentStore.get();
       if (current) {
@@ -625,7 +575,7 @@
         echo = null;
         currentStore.set(null);
       }
-      // Les annonces masquées restent : le changement de vue arrive après elles (hashchange est asynchrone)
+      // Les annonces masquées restent, car hashchange arrive après elles.
       log.querySelectorAll("p:not(.visually-hidden)").forEach(function (p) { past.appendChild(p); });
       while (past.querySelectorAll(":scope > section").length > 4 || past.childElementCount > 40) past.firstElementChild.remove();
     }
@@ -634,12 +584,12 @@
       past.replaceChildren();
     }
 
-    // La catégorie affichée est le fragment d'URL ; un fragment inconnu (lien d'évitement) ne change rien
     function showFromHash(moveFocus) {
       dashStore.set(null);
       var named = location.hash.length > 1;
       var target = named ? document.getElementById(location.hash.slice(1)) : null;
       var section = target && target.closest("main > section");
+      // Un fragment inconnu, comme le lien d’évitement, ne change rien.
       if (named && !section) return;
       var command = typed;
       typed = null;
@@ -668,7 +618,6 @@
       fromCommand = true;
       location.hash = hash;
     }
-    // « fastfetch », « cd » : écran neuf avec la présentation
     function home() {
       wipe();
       main.classList.remove("cleared");
@@ -679,21 +628,16 @@
     function setMode(mode) {
       modeStore.set(mode);
       showFromHash(false);
-      // Pas de focus automatique sur la saisie au tactile : il ouvrirait le clavier
       if (mode === "terminal" && finePointer()) return input.focus();
-      // En mode simple avec une section choisie, le titre principal est hors écran : focus sur le titre de section
       var target = mode === "simple" && location.hash.length > 1 && document.getElementById(location.hash.slice(1));
       var heading = target && target.querySelector("h2, h3");
       if (heading) heading.scrollIntoView({ block: "nearest" });
       focusOn(heading || document.querySelector("h1"));
     }
 
-    // L'invite : la saisie, sa couleur, la suggestion en gris et le curseur bloc
     function Prompt() {
       var text = useState(""), line = text[0];
       var ghost = prompt.querySelector(".ghost");
-      // Curseur bloc : celui du navigateur ne clignote qu'au focus et n'est pas un bloc partout.
-      // Police à chasse fixe : sa place se compte en caractères
       var block = useRef(null);
       if (!block.current) {
         block.current = element("span", "cursor", "");
@@ -709,7 +653,6 @@
           var full = at === under.length && suggestion();
           block.current.textContent = (full || under).charAt(at) || " ";
           block.current.style.setProperty("--col", at);
-          // l'espacement des lettres peut être imposé par l'utilisateur (WCAG 1.4.12)
           block.current.style.setProperty("--spacing", (parseFloat(window.getComputedStyle(input).letterSpacing) || 0) + "px");
           block.current.style.setProperty("--scroll", input.scrollLeft + "px");
         });
@@ -718,7 +661,6 @@
         input.parentNode.appendChild(block.current);
         input.classList.add("has-cursor");
       }, []);
-      // Couleur de la commande et suggestion, à chaque changement de la saisie
       useEffect(function () {
         if (input.value !== line) input.value = line;
         var full = suggestion();
@@ -745,17 +687,14 @@
         cursor = history.length;
         text[1](input.value);
       });
-      // Comme fish : → ou Fin accepte la suggestion, ↑ ↓ cherchent dans l'historique ce qui commence par la saisie.
-      // Tab n'est jamais intercepté (pas de piège au clavier).
+      // Tab n’est jamais intercepté, pour éviter tout piège au clavier.
       useEvent(input, "keydown", function (event) {
-        // Raccourcis d'un shell, actifs dans la saisie seulement
         if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
           var key = event.key.toLowerCase();
           if (key === "l") {
             event.preventDefault();
             clear();
           } else if (key === "c" && input.selectionStart === input.selectionEnd && !String(window.getSelection())) {
-            // Sans sélection : abandonne la ligne ; avec une sélection, Ctrl+C reste la copie
             event.preventDefault();
             say("❯ " + input.value + "^C");
             cursor = history.length;
@@ -784,38 +723,33 @@
       return { clear: function () { text[1](""); } };
     }
 
-    // Une commande lancée par un bouton (liste, en-tête, manuel) plutôt que tapée
     function launch(command) {
       entry.clear();
       run(command);
-      // Le tableau de bord et le manuel gardent le focus qu'ils viennent de prendre
       if (dashStore.get() || document.querySelector("dialog[open]")) return;
-      // Au tactile, ne pas ouvrir le clavier : le focus reste sur la page
       if (finePointer()) input.focus({ preventScroll: true });
       else fromCommand = false;
     }
 
-    // « aide » : un manuel à la « man », dans un écran modal. Flèches pour choisir une commande ou
-    // une option, Entrée pour la lancer, q ou Échap pour quitter
     function Manual(close) {
       var view = useRef(null);
       var dialog = useNode(buildManual);
       function buildManual() {
         var about = {
-        home: say2("revenir à l’accueil", "go back home"),
-        help: say2("ouvrir ce manuel (ou « man »)", "open this manual (or “man”)"),
-        tree: say2("tableau de bord des catégories ; -a affiche tout", "category dashboard; -a shows everything"),
-        email: say2("écrire un courriel", "write an email"),
-        linkedin: say2("ouvrir le profil LinkedIn", "open the LinkedIn profile"),
-        simple: say2("passer à la version accessible", "switch to the accessible version"),
-        clear: say2("effacer l’écran", "clear the screen"),
-        reset: say2("revenir à un écran propre", "start over with a clean screen"),
-        theme: say2("changer de thème", "change the theme"),
-        lang: say2("changer de langue", "change the language"),
-        shutdown: say2("éteindre le système", "shut down the system")
-      };
-      var alias = { accueil: "home", aide: "help", courriel: "email" };
-      var options = { tree: ["-a"], theme: say2("clair sombre", "light dark").split(" "), lang: ["fr", "en"] };
+          home: say2("revenir à l’accueil", "go back home"),
+          help: say2("ouvrir ce manuel (ou « man »)", "open this manual (or “man”)"),
+          tree: say2("tableau de bord des catégories ; -a affiche tout", "category dashboard; -a shows everything"),
+          email: say2("écrire un courriel", "write an email"),
+          linkedin: say2("ouvrir le profil LinkedIn", "open the LinkedIn profile"),
+          simple: say2("passer à la version accessible", "switch to the accessible version"),
+          clear: say2("effacer l’écran", "clear the screen"),
+          reset: say2("revenir à un écran propre", "start over with a clean screen"),
+          theme: say2("changer de thème", "change the theme"),
+          lang: say2("changer de langue", "change the language"),
+          shutdown: say2("éteindre le système", "shut down the system")
+        };
+        var alias = { accueil: "home", aide: "help", courriel: "email" };
+        var options = { tree: ["-a"], theme: say2("clair sombre", "light dark").split(" "), lang: ["fr", "en"] };
         var box = element("dialog", "man", "");
         var title = element("h2", "man-title", say2("SAGOT(1) — Manuel", "SAGOT(1) — Manual"));
         var lines = [], calls = [];
@@ -872,7 +806,6 @@
       });
       useEvent(view.current.quit, "click", function () { dialog.close(); });
       useEvent(dialog, "close", close);
-      // Lettres et flèches : dans le manuel seulement
       useKeys(dialog, function (event) {
         var row = lines.findIndex(function (r) { return r.indexOf(document.activeElement) !== -1; });
         var down = { ArrowDown: 1, ArrowUp: -1 }[event.key], side = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -885,7 +818,6 @@
       });
     }
 
-    // Écran propre : il ne reste que l'invite. L'historique des commandes (↑) est conservé
     function clear() {
       dashStore.set(null);
       wipe();
@@ -896,7 +828,7 @@
       window.scrollTo(0, 0);
     }
 
-    // Même section dans l'autre langue : les identifiants diffèrent, on les fait correspondre par rang
+    // Les identifiants diffèrent d’une langue à l’autre, d’où la correspondance par rang.
     function switchLanguage(value) {
       if (value === root.lang.slice(0, 2)) return say(log.getAttribute("data-same-lang"));
       var current = currentStore.get(), at = current ? ids.indexOf(current.id) : -1;
@@ -938,11 +870,8 @@
       log.lastElementChild.scrollIntoView({ block: "nearest" });
     }
 
-    // Écran de choix : la langue, puis la version. Chiffres et flèches seulement quand un choix a le
-    // focus : pas de raccourci d'une touche sur toute la page
     function SetupWizard() {
       var steps = Array.from(document.querySelectorAll(".setup-step"));
-      // chosen : après un choix, l'étape suivante apparaît tout de suite, sans l'animation d'arrivée
       var state = useState(function () { return { step: session.get("setup") === "mode" ? "mode" : "lang", chosen: false }; });
       useEffect(function () {
         steps.forEach(function (s) {
@@ -975,9 +904,7 @@
       useEvent(document.querySelector("[data-back]"), "click", function () { show("lang"); });
     }
 
-    // Boutons et liens qui pilotent le terminal
     function Controls() {
-      // Saisie vide : la liste des commandes, chacune exécutable d'un clic
       var group = useRef(null);
       if (!group.current) {
         group.current = element("div", "commands", "");
@@ -990,14 +917,12 @@
         });
         prompt.appendChild(group.current);
       }
-      // « Effacer », « Recommencer »… : la même chose que taper la commande
       document.querySelectorAll("[data-run]").forEach(function (button) {
         useEvent(button, "click", function () { launch(button.getAttribute("data-run")); });
       });
-      // Comme dans un terminal, un clic dans le vide de l'écran redonne la main à la saisie
       useEvent(document, "click", function (event) {
         var link = event.target.closest("a");
-        // Recliquer la catégorie courante (après « clear ») l'affiche à nouveau : hashchange ne part pas
+        // Recliquer la section courante ne déclenche pas hashchange.
         if (link && inTerminal() && link.getAttribute("href") === (location.hash || "#") && !link.hasAttribute("data-mail")) {
           if (link.getAttribute("href") === "#") home();
           else if (!currentStore.get()) showFromHash(true);
@@ -1011,20 +936,17 @@
         useEvent(button, "click", function () {
           var mode = button.getAttribute("data-set-mode");
           setMode(mode);
-          // Le choix « Terminal » de l'assistant ouvre le tableau de bord complet
           if (mode === "terminal" && button.classList.contains("setup-choice")) run("tree all");
         });
       });
       useEvent(window, "hashchange", function () {
         showFromHash(!fromCommand);
-        // La navigation vers un fragment retire le focus de la saisie : on le rend après une commande
         if (fromCommand && inTerminal()) input.focus({ preventScroll: true });
         fromCommand = false;
       });
     }
 
     var entry = mount(Prompt).value;
-    // À l'arrivée dans le terminal, la saisie est prête comme dans un shell (pas sur un lien profond, ni au tactile)
     if (inTerminal() && !location.hash && finePointer()) input.focus({ preventScroll: true });
     mount(Controls);
     mount(SetupWizard);
@@ -1033,7 +955,6 @@
     showFromHash(false);
   }
 
-  // Un composant par élément trouvé dans la page
   function attach(selector, component) {
     document.querySelectorAll(selector).forEach(function (el) {
       mount(function () { component(el); });

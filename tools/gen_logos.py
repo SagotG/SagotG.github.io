@@ -206,7 +206,6 @@ def render(shapes):
 
 def main():
     out = ["// Généré par tools/gen_logos.py : ne pas modifier à la main.",
-           "// Logos en blocs colorés, affichés à côté de chaque expérience (décoratifs : le texte cite déjà les technologies).",
            "(function (global) {", '  "use strict";', "  global.LOGOS = {"]
     every = {**LOGOS, **COMPANIES}
     for key, (name, shapes) in every.items():

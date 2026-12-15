@@ -1,15 +1,13 @@
-// Logique pure du terminal, sans DOM : testée par tools/test_commands.mjs.
 (function (global) {
   "use strict";
 
-  // Map et non objet : « constructor » ou « __proto__ » ne doivent rien trouver
+  // Une Map, pour que « constructor » ou « __proto__ » ne correspondent à rien.
   var COMMANDS = new Map([
     ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"], ["man", "help"],
     ["courriel", "email"], ["email", "email"], ["linkedin", "linkedin"], ["simple", "simple"], ["clear", "clear"],
     ["fastfetch", "home"], ["shutdown", "shutdown"], ["poweroff", "shutdown"], ["reset", "home"],
   ]);
 
-  // Commandes à argument facultatif : sans argument, on bascule
   var OPTIONS = {
     theme: new Map([["clair", "light"], ["light", "light"], ["sombre", "dark"], ["dark", "dark"]]),
     lang: new Map([["fr", "fr"], ["francais", "fr"], ["french", "fr"], ["en", "en"], ["anglais", "en"], ["english", "en"]]),
@@ -18,7 +16,6 @@
   global.parseCommand = function (input, ids) {
     var word = input.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
     if (!word) return { type: "empty" };
-    // Comme dans un shell : « cd section », « cat section », « cd » seul pour revenir à l'accueil
     var shell = /^(cd|cat)(?:\s+(.*))?$/.exec(word);
     if (shell) {
       if (shell[1] === "cd" && (!shell[2] || shell[2] === "~" || shell[2] === "..")) return { type: "home" };
@@ -37,7 +34,6 @@
     return { type: (!shell && COMMANDS.get(word)) || "unknown" };
   };
 
-  // Suggestion en gris à la fish : le premier mot, par ordre de priorité, qui prolonge la saisie
   global.suggest = function (input, words) {
     var parts = /^((?:(?:cd|cat)\s+)?)(.*)$/i.exec(input);
     var typed = parts[2].toLowerCase();
@@ -48,7 +44,7 @@
 
   global.initialMode = function (saved, hash) {
     if (saved === "terminal" || saved === "simple") return saved;
-    // Lien direct vers un contenu : pas d'écran de démarrage (le lien d'évitement n'en est pas un)
+    // Un lien direct saute le démarrage, sauf le lien d’évitement.
     return hash.length > 1 && hash !== "#contenu" && hash !== "#content" ? "terminal" : "boot";
   };
 })(globalThis);

@@ -1,4 +1,3 @@
-// Mini-librairie de hooks (assets/js/hooks.js) : testée sans DOM.
 import test from "node:test";
 import assert from "node:assert/strict";
 import "../assets/js/hooks.js";
@@ -8,7 +7,7 @@ const { mount, useState, useRef, useEffect, useEvent, createStore, useStore, ses
 test("useState : rend à nouveau tout de suite, et seulement si la valeur change", () => {
   let renders = 0, set;
   const app = mount(() => { const [n, setN] = useState(1); set = setN; renders++; return n; });
-  set(2); assert.equal(app.value, 2); // synchrone : le DOM est prêt à la ligne suivante
+  set(2); assert.equal(app.value, 2);
   set(2); assert.equal(renders, 2);
   set((n) => n + 1); assert.equal(app.value, 3);
 });

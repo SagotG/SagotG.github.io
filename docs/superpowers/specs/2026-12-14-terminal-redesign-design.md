@@ -289,3 +289,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - Plus d'espace entre les sections.
 - Barre fine et collée, à la GNOME 3 : menu burger à gauche (sections numérotées, style technique), heure HH:MM:SS au centre (un clic la fige), icônes à droite (« Recommencer » devient une icône). Sans JavaScript, les liens restent à plat.
+
+## 27. Interface en composants (2026-12-14)
+
+- `assets/js/hooks.js` : mini-librairie sans dépendance (`mount`, `useState`, `useRef`, `useEffect`, `useEvent`, magasins partagés, session). Rendu synchrone, sans DOM virtuel : le HTML reste la source.
+- `site.js` est découpé en composants, sans changement de comportement. Commentaires réduits aux raisons non évidentes, en une phrase.
