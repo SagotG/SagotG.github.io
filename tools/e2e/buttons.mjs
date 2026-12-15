@@ -25,6 +25,7 @@ for (const [path, off] of [["", "éteindre"], ["en/", "shut down"]]) {
       ok(n + " icon on fill >= 4.5", ratio(s.ink, s.bg) >= 4.5, true);
       ok(n + " edge on bar >= 3", ratio(s.line, header) >= 3 || ratio(s.bg, header) >= 3, true);
       ok(n + " target", s.w >= 28 && s.h >= 28, true);
+      ok(n + " round", await p.ev(`(() => { const b = document.querySelector('${selector}'), r = b.getBoundingClientRect(); return r.width === r.height && getComputedStyle(b).borderTopLeftRadius === '50%'; })()`), true);
     }
     if (!path && (theme === "dark" || theme === "light")) {
       const r = await p.send("Page.captureScreenshot", { clip: { x: 700, y: 0, width: 300, height: 44, scale: 3 } });

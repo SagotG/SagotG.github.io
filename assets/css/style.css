@@ -395,7 +395,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .settings.ready .settings-panel { max-height: calc(100dvh - 4rem); overflow-y: auto; }
 @media screen {
   /* Trois boutons pleins, reconnaissables dans tous les thèmes : vert, jaune orangé, vermillon */
-  :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button) { min-width: 30px; min-height: 30px; background: var(--fill); border-color: var(--edge); color: var(--ink); text-shadow: none; }
+  :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button) { justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: var(--fill); border-color: var(--edge); color: var(--ink); text-shadow: none; }
   :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button):hover { filter: brightness(1.12); }
   .mode-button[data-set-mode="simple"] { --fill: #1F7A3A; --edge: #6FD68C; --ink: #FFFFFF; }
   .settings-button { --fill: #F5A700; --edge: #FFD266; --ink: #1F1400; }
