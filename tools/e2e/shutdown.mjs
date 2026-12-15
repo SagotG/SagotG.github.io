@@ -34,8 +34,8 @@ for (const [path, words] of [["", { off: "Démarrer" }], ["en/", { off: "Start" 
   ok(t("still stopping after 8s"), await vis(".startup-log"), true);
   ok(t("services and watchdog stop"), await p.ev("/Stopping /.test(document.querySelector('.startup-log')?.textContent) && /Stopped Hardware Watchdog/.test(document.querySelector('.startup-log')?.textContent)"), true);
   await p.sleep(3500);
-  const onlyStart = `(() => { const b = document.querySelector('.startup-power'); if (!b) return false; const r = b.getBoundingClientRect(); return b.textContent === '${words.off}' && !document.querySelector('.startup-log') && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 5 && Math.abs(r.top + r.height / 2 - innerHeight / 2) < 5; })()`;
-  ok(t("only a centred start button"), await p.ev(onlyStart), true);
+  const onlyStart = `(() => { const b = document.querySelector('.startup-power'); if (!b) return false; const r = b.getBoundingClientRect(); return b.textContent === '${words.off}' && !document.querySelector('.startup-log') && b.parentElement.classList.contains('startup-tools') && r.right > innerWidth * 0.6 && r.top < 80; })()`;
+  ok(t("start button in the top-right tools, no log"), await p.ev(onlyStart), true);
   ok(t("start has the focus"), await p.ev("document.activeElement.classList.contains('startup-power')"), true);
   if (!path) await shot(p, "off.png");
   await p.go("about:blank"); await p.go(B + path); await p.sleep(400);

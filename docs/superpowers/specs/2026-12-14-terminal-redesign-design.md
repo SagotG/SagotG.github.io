@@ -324,5 +324,6 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Option « Suivre le curseur » (désactivée par défaut, `aria-pressed`) : les baleines nagent vers le pointeur en gardant leur forme 3D (cap et inclinaison lissés). Pour limiter les ressources : vitesse de nage plafonnée, pointeur échantillonné à 15 Hz au plus, rendu limité à 30 images/s.
 - Chargé seulement à l'arrêt, par `import()` (le CSP interdit de créer un `<script>`). Sans WebGL2 ou si le chargement échoue, l'écran uni et le bouton Démarrer restent.
 - Mouvement : image fixe si `prefers-reduced-motion` ou si les animations sont coupées dans l'en-tête ; sinon un bouton « Figer l'animation » (WCAG 2.2.2). Le canvas est `aria-hidden`.
+- Le bouton Démarrer (focus initial) n'est plus au centre : il ouvre, avec « Suivre le curseur » et « Figer l'animation », le groupe de boutons en haut à droite (`.startup-tools`, retour à la ligne sur petit écran).
 - Boutons pleins sur la scène (contraste), trame de scanlines retirée sur cet écran.
 - Contrôle : `tools/e2e/whales.mjs` (pixels lus dans le canvas) ; géométrie : `tools/test_whales.mjs`.

@@ -17,7 +17,7 @@ for (const [path, words] of [["", { follow: "Suivre le curseur", pause: "Figer l
   const first = await p.ev(pixels);
   ok(t("a scene is drawn, with many colours"), first.colours > 20, true);
   ok(t("dark blue whales are visible"), first.dark > 20, true);
-  ok(t("start button still centred and focused"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const r = b.getBoundingClientRect(); return document.activeElement === b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 5; })()"), true);
+  ok(t("start button focused, first of the tools, same row as follow and pause"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const o = [...document.querySelectorAll('.startup-tools .button')]; const top = (e) => Math.round(e.getBoundingClientRect().top); return document.activeElement === b && o[0] === b && o.length === 3 && o.every((e) => top(e) === top(b)); })()"), true);
   ok(t("start button readable on the scene"), await p.ev("getComputedStyle(document.querySelector('.startup-power')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), true);
   const rest = await p.ev(measure); await p.sleep(14000); const later = await p.ev(measure);
   ok(t("the background darkens with time"), later.light < rest.light * 0.97, true);

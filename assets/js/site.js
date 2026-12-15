@@ -175,14 +175,16 @@
     var start = pushButton("button primary startup-power", say2("Démarrer", "Start"));
     var canvas = element("canvas", "whales", "");
     canvas.setAttribute("aria-hidden", "true");
+    var tools = element("div", "startup-tools", "");
     box.appendChild(canvas);
-    showWhales(canvas, box);
+    box.appendChild(tools);
+    showWhales(canvas, tools);
     document.title = title + " – Guillaume Sagot";
     start.addEventListener("click", function () {
       ["off", "booted", "mode", "setup"].forEach(session.remove);
       location.replace(location.pathname);
     });
-    box.appendChild(start);
+    tools.appendChild(start);
     root.setAttribute("data-startup", "");
     document.body.appendChild(box);
     start.focus({ preventScroll: true });
@@ -209,12 +211,11 @@
   }
 
   // Sans WebGL2 ou si le module échoue, le fond uni et le bouton Démarrer restent.
-  function showWhales(canvas, box) {
+  function showWhales(canvas, tools) {
     var still = reducedMotion() || session.get("refresh") === "off";
     import(WHALES).then(function (whales) {
       var scene = whales.start(canvas, { still: still });
       if (!scene || still) return;
-      var tools = element("div", "whales-tools", "");
       var pause = pushButton("button whales-pause", say2("Figer l’animation", "Freeze the animation"));
       var follow = pushButton("button whales-follow", say2("Suivre le curseur", "Follow the cursor"));
       var paused = false, following = false;
@@ -231,7 +232,6 @@
       });
       tools.appendChild(follow);
       tools.appendChild(pause);
-      box.appendChild(tools);
     }).catch(function () {});
   }
 
