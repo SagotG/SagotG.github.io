@@ -587,6 +587,12 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .startup-bar { animation: type 2.3s steps(20) backwards; }
 .startup-skip { position: absolute; top: 1rem; right: 1rem; }
 .startup-power { margin: auto; font-size: 1.1rem; }
+/* Scène WebGL de l’écran éteint (whales.js) : sous les boutons, sans prise de focus */
+/* Boutons pleins sur la scène claire (contraste ≥ 7:1) ; la trame de scanlines est retirée */
+.startup:has(.whales) .button { background: var(--bg); color: var(--text); border-color: var(--text); }
+.startup:has(.whales) .button.primary { background: var(--accent); color: var(--bg); border-color: var(--bg); }
+:root:has(.startup .whales) body::after, :root:has(.startup .whales)::after { content: none; }
+.whales { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; }
 /* L'en-tête et son bouton d'arrêt sont masqués : aucun effet continu pendant ces écrans */
 :root:root[data-startup]::after, :root:root[data-startup] body::after { animation: none !important; }
 @media print { .startup { display: none; } }

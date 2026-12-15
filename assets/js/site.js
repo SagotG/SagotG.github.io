@@ -2,6 +2,8 @@
 (function () {
   "use strict";
 
+  // Seul chemin vers whales.min.js : le CSP interdit de créer un <script>, mais autorise import().
+  var WHALES = new URL("whales.min.js", document.currentScript.src).href;
   var H = window.Hooks;
   var mount = H.mount, useState = H.useState, useRef = H.useRef, useEffect = H.useEffect, useEvent = H.useEvent;
   var createStore = H.createStore, useStore = H.useStore, session = H.session;
@@ -171,6 +173,10 @@
     var title = say2("Système éteint", "System off");
     var box = screenBox(title);
     var start = pushButton("button primary startup-power", say2("Démarrer", "Start"));
+    var canvas = element("canvas", "whales", "");
+    canvas.setAttribute("aria-hidden", "true");
+    box.appendChild(canvas);
+    showWhales(canvas, box);
     document.title = title + " – Guillaume Sagot";
     start.addEventListener("click", function () {
       ["off", "booted", "mode", "setup"].forEach(session.remove);
@@ -200,6 +206,23 @@
     log.setAttribute("aria-hidden", "true");
     box.append(skip, log);
     return { box: box, log: log, skip: skip };
+  }
+
+  // Sans WebGL2 ou si le module échoue, le fond uni et le bouton Démarrer restent.
+  function showWhales(canvas, box) {
+    var still = reducedMotion() || session.get("refresh") === "off";
+    import(WHALES).then(function (whales) {
+      var scene = whales.start(canvas, { still: still });
+      if (!scene || still) return;
+      var pause = pushButton("button startup-skip whales-pause", say2("Figer l’animation", "Freeze the animation"));
+      var paused = false;
+      pause.addEventListener("click", function () {
+        paused = !paused;
+        scene.pause(paused);
+        pause.textContent = paused ? say2("Reprendre l’animation", "Resume the animation") : say2("Figer l’animation", "Freeze the animation");
+      });
+      box.appendChild(pause);
+    }).catch(function () {});
   }
 
   function runShutdown() {

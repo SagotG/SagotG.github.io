@@ -8,9 +8,10 @@ export const BASE = process.env.BASE || "http://127.0.0.1:8000/";
 const OUT = process.env.OUT || mkdtempSync(join(tmpdir(), "e2e-"));
 export const out = (name) => join(OUT, name);
 
-export async function launch(dir) {
+// webgl : rendu logiciel, plus lent, réservé aux contrôles qui lisent un canvas WebGL
+export async function launch(dir, { webgl = false } = {}) {
   const proc = spawn(process.env.CHROME || "google-chrome-stable",
-    ["--headless=new", "--disable-gpu", "--remote-debugging-port=0", "--user-data-dir=" + dir, "about:blank"],
+    ["--headless=new", ...(webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu"]), "--remote-debugging-port=0", "--user-data-dir=" + dir, "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] });
   const port = await new Promise((ok, no) => {
     proc.on("error", no);

@@ -316,3 +316,12 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Mode simple en vert, réglages en jaune orangé, arrêt en vermillon avec une icône marche/arrêt. Contrastes mesurés dans les quatorze thèmes par `tools/e2e/buttons.mjs`.
 
 - Les trois boutons font 24 px, comme les pastilles de macOS, icône centrée (mesurée à 0,5 px près).
+
+## 32. Écran éteint en WebGL (2026-12-15)
+
+- Après l'arrêt, l'écran « Système éteint » affiche une scène WebGL2 écrite à la main (`assets/js/whales.js`, sans bibliothèque) : sept baleines bleu foncé en low poly nagent en groupe, sur un fond low poly fondu du bleu clair au violet puis au mauve, avec des arêtes et des reflets néon. Pas d'ASCII art.
+- Le meneur porte un point rouge brillant ; quatre traits partent des coins de la fenêtre vers ce point.
+- Chargé seulement à l'arrêt, par `import()` (le CSP interdit de créer un `<script>`). Sans WebGL2 ou si le chargement échoue, l'écran uni et le bouton Démarrer restent.
+- Mouvement : image fixe si `prefers-reduced-motion` ou si les animations sont coupées dans l'en-tête ; sinon un bouton « Figer l'animation » (WCAG 2.2.2). Le canvas est `aria-hidden`.
+- Boutons pleins sur la scène (contraste), trame de scanlines retirée sur cet écran.
+- Contrôle : `tools/e2e/whales.mjs` (pixels lus dans le canvas) ; géométrie : `tools/test_whales.mjs`.

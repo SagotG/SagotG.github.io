@@ -1,0 +1,43 @@
+import { launch, BASE, out as tmp } from "./cdp.mjs";
+import { writeFileSync } from "node:fs";
+const c = await launch(tmp("chrome-whales"), { webgl: true }), B = BASE;
+let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
+const shot = async (p, n) => { const r = await p.send("Page.captureScreenshot"); writeFileSync(tmp(n), Buffer.from(r.result.data, "base64")); };
+for (const [path, words] of [["", { pause: "Figer l’animation", play: "Reprendre l’animation" }], ["en/", { pause: "Freeze the animation", play: "Resume the animation" }]]) {
+  const p = await c.page({ startup: true }), t = (n) => (path || "fr/") + " " + n;
+  await p.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
+  const off = async (extra = "") => { await p.go(B + path); await p.ev(`sessionStorage.clear(); sessionStorage.setItem('off','1'); ${extra}`); await p.go("about:blank"); await p.go(B + path); await p.sleep(1500); };
+  // Pixel lu dans le canvas : le fond est un dégradé clair, jamais noir ni uni
+  const pixels = `(() => { const c = document.querySelector('.whales'); const g = document.createElement('canvas'); g.width = 64; g.height = 36; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; const set = new Set(); let dark = 0; for (let i = 0; i < d.length; i += 4) { set.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); if (d[i] + d[i + 1] + d[i + 2] < 300) dark++; } return { colours: set.size, dark }; })()`;
+  await off();
+  ok(t("a canvas fills the screen"), await p.ev("(() => { const r = document.querySelector('.whales')?.getBoundingClientRect(); return !!r && r.width === innerWidth && r.height === innerHeight; })()"), true);
+  ok(t("canvas hidden from assistive tech"), await p.ev("document.querySelector('.whales')?.getAttribute('aria-hidden')"), "true");
+  ok(t("no ASCII art"), await p.ev("!document.querySelector('.startup pre')"), true);
+  const first = await p.ev(pixels);
+  ok(t("a scene is drawn, with many colours"), first.colours > 20, true);
+  ok(t("dark blue whales are visible"), first.dark > 20, true);
+  ok(t("start button still centred and focused"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const r = b.getBoundingClientRect(); return document.activeElement === b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 5; })()"), true);
+  ok(t("start button readable on the scene"), await p.ev("getComputedStyle(document.querySelector('.startup-power')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), true);
+  const pause = () => p.ev("document.querySelector('.whales-pause')?.textContent");
+  ok(t("pause button offered"), await pause(), words.pause);
+  ok(t("pause target is at least 24px"), await p.ev("(() => { const r = document.querySelector('.whales-pause').getBoundingClientRect(); return r.width >= 24 && r.height >= 24; })()"), true);
+  await p.ev("document.querySelector('.whales-pause').click()"); await p.sleep(300);
+  ok(t("label toggles"), await pause(), words.play);
+  const frozen = JSON.stringify(await p.ev(pixels)); await p.sleep(700);
+  ok(t("frozen frame does not change"), JSON.stringify(await p.ev(pixels)), frozen);
+  if (!path) await shot(p, "whales.png");
+  await p.ev("document.querySelector('.whales-pause').click()"); await p.sleep(300);
+  ok(t("resumes"), await pause(), words.pause);
+  await p.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 800, deviceScaleFactor: 1, mobile: false }); await p.sleep(500);
+  ok(t("phone: still drawn"), (await p.ev(pixels)).colours > 20, true);
+  ok(t("phone: nothing overflows"), await p.ev("document.documentElement.scrollWidth <= innerWidth"), true);
+  await p.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+  await off();
+  ok(t("reduced motion: still drawn"), (await p.ev(pixels)).colours > 20, true);
+  ok(t("reduced motion: no pause button"), await p.ev("!document.querySelector('.whales-pause')"), true);
+  await p.send("Emulation.setEmulatedMedia", { features: [] });
+  await off("sessionStorage.setItem('refresh','off')");
+  ok(t("animations off in the header: no pause button, still frame"), await p.ev("!document.querySelector('.whales-pause') && !!document.querySelector('.whales')"), true);
+  ok(t("no console errors"), p.errors.join(" | "), "");
+}
+console.log(fail ? fail + " failure(s)" : "ALL OK"); c.proc.kill(); process.exit(fail ? 1 : 0);
