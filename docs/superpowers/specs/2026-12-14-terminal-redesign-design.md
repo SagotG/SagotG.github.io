@@ -330,7 +330,7 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 ## 33. Assistant de démarrage en trois étapes (2026-12-15)
 
-- Langue, puis **thème**, puis version. L'étape thème liste les 14 thèmes (générée par `tools/gen_themes.py` entre `<!-- setup-themes:debut -->` et `<!-- setup-themes:fin -->`) ; le thème en cours (par défaut Cursor, sombre, marqué « par défaut ») est préselectionné et a le focus ; choisir un thème l'applique et passe à la version. « 0) » revient à l'étape précédente.
+- Langue, puis **thème**, puis version. L'étape thème liste les 14 thèmes (générée par `tools/gen_themes.py` entre `<!-- setup-themes:debut -->` et `<!-- setup-themes:fin -->`) ; le thème en cours (par défaut Cursor, sombre, marqué « par défaut ») est préselectionné et a le focus ; chaque choix montre un échantillon de couleurs (fond et bandes, comme les pastilles des réglages, `aria-hidden`) ; choisir un thème l'applique et passe à la version. « 0) » revient à l'étape précédente.
 - L'étape version s'intitule « Sélectionner la version », Terminal est préselectionné (`aria-current`, focus) et un texte explicatif, relié au groupe par `aria-describedby`, dit que Terminal est une expérience moins accessible et que Accessible est beaucoup plus lisible.
 - Après un changement de langue, l'assistant reprend à l'étape thème (`session setup=theme`).
 - Contrôle : `tools/e2e/setup.mjs`.

@@ -34,6 +34,11 @@ const themes = await list();
 ok("same language: theme step, 14 themes and a way back", themes.length, 15);
 ok("themes numbered, default first and marked", themes[0], "1) CURSOR (SOMBRE) — PAR DÉFAUT");
 ok("themes end with the way back", themes[14], "0) LANGUE");
+const sample = await p.ev("(() => { const b = [...document.querySelectorAll('.setup-step[data-step=theme] [data-theme-pick]')]; const ok = (e) => { const v = e.querySelector('svg'); const r = v?.getBoundingClientRect(); return !!v && v.getAttribute('aria-hidden') === 'true' && r.width >= 40 && r.height >= 20 && v.querySelectorAll('rect').length === 8; }; return { count: b.filter(ok).length, first: b[0].querySelector('rect')?.getAttribute('fill'), light: b.find((e) => e.dataset.themePick === 'light')?.querySelector('rect')?.getAttribute('fill'), name: b[0].innerText.trim() }; })()");
+ok("every theme has a colour sample", sample.count, 14);
+ok("sample uses the theme background (Cursor dark)", sample.first, "#181818");
+ok("sample uses the theme background (Notion light)", sample.light, "#FFFFFF");
+ok("sample does not change the accessible name", sample.name, "1) CURSOR (SOMBRE) — PAR DÉFAUT");
 ok("theme step has a title", await p.ev("document.querySelector('.setup-step[data-step=theme] .setup-title').innerText"), "> SÉLECTIONNER LE THÈME");
 ok("default theme preselected and focused", await p.ev("document.activeElement.getAttribute('data-theme-pick') + '|' + document.activeElement.getAttribute('aria-current')"), "dark|true");
 await p.sleep(500); { const r = await p.send("Page.captureScreenshot"); writeFileSync(at("setup-theme.png"), Buffer.from(r.result.data, "base64")); }
