@@ -592,6 +592,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .startup:has(.whales) .button { background: var(--bg); color: var(--text); border-color: var(--text); }
 .startup:has(.whales) .button.primary { background: var(--accent); color: var(--bg); border-color: var(--bg); }
 :root:has(.startup .whales) body::after, :root:has(.startup .whales)::after { content: none; }
+.whales-tools { position: absolute; top: 1rem; right: 1rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }
+.startup:has(.whales) .whales-follow[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 .whales { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; display: block; }
 /* L'en-tête et son bouton d'arrêt sont masqués : aucun effet continu pendant ces écrans */
 :root:root[data-startup]::after, :root:root[data-startup] body::after { animation: none !important; }

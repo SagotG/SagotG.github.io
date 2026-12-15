@@ -3,12 +3,13 @@ import { writeFileSync } from "node:fs";
 const c = await launch(tmp("chrome-whales"), { webgl: true }), B = BASE;
 let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
 const shot = async (p, n) => { const r = await p.send("Page.captureScreenshot"); writeFileSync(tmp(n), Buffer.from(r.result.data, "base64")); };
-for (const [path, words] of [["", { pause: "Figer l’animation", play: "Reprendre l’animation" }], ["en/", { pause: "Freeze the animation", play: "Resume the animation" }]]) {
+for (const [path, words] of [["", { follow: "Suivre le curseur", pause: "Figer l’animation", play: "Reprendre l’animation" }], ["en/", { follow: "Follow the cursor", pause: "Freeze the animation", play: "Resume the animation" }]]) {
   const p = await c.page({ startup: true }), t = (n) => (path || "fr/") + " " + n;
   await p.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
   const off = async (extra = "") => { await p.go(B + path); await p.ev(`sessionStorage.clear(); sessionStorage.setItem('off','1'); ${extra}`); await p.go("about:blank"); await p.go(B + path); await p.sleep(1500); };
   // Pixel lu dans le canvas : le fond est un dégradé clair, jamais noir ni uni
   const pixels = `(() => { const c = document.querySelector('.whales'); const g = document.createElement('canvas'); g.width = 64; g.height = 36; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; const set = new Set(); let dark = 0; for (let i = 0; i < d.length; i += 4) { set.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); if (d[i] + d[i + 1] + d[i + 2] < 300) dark++; } return { colours: set.size, dark }; })()`;
+  const measure = `(() => { const c = document.querySelector('.whales'); const g = document.createElement('canvas'); g.width = 64; g.height = 36; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data; let sum = 0, n = 0, cx = 0, cy = 0; for (let i = 0; i < d.length; i += 4) { const l = d[i] + d[i + 1] + d[i + 2]; sum += l; if (l < 330) { n++; cx += (i / 4) % 64; cy += Math.floor(i / 4 / 64); } } return { light: sum / (d.length / 4), cx: cx / (n || 1), cy: cy / (n || 1) }; })()`;
   await off();
   ok(t("a canvas fills the screen"), await p.ev("(() => { const r = document.querySelector('.whales')?.getBoundingClientRect(); return !!r && r.width === innerWidth && r.height === innerHeight; })()"), true);
   ok(t("canvas hidden from assistive tech"), await p.ev("document.querySelector('.whales')?.getAttribute('aria-hidden')"), "true");
@@ -18,6 +19,19 @@ for (const [path, words] of [["", { pause: "Figer l’animation", play: "Reprend
   ok(t("dark blue whales are visible"), first.dark > 20, true);
   ok(t("start button still centred and focused"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const r = b.getBoundingClientRect(); return document.activeElement === b && Math.abs(r.left + r.width / 2 - innerWidth / 2) < 5; })()"), true);
   ok(t("start button readable on the scene"), await p.ev("getComputedStyle(document.querySelector('.startup-power')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), true);
+  const rest = await p.ev(measure); await p.sleep(14000); const later = await p.ev(measure);
+  ok(t("the background darkens with time"), later.light < rest.light * 0.97, true);
+  ok(t("follow option offered, off by default"), await p.ev("document.querySelector('.whales-follow')?.textContent + '|' + document.querySelector('.whales-follow')?.getAttribute('aria-pressed')"), words.follow + "|false");
+  ok(t("follow target is at least 24px"), await p.ev("(() => { const r = document.querySelector('.whales-follow').getBoundingClientRect(); return r.width >= 24 && r.height >= 24; })()"), true);
+  const home = await p.ev(measure);
+  await p.ev("document.querySelector('.whales-follow').click()");
+  ok(t("follow is pressed"), await p.ev("document.querySelector('.whales-follow').getAttribute('aria-pressed')"), "true");
+  for (const [x, y] of [[1000, 80], [1020, 90], [1040, 100]]) { await p.send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y }); await p.sleep(120); }
+  await p.sleep(9000); const chased = await p.ev(measure);
+  ok(t("whales swim toward the cursor"), Math.hypot(chased.cx - home.cx, chased.cy - home.cy) > 3, true);
+  await p.ev("document.querySelector('.whales-follow').click()"); await p.sleep(9000);
+  const back = await p.ev(measure);
+  ok(t("and come back when it is off"), Math.hypot(back.cx - chased.cx, back.cy - chased.cy) > 3, true);
   const pause = () => p.ev("document.querySelector('.whales-pause')?.textContent");
   ok(t("pause button offered"), await pause(), words.pause);
   ok(t("pause target is at least 24px"), await p.ev("(() => { const r = document.querySelector('.whales-pause').getBoundingClientRect(); return r.width >= 24 && r.height >= 24; })()"), true);

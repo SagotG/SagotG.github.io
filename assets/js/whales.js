@@ -22,6 +22,20 @@ const POD = [
   { at: [-13, 0.8, -3], scale: 0.8 },
 ];
 
+// Durée (s) pour que le fond passe de clair à très foncé
+const DARKEN = 120;
+const FRAME = 1000 / 30;
+const POINTER_GAP = 1000 / 15;
+const MAX_SPEED = 2.2;
+
+const darkness = (seconds) => Math.min(1, Math.max(0, seconds / DARKEN));
+// Pas de poursuite lissé, vitesse plafonnée : jamais de dépassement de la cible
+const chase = ([x, y], [tx, ty], dt, rate, max) => {
+  const [vx, vy] = [(tx - x) * rate, (ty - y) * rate];
+  const scale = Math.min(1, max / (Math.hypot(vx, vy) || 1));
+  return [x + vx * scale * dt, y + vy * scale * dt];
+};
+
 const positionAt = (t) => LENGTH * (0.5 - t);
 const rand = (n) => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
 const section = (t) => {
@@ -99,7 +113,7 @@ gl_Position = uViewProj * world;
 }`;
 const WHALE_FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 vWorld, vColor; in float vT; uniform vec3 uCamera; uniform float uTime; uniform float uGlow;
+in vec3 vWorld, vColor; in float vT; uniform vec3 uCamera; uniform float uTime; uniform float uGlow; uniform float uDark;
 out vec4 color;
 void main() {
 float seed = vColor.r * 40.0;
@@ -107,8 +121,8 @@ float wave = pow(0.5 + 0.5 * sin(vT * 9.0 - uTime * 2.4 + seed), 5.0);
 float shimmer = 0.5 + 0.5 * sin(uTime * 3.0 + seed * 3.0);
 vec3 hue = 0.5 + 0.5 * cos(6.2832 * (vT * 0.5 - uTime * 0.05 + seed * 0.02 + vec3(0.0, 0.33, 0.67)));
 float fog = smoothstep(18.0, 60.0, length(vWorld - uCamera)) * 0.5;
-if (uGlow > 0.5) { color = vec4(mix(hue, vec3(1.0), 0.3), wave * (0.12 + 0.28 * shimmer) * (1.0 - fog)); return; }
-color = vec4(mix(mix(vColor * 0.8, hue, wave * 0.4), vec3(0.55, 0.4, 1.0), fog), 0.8 + 0.2 * shimmer);
+if (uGlow > 0.5) { color = vec4(mix(hue, vec3(1.0), 0.3), wave * (0.12 + 0.28 * shimmer) * (1.0 + 0.7 * uDark) * (1.0 - fog)); return; }
+color = vec4(mix(mix(vColor * (0.8 + 0.9 * uDark), hue, wave * 0.4 + 0.1 * uDark), vec3(0.55, 0.4, 1.0), fog), 0.8 + 0.2 * shimmer);
 }`;
 const SKY_VERTEX = `#version 300 es
 out vec2 vUv;
@@ -118,13 +132,14 @@ gl_Position = vec4(vUv * 2.0 - 1.0, 0.9999, 1.0);
 }`;
 const SKY_FRAGMENT = `#version 300 es
 precision highp float;
-in vec2 vUv; uniform float uTime; out vec4 color;
+in vec2 vUv; uniform float uTime, uDark; out vec4 color;
 void main() {
-float g = clamp(vUv.x * 0.45 + (1.0 - vUv.y) * 0.55 + 0.1 * sin(vUv.x * 3.0 + uTime * 0.15) * sin(vUv.y * 2.5 - uTime * 0.12), 0.0, 1.0);
+float wave = 0.2 * sin((vUv.x * 1.1 + vUv.y * 0.7) * 6.0 - uTime * 0.7) + 0.1 * sin(vUv.x * 11.0 + vUv.y * 3.0 + uTime * 0.45);
+float g = clamp(vUv.x * 0.4 + (1.0 - vUv.y) * 0.5 + wave + 0.1, 0.0, 1.0);
 vec3 light = vec3(0.5, 0.83, 1.0), violet = vec3(0.55, 0.4, 1.0), mauve = vec3(0.88, 0.55, 1.0);
 vec3 c = g < 0.5 ? mix(light, violet, g * 2.0) : mix(violet, mauve, (g - 0.5) * 2.0);
 float rays = pow(max(0.0, sin(vUv.x * 420.0 + sin(vUv.y * 9.0 + uTime * 0.2) * 8.0)), 24.0) * (0.4 + 0.6 * sin(vUv.y * 5.0 + vUv.x * 3.0 + uTime * 0.3));
-color = vec4(c + rays * 0.07 * vec3(0.7, 0.9, 1.0), 1.0);
+color = vec4((c + rays * 0.07 * vec3(0.7, 0.9, 1.0)) * (1.0 - 0.94 * uDark), 1.0);
 }`;
 const SPARK_VERTEX = `#version 300 es
 in vec3 aSeed; uniform float uTime, uScale;
@@ -183,6 +198,18 @@ const start = (canvas, { still = false } = {}) => {
   const sparkVao = vao(() => { buffer(gl, sparks); attribute(gl, sparkProgram, "aSeed", 3, 3, 0); });
   const emptyVao = vao(() => {});
   const uniform = (program, name) => gl.getUniformLocation(program, name);
+  // Écart de chaque baleine à sa place de départ, cap et inclinaison lissés
+  const swim = POD.map(() => ({ at: [0, 0], yaw: -0.32, pitch: 0 }));
+  const pointer = { x: 0, y: 0, seen: false, last: 0 };
+  let following = false, before = null;
+  const onMove = (event) => {
+    if (event.timeStamp - pointer.last < POINTER_GAP) return;
+    const box = canvas.getBoundingClientRect();
+    pointer.last = event.timeStamp;
+    pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
+    pointer.y = 1 - ((event.clientY - box.top) / box.height) * 2;
+    pointer.seen = true;
+  };
 
   const draw = (time, ratio) => {
     const { width, height } = canvas;
@@ -195,6 +222,7 @@ const start = (canvas, { still = false } = {}) => {
     gl.disable(gl.BLEND);
     gl.useProgram(skyProgram);
     gl.uniform1f(uniform(skyProgram, "uTime"), time);
+    gl.uniform1f(uniform(skyProgram, "uDark"), darkness(time));
     gl.bindVertexArray(emptyVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -210,14 +238,35 @@ const start = (canvas, { still = false } = {}) => {
     gl.uniformMatrix4fv(uniform(whaleProgram, "uViewProj"), false, viewProj);
     gl.uniform3fv(uniform(whaleProgram, "uCamera"), [0, 0, distance]);
     gl.uniform1f(uniform(whaleProgram, "uTime"), time);
+    gl.uniform1f(uniform(whaleProgram, "uDark"), darkness(time));
     gl.bindVertexArray(whaleVao);
+    const dt = before === null ? 0 : Math.min(0.1, Math.max(0, time - before));
+    before = time;
+    const homes = POD.map((member) => [member.at[0] * narrow, member.at[1] / narrow ** 0.5]);
+    const centre = [homes.reduce((a, h) => a + h[0], 0) / homes.length, homes.reduce((a, h) => a + h[1], 0) / homes.length];
+    const half = distance * Math.tan(0.4);
+    const goal = following && pointer.seen ? [pointer.x * half * aspect - centre[0], pointer.y * half - centre[1]] : [0, 0];
+    swim.forEach((whale, i) => {
+      const next = chase(whale.at, goal, dt, 0.35 + 0.06 * i, MAX_SPEED);
+      const [vx, vy] = [(next[0] - whale.at[0]) / (dt || 1), (next[1] - whale.at[1]) / (dt || 1)];
+      const ease = 1 - Math.exp(-dt * 1.6);
+      if (Math.hypot(vx, vy) > 0.12) {
+        whale.yaw += ((vx < 0 ? Math.PI + 0.32 : -0.32) - whale.yaw) * ease;
+        whale.pitch += (Math.max(-0.5, Math.min(0.5, Math.atan2(vy, Math.abs(vx) + 0.3))) - whale.pitch) * ease;
+      } else {
+        whale.yaw += ((Math.cos(whale.yaw) < 0 ? Math.PI + 0.32 : -0.32) - whale.yaw) * ease;
+        whale.pitch -= whale.pitch * ease;
+      }
+      whale.at = next;
+    });
     // Filaments bleus opaques d'abord, puis leur lueur additive
     [[gl.ONE_MINUS_SRC_ALPHA, 0], [gl.ONE, 1]].forEach(([blend, glow]) => {
       gl.blendFunc(gl.SRC_ALPHA, blend);
       gl.uniform1f(uniform(whaleProgram, "uGlow"), glow);
       POD.forEach((member, i) => {
         const drift = [Math.sin(time * 0.21 + i) * 0.6, Math.sin(time * 0.33 + i * 2) * 0.5, Math.sin(time * 0.17 + i * 3) * 0.7];
-        const placed = mul(translate(...[member.at[0] * narrow, member.at[1] / narrow ** 0.5, member.at[2]].map((v, k) => v + drift[k])), mul(turnY(-0.32), mul(turnZ(0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
+        const [ox, oy] = swim[i].at, home = homes[i];
+        const placed = mul(translate(home[0] + ox + drift[0], home[1] + oy + drift[1], member.at[2] + drift[2]), mul(turnY(swim[i].yaw), mul(turnZ(swim[i].pitch + 0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
         gl.uniformMatrix4fv(uniform(whaleProgram, "uModel"), false, placed);
         gl.uniform1f(uniform(whaleProgram, "uPhase"), i * 1.7);
         gl.drawArrays(gl.LINES, 0, whale.count);
@@ -233,10 +282,11 @@ const start = (canvas, { still = false } = {}) => {
     if (still || paused) draw(clock, ratio);
   };
   const loop = (now) => {
+    frame = requestAnimationFrame(loop);
+    if (last && now - last < FRAME - 2) return;
     clock += last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
     draw(clock, ratio);
-    frame = requestAnimationFrame(loop);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
@@ -249,7 +299,12 @@ const start = (canvas, { still = false } = {}) => {
       last = 0;
       if (!on && !still) frame = requestAnimationFrame(loop);
     },
+    follow: (on) => {
+      following = on;
+      window[on ? "addEventListener" : "removeEventListener"]("pointermove", onMove, { passive: true });
+    },
     stop: () => {
+      window.removeEventListener("pointermove", onMove);
       cancelAnimationFrame(frame);
       observer.disconnect();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -257,4 +312,4 @@ const start = (canvas, { still = false } = {}) => {
   };
 };
 
-export { model, start, LENGTH, POD };
+export { model, start, darkness, chase, DARKEN, LENGTH, POD };

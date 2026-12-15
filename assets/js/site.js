@@ -214,14 +214,24 @@
     import(WHALES).then(function (whales) {
       var scene = whales.start(canvas, { still: still });
       if (!scene || still) return;
-      var pause = pushButton("button startup-skip whales-pause", say2("Figer l’animation", "Freeze the animation"));
-      var paused = false;
+      var tools = element("div", "whales-tools", "");
+      var pause = pushButton("button whales-pause", say2("Figer l’animation", "Freeze the animation"));
+      var follow = pushButton("button whales-follow", say2("Suivre le curseur", "Follow the cursor"));
+      var paused = false, following = false;
+      follow.setAttribute("aria-pressed", "false");
       pause.addEventListener("click", function () {
         paused = !paused;
         scene.pause(paused);
         pause.textContent = paused ? say2("Reprendre l’animation", "Resume the animation") : say2("Figer l’animation", "Freeze the animation");
       });
-      box.appendChild(pause);
+      follow.addEventListener("click", function () {
+        following = !following;
+        scene.follow(following);
+        follow.setAttribute("aria-pressed", String(following));
+      });
+      tools.appendChild(follow);
+      tools.appendChild(pause);
+      box.appendChild(tools);
     }).catch(function () {});
   }
 
