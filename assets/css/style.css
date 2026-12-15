@@ -593,7 +593,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .startup:has(.whales) .button.primary { background: var(--accent); color: var(--bg); border-color: var(--bg); }
 :root:has(.startup .whales) body::after, :root:has(.startup .whales)::after { content: none; }
 /* Cadre à la btop++ : bordure arrondie, titre posé sur le trait */
-.startup-tools { position: absolute; top: 1.2rem; right: 1rem; max-width: calc(100% - 2rem); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: 1rem .75rem .75rem; border: 2px solid var(--accent); border-radius: .5rem; background: var(--bg); font-family: var(--mono); }
+.startup-tools { position: absolute; top: 1.2rem; right: 1rem; max-width: calc(100% - 2rem); display: grid; gap: .5rem; padding: 1rem .75rem .75rem; border: 2px solid var(--accent); border-radius: .5rem; background: var(--bg); font-family: var(--mono); }
+.startup-tools .button { width: 100%; }
 .startup-tools-title { position: absolute; top: -.8em; left: .9rem; padding: 0 .4rem; background: var(--bg); color: var(--accent); font-size: .85rem; line-height: 1.4; }
 .startup-tools-title::before { content: "┤ "; }
 .startup-tools-title::after { content: " ├"; }
