@@ -284,3 +284,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 ## 25. Logos des entreprises (2026-12-14)
 
 - En mode terminal, le logo de l'entreprise en blocs, en haut à gauche de chaque poste (`data-company`), dessiné d'après les sites officiels. Validés un par un par Guillaume.
+
+## 26. Barre du haut et espacement (2026-12-14)
+
+- Plus d'espace entre les sections.
+- Barre fine et collée, à la GNOME 3 : menu burger à gauche (sections numérotées, style technique), heure HH:MM:SS au centre (un clic la fige), icônes à droite (« Recommencer » devient une icône). Sans JavaScript, les liens restent à plat.

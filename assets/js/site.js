@@ -871,23 +871,24 @@
       });
     }
 
-    // Réglages : un bouton qui déplie ses commandes. Sans JavaScript, elles restent à plat
-    var settings = document.querySelector(".settings-button");
-    if (settings) {
-      var box = settings.parentNode, panel = box.querySelector(".settings-panel");
-      var unfold = function (on) {
+    // Volets de l'en-tête (menu des sections, réglages) : un bouton qui déplie. Sans JavaScript,
+    // leur contenu reste à plat
+    function disclosure(button, panel, closeOn) {
+      if (!button) return;
+      var box = button.parentNode;
+      function unfold(on) {
         panel.hidden = !on;
-        settings.setAttribute("aria-expanded", String(on));
-      };
+        button.setAttribute("aria-expanded", String(on));
+      }
       box.classList.add("ready");
-      settings.hidden = false;
+      button.hidden = false;
       unfold(false);
-      settings.addEventListener("click", function () { unfold(panel.hidden); });
+      button.addEventListener("click", function () { unfold(panel.hidden); });
       box.addEventListener("keydown", function (event) {
         if (event.key !== "Escape" || panel.hidden) return;
         event.preventDefault();
         unfold(false);
-        settings.focus();
+        button.focus();
       });
       box.addEventListener("focusout", function (event) {
         if (event.relatedTarget && !box.contains(event.relatedTarget)) unfold(false);
@@ -895,12 +896,38 @@
       document.addEventListener("click", function (event) {
         if (!box.contains(event.target)) unfold(false);
       });
-      // Une commande (« Effacer ») referme le volet, sans laisser le focus dans le vide
+      // Une commande ou une section choisie referme le volet, sans laisser le focus dans le vide
       panel.addEventListener("click", function (event) {
-        if (!event.target.closest("[data-run]")) return;
-        if (panel.contains(document.activeElement)) settings.focus();
+        if (!event.target.closest(closeOn)) return;
+        if (panel.contains(document.activeElement)) button.focus({ preventScroll: true });
         unfold(false);
       });
+    }
+    disclosure(document.querySelector(".menu-button"), document.getElementById("menu"), "a");
+    disclosure(document.querySelector(".settings-button"), document.getElementById("settings"), "[data-run]");
+
+    // Horloge au centre de la barre. Elle change toute seule : un clic la fige (WCAG 2.2.2)
+    var clock = document.querySelector(".top-clock");
+    if (clock) {
+      var time = clock.querySelector("time");
+      var tick = function () {
+        if (clock.getAttribute("aria-pressed") !== "true") time.textContent = new Date().toTimeString().slice(0, 8);
+      };
+      clock.addEventListener("click", function () {
+        clock.setAttribute("aria-pressed", String(clock.getAttribute("aria-pressed") !== "true"));
+        tick();
+      });
+      clock.hidden = false;
+      tick();
+      setInterval(tick, 250);
+    }
+
+    // Hauteur de la barre du haut : rien ne doit défiler dessous (WCAG 2.4.11)
+    var header = document.querySelector(".site-header");
+    if (header && window.ResizeObserver) {
+      new ResizeObserver(function () {
+        root.style.setProperty("--topbar", header.offsetHeight + "px");
+      }).observe(header);
     }
 
     // Hauteur de la barre d'état : l'invite se colle juste au-dessus (CSSOM, permis par la CSP)
