@@ -2,7 +2,7 @@
 
 Portfolio de Guillaume Sagot, développeur Full Stack TypeScript (FR : `/`, EN : `/en/`).
 
-Site statique en HTML, CSS et JavaScript sans dépendance, présenté comme un terminal (thème sombre ou clair, effet d'écran cathodique), sans CDN ni outil de suivi.
+Site statique en HTML, CSS et JavaScript sans dépendance, présenté comme un terminal (thèmes sombres ou clairs au choix, effet d'écran cathodique), sans CDN ni outil de suivi.
 
 - **Modes** : un écran d'arrivée propose le terminal (commandes au clavier, `aide` pour la liste) ou le mode simple et accessible (toute la page, un bouton par section). Le choix est gardé pour la session. Sans JavaScript, tout le contenu s'affiche.
 - **Accessibilité** : audit RGAA 4.1.2 en cours, aucune conformité annoncée avant l'essai au lecteur d'écran (`SR_TESTED` dans `tools/build_pages.py`) (déclaration : `/accessibilite/`, EN : `/en/accessibility/`), contrastes AAA, animations brèves désactivées par `prefers-reduced-motion`. Essai au lecteur d'écran à faire.
@@ -16,6 +16,7 @@ Après toute modification des pages ou de `assets/`, régénérer puis mettre à
 ```sh
 python3 tools/gen_logos.py      # logos colorés (logos.js et leurs classes dans style.css)
 npm ci --ignore-scripts   # une fois : installe esbuild
+python3 tools/gen_themes.py # palettes (aussi lancé par le build)
 npm run build             # minifie le JS, génère les pages annexes, met à jour les empreintes SRI
 node --test tools/*.mjs
 ```

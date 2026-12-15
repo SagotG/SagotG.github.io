@@ -36,6 +36,21 @@
   --rule: #E9E9E7;
   --error: #8A2A25;
 }
+/* Palettes écrites par tools/gen_themes.py */
+/* themes:debut */
+:root[data-palette="dark-apprentice"] { --bg: #262626; --surface: #2c2c2c; --text: #d0d0d0; --accent: #c5d4c5; --muted: #d0d0d0; --border: #858585; --rule: #383838; --error: #e5caca; }
+:root[data-palette="dark-ayu"] { --bg: #0b0e14; --surface: #12151a; --text: #bfbdb6; --accent: #e6b450; --muted: #bdbcb8; --border: #747475; --rule: #212327; --error: #f3a8ac; }
+:root[data-palette="dark-catppuccin"] { --bg: #1e1e2e; --surface: #252536; --text: #cdd6f4; --accent: #bec7fe; --muted: #c4c9df; --border: #7b7f90; --rule: #333446; --error: #f8b9cb; }
+:root[data-palette="dark-dracula"] { --bg: #282a36; --surface: #30323e; --text: #f8f8f2; --accent: #ffc8e8; --muted: #d9d9d6; --border: #8a8a8f; --rule: #41434d; --error: #ffcccc; }
+:root[data-palette="dark-everforest"] { --bg: #2d353b; --surface: #343b3f; --text: #e9e2d4; --accent: #d1e8d7; --muted: #e5e2d9; --border: #93938d; --rule: #414648; --error: #f8dbdb; }
+:root[data-palette="dark-github"] { --bg: #010409; --surface: #0a0d12; --text: #e6edf3; --accent: #f9a08c; --muted: #c4cad0; --border: #6d7176; --rule: #1c2025; --error: #ff9c95; }
+:root[data-palette="light-ayu"] { --bg: #f8f9fa; --surface: #f2f3f4; --text: #4d5156; --accent: #6e4916; --muted: #4e5254; --border: #88898b; --rule: #e5e7e8; --error: #813b3c; }
+:root[data-palette="light-catppuccin"] { --bg: #eff1f5; --surface: #e8ebef; --text: #484b64; --accent: #3c4886; --muted: #494b5c; --border: #82848e; --rule: #dbdee4; --error: #990b2a; }
+:root[data-palette="light-everforest"] { --bg: #fdf6e3; --surface: #f7f0de; --text: #465157; --accent: #1d5a43; --muted: #4a5154; --border: #888983; --rule: #eae5d5; --error: #8d302f; }
+:root[data-palette="light-github"] { --bg: #f6f8fa; --surface: #edeff2; --text: #1f2328; --accent: #744035; --muted: #3f4348; --border: #85878a; --rule: #dcdee1; --error: #9b1a22; }
+:root[data-palette="light-gruvbox"] { --bg: #fbf1c7; --surface: #f3eac1; --text: #3c3836; --accent: #7e3708; --muted: #4f4b44; --border: #88826e; --rule: #e4dbb6; --error: #951a15; }
+:root[data-palette="light-kanagawa"] { --bg: #f2ecbc; --surface: #ece6b8; --text: #474755; --accent: #474755; --muted: #48484c; --border: #838070; --rule: #dfdab1; --error: #822a36; }
+/* themes:fin */
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); scroll-padding-bottom: calc(var(--footer) + var(--prompt, 0px) + 1rem); }
@@ -371,6 +386,13 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .settings.ready .settings-panel { position: absolute; top: calc(100% + .25rem); right: 0; z-index: 30; flex-direction: column; align-items: stretch; min-width: 12rem; padding: .375rem; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .settings.ready .settings-panel button { text-align: left; }
 .settings-panel[hidden] { display: none !important; }
+.swatches { display: none; grid-template-columns: repeat(4, max-content); gap: .25rem; }
+[data-mode] .swatches { display: grid; }
+.swatches p { grid-column: 1 / -1; margin: .25rem 0 0; font: .75rem/1.4 var(--mono); color: var(--muted); }
+.settings.ready .settings-panel .swatch { padding: 2px; line-height: 0; background: none; border: 2px solid transparent; border-radius: 4px; cursor: pointer; }
+.settings-panel .swatch svg { border: 1px solid var(--border); border-radius: 2px; }
+.settings.ready .settings-panel .swatch[aria-pressed="true"] { border-color: var(--accent); }
+.settings.ready .settings-panel { max-height: calc(100dvh - 4rem); overflow-y: auto; }
 @media screen {
   :is([data-mode="terminal"], [data-mode="simple"]) .mode-button.power-button { background: #722F37; border-color: #B85C6B; color: #FFFFFF; text-shadow: none; }
   :is([data-mode="terminal"], [data-mode="simple"]) .mode-button.power-button:hover { background: #8A3A44; }
@@ -580,7 +602,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Impression : version papier sobre, sans navigation */
 @media print {
   .site-header, .skip-link, .actions, .anchor, .site-footer, .link-button { display: none; }
-  :root {
+  :root, :root[data-palette] {
     color-scheme: light;
     --bg: #FFFFFF; --surface: #FFFFFF; --text: #000000; --accent: #000000; --muted: #333333; --border: #666666; --rule: #BBBBBB;
   }

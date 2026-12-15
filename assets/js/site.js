@@ -11,7 +11,8 @@
 
   // Tout ce qui précède DOMContentLoaded s’exécute avant le premier affichage, pour éviter un flash.
   var modeStore = createStore(isHome ? initialMode(session.get("mode"), location.hash) : null);
-  var themeStore = createStore(session.get("theme") === "light" ? "light" : "dark");
+  var saved = session.get("theme");
+  var themeStore = createStore(/^(dark|light)(-[a-z]+)?$/.test(saved) ? saved : "dark");
 
   if (isHome) mount(function Mode() {
     var mode = useStore(modeStore);
@@ -21,17 +22,21 @@
     }, [mode]);
   });
 
+  function isLight(theme) { return theme.indexOf("light") === 0; }
+
   mount(function Theme() {
     var theme = useStore(themeStore);
     useEffect(function () {
-      if (theme === "light") root.setAttribute("data-theme", "light");
+      if (isLight(theme)) root.setAttribute("data-theme", "light");
       else root.removeAttribute("data-theme");
+      if (theme.indexOf("-") < 0) root.removeAttribute("data-palette");
+      else root.setAttribute("data-palette", theme);
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", theme === "light" ? "#FFFFFF" : "#181818");
+      if (meta) meta.setAttribute("content", window.getComputedStyle(root).getPropertyValue("--bg").trim());
       session.set("theme", theme);
     }, [theme]);
   });
-  function toggleTheme() { themeStore.set(function (theme) { return theme === "light" ? "dark" : "light"; }); }
+  function toggleTheme() { themeStore.set(function (theme) { return isLight(theme) ? "dark" : "light"; }); }
 
   function reducedMotion() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
   function finePointer() { return window.matchMedia("(pointer: fine)").matches; }
@@ -294,8 +299,14 @@
   function ThemeToggle(button) {
     var theme = useStore(themeStore);
     useEffect(function () { button.hidden = false; }, []);
-    useEffect(function () { button.setAttribute("aria-pressed", String(theme === "light")); }, [theme]);
+    useEffect(function () { button.setAttribute("aria-pressed", String(isLight(theme))); }, [theme]);
     useEvent(button, "click", toggleTheme);
+  }
+
+  function Swatch(button) {
+    var theme = useStore(themeStore), id = button.getAttribute("data-pick");
+    useEffect(function () { button.setAttribute("aria-pressed", String(theme === id)); }, [theme]);
+    useEvent(button, "click", function () { themeStore.set(id); });
   }
 
   function RefreshToggle(button) {
@@ -859,7 +870,7 @@
       if (command.type === "theme") {
         if (command.value) themeStore.set(command.value);
         else toggleTheme();
-        return say(log.getAttribute("data-" + themeStore.get()));
+        return say(log.getAttribute("data-" + (isLight(themeStore.get()) ? "light" : "dark")));
       }
       if (command.type === "lang") return switchLanguage(command.value);
       if (command.type === "help") return open(Manual);
@@ -970,6 +981,7 @@
     else if (root.hasAttribute("data-startup")) runStartup();
     if (isHome) setupTerminal();
     attach(".theme-toggle", ThemeToggle);
+    attach("[data-pick]", Swatch);
     attach(".refresh-toggle", RefreshToggle);
     attach(".menu-button", function (button) { Disclosure(button, document.getElementById("menu"), "a"); });
     attach(".settings-button", function (button) { Disclosure(button, document.getElementById("settings"), "[data-run]"); });

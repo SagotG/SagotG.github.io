@@ -19,15 +19,17 @@ function ratio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const THEMES = [":root", ':root[data-theme="light"]'];
+const PALETTES = [...css.matchAll(/\n(:root\[data-palette="([\w-]+)"\]) \{/g)].map((m) => ({ selector: m[1], id: m[2] }));
+const THEMES = [":root", ':root[data-theme="light"]', ...PALETTES.map((p) => p.selector)];
+const isDark = (theme) => theme !== ':root[data-theme="light"]' && !theme.includes('"light-');
 const shade = (hex, f) => "#" + [1, 3, 5].map((i) => Math.round(f(parseInt(hex.slice(i, i + 2), 16))).toString(16).padStart(2, "0")).join("");
 
-test("contrastes des deux thèmes, y compris sous les lignes de balayage (thème sombre)", () => {
+test("contrastes de tous les thèmes, y compris sous les lignes de balayage (thèmes sombres)", () => {
   const alpha = Number(/--scan:\s*([\d.]+)/.exec(css)?.[1]);
   assert.ok(alpha > 0, "--scan absent");
   for (const theme of THEMES) {
     const p = palette(theme);
-    const dim = (hex) => (theme === ":root" ? shade(hex, (c) => c * (1 - alpha)) : hex);
+    const dim = (hex) => (isDark(theme) ? shade(hex, (c) => c * (1 - alpha)) : hex);
     for (const bg of ["bg", "surface"]) {
       for (const fg of ["text", "accent", "muted", "error"]) {
         assert.ok(ratio(p[fg], p[bg]) >= 7, `${theme} --${fg} sur --${bg}`);
@@ -47,11 +49,13 @@ test("une animation en boucle n'existe que si son bouton d'arrêt est actif", ()
 });
 
 test("contrastes sous la bande de rafraîchissement", () => {
-  const p = palette(":root");
   const alpha = Number(/--roll:\s*([\d.]+)/.exec(css)?.[1]);
   assert.ok(alpha > 0 && alpha <= 0.08, "--roll absent ou trop fort");
   const lit = (hex) => "#" + [1, 3, 5].map((i) => { const c = parseInt(hex.slice(i, i + 2), 16); return Math.round(c + (255 - c) * alpha).toString(16).padStart(2, "0"); }).join("");
-  for (const fg of ["text", "accent", "muted", "error"]) assert.ok(ratio(lit(p[fg]), lit(p.bg)) >= 7, `--${fg} sous la bande`);
+  for (const theme of THEMES.filter(isDark)) {
+    const p = palette(theme);
+    for (const fg of ["text", "accent", "muted", "error"]) assert.ok(ratio(lit(p[fg]), lit(p.bg)) >= 7, `${theme} --${fg} sous la bande`);
+  }
 });
 
 test("contraste des bordures annoncé dans la déclaration", () => {
@@ -68,5 +72,16 @@ test("aucune conformité annoncée tant que le lecteur d'écran n'a pas été es
   for (const page of ["index.html", "en/index.html", "accessibilite/index.html", "en/accessibility/index.html",
     "plan-du-site/index.html", "en/site-map/index.html", "404.html"]) {
     assert.doesNotMatch(read(page), /totalement conforme|fully compliant/, page);
+  }
+});
+
+test("six palettes sombres et six claires, complètes, chacune avec son bouton dans les deux langues", () => {
+  assert.equal(PALETTES.filter((p) => p.id.startsWith("dark-")).length, 6);
+  assert.equal(PALETTES.filter((p) => p.id.startsWith("light-")).length, 6);
+  const ids = ["dark", "light", ...PALETTES.map((p) => p.id)].sort();
+  for (const { selector } of PALETTES) assert.equal(Object.keys(palette(selector)).length, 8, selector);
+  for (const page of ["index.html", "en/index.html"]) {
+    const html = readFileSync(new URL("../" + page, import.meta.url), "utf8");
+    assert.deepEqual([...html.matchAll(/data-pick="([\w-]+)"/g)].map((m) => m[1]).sort(), ids, page);
   }
 });
