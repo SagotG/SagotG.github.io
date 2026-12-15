@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 const c = await launch(tmp("chrome-whales"), { webgl: true }), B = BASE;
 let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
 const shot = async (p, n) => { const r = await p.send("Page.captureScreenshot"); writeFileSync(tmp(n), Buffer.from(r.result.data, "base64")); };
-for (const [path, words] of [["", { follow: "Suivre le curseur", pause: "Figer l’animation", play: "Reprendre l’animation" }], ["en/", { follow: "Follow the cursor", pause: "Freeze the animation", play: "Resume the animation" }]]) {
+for (const [path, words] of [["", { restart: "Recommencer l’expérience", frame: "commandes", follow: "Suivre le curseur", pause: "Figer l’animation", play: "Reprendre l’animation" }], ["en/", { restart: "Restart the experience", frame: "controls", follow: "Follow the cursor", pause: "Freeze the animation", play: "Resume the animation" }]]) {
   const p = await c.page({ startup: true }), t = (n) => (path || "fr/") + " " + n;
   await p.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
   const off = async (extra = "") => { await p.go(B + path); await p.ev(`sessionStorage.clear(); sessionStorage.setItem('off','1'); ${extra}`); await p.go("about:blank"); await p.go(B + path); await p.sleep(1500); };
@@ -18,6 +18,14 @@ for (const [path, words] of [["", { follow: "Suivre le curseur", pause: "Figer l
   ok(t("a scene is drawn, with many colours"), first.colours > 20, true);
   ok(t("dark blue whales are visible"), first.dark > 20, true);
   ok(t("start button focused, first of the tools, same row as follow and pause"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const o = [...document.querySelectorAll('.startup-tools .button')]; const top = (e) => Math.round(e.getBoundingClientRect().top); return document.activeElement === b && o[0] === b && o.length === 3 && o.every((e) => top(e) === top(b)); })()"), true);
+  const frame = await p.ev("(() => { const f = document.querySelector('.startup-tools'); const t = f?.querySelector('.startup-tools-title'); const cs = getComputedStyle(f); const fr = f.getBoundingClientRect(); const tr = t?.getBoundingClientRect(); return { group: f.getAttribute('role') + '|' + !!f.getAttribute('aria-label'), border: parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle === 'solid', title: t?.textContent, hidden: t?.getAttribute('aria-hidden'), onBorder: !!tr && tr.top < fr.top + 6 && tr.bottom > fr.top - 6, mono: /mono|Mono|Courier/.test(cs.fontFamily) }; })()");
+  ok(t("tools framed in a group with a name"), frame.group, "group|true");
+  ok(t("a solid border"), frame.border, true);
+  ok(t("title sits on the border (btop++ style)"), frame.onBorder, true);
+  ok(t("title text"), frame.title, words.frame);
+  ok(t("title hidden from assistive tech (the group has the name)"), frame.hidden, "true");
+  ok(t("monospace like btop++"), frame.mono, true);
+  ok(t("restart label"), await p.ev("document.querySelector('.startup-power').textContent"), words.restart);
   ok(t("start button readable on the scene"), await p.ev("getComputedStyle(document.querySelector('.startup-power')).backgroundColor !== 'rgba(0, 0, 0, 0)'"), true);
   const rest = await p.ev(measure); await p.sleep(14000); const later = await p.ev(measure);
   ok(t("the background darkens with time"), later.light < rest.light * 0.97, true);

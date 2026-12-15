@@ -172,10 +172,15 @@
   function showOff() {
     var title = say2("Système éteint", "System off");
     var box = screenBox(title);
-    var start = pushButton("button primary startup-power", say2("Démarrer", "Start"));
+    var start = pushButton("button primary startup-power", say2("Recommencer l’expérience", "Restart the experience"));
     var canvas = element("canvas", "whales", "");
     canvas.setAttribute("aria-hidden", "true");
     var tools = element("div", "startup-tools", "");
+    var label = element("span", "startup-tools-title", say2("commandes", "controls"));
+    tools.setAttribute("role", "group");
+    tools.setAttribute("aria-label", say2("Commandes", "Controls"));
+    label.setAttribute("aria-hidden", "true");
+    tools.appendChild(label);
     box.appendChild(canvas);
     box.appendChild(tools);
     showWhales(canvas, tools);
@@ -210,7 +215,7 @@
     return { box: box, log: log, skip: skip };
   }
 
-  // Sans WebGL2 ou si le module échoue, le fond uni et le bouton Démarrer restent.
+  // Sans WebGL2 ou si le module échoue, le fond uni et le bouton Recommencer restent.
   function showWhales(canvas, tools) {
     var still = reducedMotion() || session.get("refresh") === "off";
     import(WHALES).then(function (whales) {

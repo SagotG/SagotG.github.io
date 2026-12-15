@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 const at = tmp; const c = await launch(at("chrome-shutdown")), B = BASE;
 let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
 const shot = async (p, n) => { const r = await p.send("Page.captureScreenshot"); writeFileSync(at(n), Buffer.from(r.result.data, "base64")); };
-for (const [path, words] of [["", { off: "Démarrer" }], ["en/", { off: "Start" }]]) {
+for (const [path, words] of [["", { off: "Recommencer l’expérience" }], ["en/", { off: "Restart the experience" }]]) {
   const p = await c.page({ startup: true }), t = (n) => (path || "fr/") + " " + n;
   await p.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await p.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
