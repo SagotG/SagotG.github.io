@@ -15,7 +15,7 @@ Après toute modification des pages ou de `assets/`, régénérer puis mettre à
 
 ```sh
 python3 tools/gen_logos.py      # logos colorés (logos.js et leurs classes dans style.css)
-python3 tools/build_pages.py
-python3 tools/sri.py
-node --test tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs
+npm ci --ignore-scripts   # une fois : installe esbuild
+npm run build             # minifie le JS, génère les pages annexes, met à jour les empreintes SRI
+node --test tools/*.mjs
 ```

@@ -19,3 +19,5 @@ jobs:
         run: python3 tools/sri.py --check
       - name: Tests des commandes et des contrastes
         run: node --test tools/test_hooks.mjs tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs
+      - name: Fichiers minifiés et pages annexes à jour
+        run: npm ci --ignore-scripts && npm run build && git diff --exit-code

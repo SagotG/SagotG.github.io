@@ -294,3 +294,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - `assets/js/hooks.js` : mini-librairie sans dépendance (`mount`, `useState`, `useRef`, `useEffect`, `useEvent`, magasins partagés, session). Rendu synchrone, sans DOM virtuel : le HTML reste la source.
 - `site.js` est découpé en composants, sans changement de comportement. Commentaires réduits aux raisons non évidentes, en une phrase.
+
+## 28. JavaScript minifié (2026-12-14)
+
+- Les pages chargent des `.min.js` produits par `esbuild` (`npm run build`), les sources restent lisibles. La CI vérifie qu'ils correspondent.
+- `logos.min.js` est différé. Aucune dépendance n'est embarquée dans le site.

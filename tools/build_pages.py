@@ -221,8 +221,8 @@ def head_block(lang, page_dir, other_dir, title, desc):
 <meta property="og:locale" content="{t['og']}">
 <meta name="theme-color" content="#181818">
 <link rel="icon" href="{rel(page_dir, 'favicon.svg')}" type="image/svg+xml">
-<script src="{rel(page_dir, 'assets/js/hooks.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
-<script src="{rel(page_dir, 'assets/js/site.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
+<script src="{rel(page_dir, 'assets/js/hooks.min.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
+<script src="{rel(page_dir, 'assets/js/site.min.js')}" integrity="sha384-SRI" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="{rel(page_dir, 'assets/css/style.css')}" integrity="sha384-SRI" crossorigin="anonymous">
 </head>"""
 
