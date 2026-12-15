@@ -4,7 +4,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = "https://sagotg.github.io/"
+SITE = "https://guillaume.sagotg.dev/"
 AUDIT_DATE = ("2026-12-14", "14 décembre 2026", "December 14, 2026")
 MAIL = "AAYOHwsSEh4CXRQSABwTMwYRBRYGH0kQCB4="
 CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; "
@@ -328,7 +328,7 @@ def a11y_page(lang):
         sections = [
             ("etat", "État de conformité", f"""      <p>Guillaume Sagot s’engage à rendre son site accessible, conformément au Référentiel général d’amélioration de
       l’accessibilité (RGAA), version 4.1.2, qui reprend les critères des WCAG 2.1 de niveaux A et AA.</p>
-      <p>Cette déclaration s’applique au site <a href="{rel(page_dir, '')}">sagotg.github.io</a>, en français et en anglais.</p>
+      <p>Cette déclaration s’applique au site <a href="{rel(page_dir, '')}">guillaume.sagotg.dev</a>, en français et en anglais.</p>
       <p class="callout">{verdict}</p>"""),
             ("resultats", "Résultats des tests", f"""      <p>{provisional}L’audit interne réalisé le <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[1]}</time> révèle que <strong>{RATE} %</strong> des
       critères applicables sont respectés.</p>
@@ -378,7 +378,7 @@ def a11y_page(lang):
             ("status", "Compliance status", f"""      <p>Guillaume Sagot is committed to making this website accessible, in line with the French accessibility
       standard RGAA (Référentiel général d’amélioration de l’accessibilité) version 4.1.2, which covers the WCAG 2.1
       level A and AA success criteria.</p>
-      <p>This statement applies to <a href="{rel(page_dir, 'en/')}">sagotg.github.io</a>, in French and English.</p>
+      <p>This statement applies to <a href="{rel(page_dir, 'en/')}">guillaume.sagotg.dev</a>, in French and English.</p>
       <p class="callout">{verdict}</p>"""),
             ("results", "Test results", f"""      <p>{provisional}The internal audit carried out on <time datetime="{AUDIT_DATE[0]}">{AUDIT_DATE[2]}</time> shows that
       <strong>{RATE}%</strong> of the applicable criteria are met.</p>
