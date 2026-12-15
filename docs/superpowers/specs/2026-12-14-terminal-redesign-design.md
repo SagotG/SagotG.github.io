@@ -314,3 +314,5 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 ## 31. Boutons de la barre (2026-12-14)
 
 - Mode simple en vert, réglages en jaune orangé, arrêt en vermillon avec une icône marche/arrêt. Contrastes mesurés dans les quatorze thèmes par `tools/e2e/buttons.mjs`.
+
+- Les trois boutons font 24 px, comme les pastilles de macOS, icône centrée (mesurée à 0,5 px près).

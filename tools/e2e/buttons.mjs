@@ -24,7 +24,8 @@ for (const [path, off] of [["", "éteindre"], ["en/", "shut down"]]) {
       ok(n + " hue", hue(s.bg) >= from && hue(s.bg) <= to, true);
       ok(n + " icon on fill >= 4.5", ratio(s.ink, s.bg) >= 4.5, true);
       ok(n + " edge on bar >= 3", ratio(s.line, header) >= 3 || ratio(s.bg, header) >= 3, true);
-      ok(n + " target", s.w >= 28 && s.h >= 28, true);
+      ok(n + " compact, still a 24px target", s.w >= 24 && s.w <= 26, true);
+      ok(n + " icon centred", await p.ev(`(() => { const b = document.querySelector('${selector}'), i = b.querySelector('svg').getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.abs(i.left + i.width / 2 - (r.left + r.width / 2)) <= .5 && Math.abs(i.top + i.height / 2 - (r.top + r.height / 2)) <= .5; })()`), true);
       ok(n + " round", await p.ev(`(() => { const b = document.querySelector('${selector}'), r = b.getBoundingClientRect(); return r.width === r.height && getComputedStyle(b).borderTopLeftRadius === '50%'; })()`), true);
     }
     if (!path && (theme === "dark" || theme === "light")) {
