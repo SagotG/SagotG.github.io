@@ -1,0 +1,53 @@
+import { launch, BASE, out as tmp } from "./cdp.mjs";
+import { writeFileSync } from "node:fs";
+const at = tmp; const c = await launch(at("chrome-settings")), B = BASE;
+let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
+for (const [path, L] of [["", ["Réglages", "Mode simple"]], ["en/", ["Settings", "Simple mode"]]]) {
+  const p = await c.page(), t = (n) => (path || "fr/") + " " + n;
+  await p.send("Emulation.setFocusEmulationEnabled", { enabled: true });
+  const size = (w, h) => p.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  const vis = (s) => p.ev(`!!document.querySelector('${s}')?.getClientRects().length`);
+  const press = async (k, code, text) => { await p.key(k, code, text); await p.sleep(200); };
+  const shot = async (n) => { await p.ev("document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).forEach(a => a.finish()); document.querySelector('main').getAnimations().forEach(a => a.cancel())"); const r = await p.send("Page.captureScreenshot"); writeFileSync(at(n), Buffer.from(r.result.data, "base64")); };
+  const enter = async (mode) => { await p.go(B + path); await p.ev(`sessionStorage.clear(); sessionStorage.setItem('booted','1'); sessionStorage.setItem('mode','${mode}')`); await p.go("about:blank"); await p.go(B + path); await p.sleep(1800); };
+  const open = () => p.ev("document.querySelector('.settings-button').click()");
+  const inside = ["[data-run=clear]", ".theme-toggle", ".refresh-toggle", ".lang-switch a"];
+  await size(1400, 800); await enter("terminal");
+  ok(t("settings button, named"), await p.ev("document.querySelector('.settings-button')?.textContent.trim()"), L[0]);
+  ok(t("closed by default"), (await Promise.all(inside.map((s) => vis(".site-header " + s)))).join(), "false,false,false,false");
+  ok(t("recommencer stays outside"), await vis(".site-header [data-run=reset]"), true);
+  ok(t("settings button visible"), await vis(".settings-button"), true);
+  await open(); await p.sleep(200);
+  ok(t("four controls inside"), (await Promise.all(inside.map((s) => vis(".settings-panel " + s)))).join(), "true,true,true,true");
+  ok(t("expanded"), await p.ev("document.querySelector('.settings-button').getAttribute('aria-expanded')"), "true");
+  if (!path) await shot("settings.png");
+  await p.ev("document.querySelector('.theme-toggle').focus(); document.querySelector('.theme-toggle').click()");
+  ok(t("theme works, panel stays"), await p.ev("document.documentElement.dataset.theme + '|' + !document.querySelector('.settings-panel').hidden"), "light|true");
+  if (!path) await shot("settings-light.png");
+  await press("Escape", 27);
+  ok(t("Escape closes and returns focus"), await p.ev("document.querySelector('.settings-panel').hidden + '|' + document.activeElement.classList.contains('settings-button')"), "true|true");
+  await open(); await p.ev("document.querySelector('.hero').click()");
+  ok(t("outside click closes"), await p.ev("document.querySelector('.settings-panel').hidden"), true);
+  await open(); await p.ev("document.querySelector('.settings-button').focus(); document.querySelector('.power-button').focus()");
+  ok(t("leaving by Tab closes"), await p.ev("document.querySelector('.settings-panel').hidden"), true);
+  await open(); await p.ev("document.querySelector('.settings-panel [data-run=clear]').click()"); await p.sleep(200);
+  ok(t("clear closes it"), await p.ev("document.querySelector('.settings-panel').hidden + '|' + document.querySelector('main').classList.contains('cleared')"), "true|true");
+  ok(t("easy mode: icon and name"), await p.ev("(() => { const b = document.querySelector('.mode-button[data-set-mode=simple]'); return !!b.querySelector('svg[aria-hidden]') + '|' + b.textContent.trim() + '|' + b.title + '|' + (b.getBoundingClientRect().width < 50); })()"), `true|${L[1]}|${L[1]}|true`);
+  ok(t("I/O wine"), await p.ev("(() => { const s = getComputedStyle(document.querySelector('.power-button')); return s.backgroundColor + '|' + s.color; })()"), "rgb(114, 47, 55)|rgb(255, 255, 255)");
+  for (const w of [1400, 320]) {
+    await size(w, 640); await p.sleep(200); await open(); await p.sleep(200);
+    ok(t(w + " panel on screen"), await p.ev("(() => { const r = document.querySelector('.settings-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"), true);
+    ok(t(w + " no overflow"), await p.ev("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0);
+    ok(t(w + " 24px targets"), await p.ev("[...document.querySelectorAll('.header-tools button, .header-tools a')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().height >= 24 && e.getBoundingClientRect().width >= 24)"), true);
+    if (!path && w === 320) await shot("settings-320.png");
+    await open();
+  }
+  await enter("simple");
+  ok(t("simple: back to terminal is an icon"), await p.ev("!!document.querySelector('.mode-button[data-set-mode=terminal] svg') && document.querySelector('.mode-button[data-set-mode=terminal]').getClientRects().length > 0"), true);
+  await open(); ok(t("simple: theme and language"), (await Promise.all(inside.map((s) => vis(".settings-panel " + s)))).join(), "false,true,false,true");
+  await p.send("Emulation.setScriptExecutionDisabled", { value: true }); await p.go(B + path); await p.sleep(300);
+  await p.send("Emulation.setScriptExecutionDisabled", { value: false });
+  ok(t("no JS: language link visible"), await vis(".lang-switch a"), true);
+  ok(t("no console errors"), p.errors.join(" | "), "");
+}
+console.log(fail ? fail + " failure(s)" : "ALL OK"); c.proc.kill(); process.exit(fail ? 1 : 0);

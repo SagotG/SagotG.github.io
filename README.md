@@ -18,5 +18,6 @@ python3 tools/gen_logos.py      # logos colorés (logos.js et leurs classes dans
 npm ci --ignore-scripts   # une fois : installe esbuild
 python3 tools/gen_themes.py # palettes (aussi lancé par le build)
 npm run build             # minifie le JS, génère les pages annexes, met à jour les empreintes SRI
-node --test tools/*.mjs
+node --test tools/*.mjs      # tests unitaires
+npm run e2e                  # contrôles dans Chrome (Node 22), environ 15 minutes
 ```

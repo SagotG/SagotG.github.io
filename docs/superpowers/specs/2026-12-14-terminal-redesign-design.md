@@ -304,3 +304,9 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - Six palettes sombres et six claires, relevées sur les images de terminalcolors.com, en plus des deux thèmes d'origine. Choix dans les réglages, par une bande de couleurs.
 - `tools/gen_themes.py` garde les fonds et ajuste textes (7:1) et bordures (3:1). Thème clair : `data-theme="light"` ; palette : `data-palette`.
+
+## 30. Suites de la vérification (2026-12-14)
+
+- Contraste forcé : section courante, thème choisi et horloge figée restent distincts.
+- Une erreur dans un composant ne le fige plus.
+- Les contrôles en navigateur sont dans `tools/e2e/` et lancés par la CI.

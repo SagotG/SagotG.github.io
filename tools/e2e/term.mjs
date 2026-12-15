@@ -1,0 +1,88 @@
+import { launch, BASE, out as tmp } from "./cdp.mjs";
+import { rmSync } from "node:fs";
+const dir = new URL("./chrome-term", import.meta.url).pathname; rmSync(dir, { recursive: true, force: true });
+const B = BASE, c = await launch(dir);
+let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
+const vis = (s) => `!!document.querySelector('${s}')?.getClientRects().length`;
+const mode = "document.documentElement.getAttribute('data-mode')";
+const shown = "[...document.querySelectorAll('main > section')].filter(s => s.getClientRects().length).map(s => s.id).join()";
+const past = "[...document.querySelectorAll('.history > section h2')].map(h => h.textContent).join()";
+const dup = "(() => { const ids = [...document.querySelectorAll('[id]')].map(e => e.id); return ids.filter((x, i) => ids.indexOf(x) !== i).join(); })()";
+const inView = (s) => `(() => { const r = document.querySelector('${s}').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; })()`;
+const footerAtBottom = "Math.abs(document.querySelector('.site-footer').getBoundingClientRect().bottom - innerHeight) <= 1";
+for (const L of [
+  { path: "", p: "profil", s: "competences", e: "experience", all: "profil,competences,experience,formation,langues,interets,contact" },
+  { path: "en/", p: "summary", s: "skills", e: "experience", all: "summary,skills,experience,education,languages,interests,contact" }]) {
+  const p = await c.page(), t = (n) => (L.path || "fr/") + " " + n;
+  const size = (w, h) => p.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+  const run = async (x) => { await p.type(x); await p.sleep(120); };
+  await size(1920, 1080); await p.go(B + L.path); await p.ev("sessionStorage.clear(); localStorage.clear()"); await p.go("about:blank"); await p.go(B + L.path); await p.sleep(900);
+  ok(t("boot"), await p.ev(mode), "boot");
+  ok(t("footer at bottom on boot"), await p.ev(footerAtBottom), true);
+  ok(t("dark by default"), await p.ev("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"), "#9DD0DF");
+  ok(t("scanlines"), await p.ev("getComputedStyle(document.body, '::after').backgroundImage.includes('repeating-linear-gradient')"), true);
+  ok(t("monospace paragraphs"), await p.ev("getComputedStyle(document.querySelector('.headline')).fontFamily.includes('JetBrains')"), true);
+  await p.ev("document.querySelector('.boot [data-set-mode=terminal]').click()"); await p.sleep(200);
+  ok(t("flat tags"), await p.ev("getComputedStyle(document.querySelector('.tags li')).borderTopWidth"), "0px");
+  await run(L.p); await run(L.s); await run(L.e); await p.sleep(700);
+  ok(t("only latest section is real"), await p.ev(shown), L.e);
+  ok(t("section announced once"), await p.ev("[...document.querySelectorAll('.log p')].filter(x => x.textContent.includes(document.querySelector('.current h2').textContent)).length"), 1);
+  ok(t("older outputs stacked"), await p.ev(past), await p.ev(`[...document.querySelectorAll('#${L.p} h2, #${L.s} h2')].map(h => h.textContent).join()`));
+  ok(t("history above current"), await p.ev("document.querySelector('.history').getBoundingClientRect().bottom <= document.querySelector('.current').getBoundingClientRect().top"), true);
+  ok(t("echo before output"), await p.ev("document.querySelector('.current').previousElementSibling.textContent.startsWith('❯ ')"), true);
+  ok(t("history inert"), await p.ev("document.querySelector('.history').inert && document.querySelector('.history').getAttribute('aria-hidden')"), "true");
+  ok(t("unique ids"), await p.ev(dup), "");
+  ok(t("prompt after output"), await p.ev("document.querySelector('.prompt').getBoundingClientRect().top >= document.querySelector('.current').getBoundingClientRect().top"), true);
+  ok(t("prompt on screen"), await p.ev(inView(".prompt")), true);
+  ok(t("footer at bottom mid-output"), await p.ev(footerAtBottom), true);
+  ok(t("prompt above footer"), await p.ev("document.querySelector('.terminal').getBoundingClientRect().bottom <= document.querySelector('.site-footer').getBoundingClientRect().top + 1"), true);
+  ok(t("nav marks current"), await p.ev(`document.querySelector('.site-nav a[aria-current]').getAttribute('href')`), "#" + L.e);
+  let inHistory = 0; for (let i = 0; i < 25; i++) { await p.key("Tab", 9); inHistory += (await p.ev("!!document.activeElement.closest('.history')")) ? 1 : 0; }
+  ok(t("Tab skips history"), inHistory, 0);
+  await run("zzz");
+  ok(t("error visible"), await p.ev("document.querySelector('.log').textContent.includes('zzz') && " + inView(".log > p:last-child")), true);
+  ok(t("output stays above error"), await p.ev(shown), L.e);
+  await run(L.p);
+  ok(t("error kept in history"), await p.ev("document.querySelector('.history').textContent.includes('zzz')"), true);
+  for (let i = 0; i < 8; i++) await run(i % 2 ? L.p : L.s);
+  ok(t("history capped"), await p.ev("document.querySelectorAll('.history > section').length <= 4"), true);
+  await p.ev(`document.querySelector('.site-nav a[href="#${L.e}"]').click()`); await p.sleep(300);
+  ok(t("link prints section"), await p.ev(shown), L.e);
+  ok(t("link focuses h2"), await p.ev("document.activeElement.tagName"), "H2");
+  const n = await p.ev("document.querySelectorAll('.history > section').length + document.querySelectorAll('.history > .echo').length");
+  await p.ev("location.hash = '#nimporte'"); await p.sleep(150);
+  ok(t("unknown hash keeps screen"), await p.ev("document.querySelectorAll('.history > section').length + document.querySelectorAll('.history > .echo').length"), n);
+  await p.ev("history.go(-2)"); await p.sleep(300);
+  ok(t("back prints previous"), await p.ev(shown), L.p);
+  await run("clear");
+  ok(t("clear empties screen"), await p.ev(shown + " + '|' + document.querySelector('.history').childElementCount + '|' + document.querySelectorAll('.log p:not(.visually-hidden)').length + '|' + " + vis(".headline")), "|0|0|false");
+  await p.ev(`document.querySelector('.site-nav a[href="#${L.p}"]').click()`); await p.sleep(300);
+  ok(t("link after clear prints again"), await p.ev(shown), L.p);
+  await run("fastfetch"); await p.sleep(200);
+  ok(t("fastfetch shows greeting"), await p.ev(shown + " + '|' + document.querySelector('.history').childElementCount + '|' + " + vis(".headline")), "|0|true");
+  await run(L.s); await p.send("Emulation.setEmulatedMedia", { media: "print" });
+  ok(t("print: all sections, no history"), await p.ev(shown + " + '|' + " + vis(".history") + " + '|' + " + vis(".echo")), L.all + "|false|false");
+  ok(t("print: black text"), await p.ev("getComputedStyle(document.querySelector('h1')).color"), "rgb(0, 0, 0)");
+  await p.send("Emulation.setEmulatedMedia", { media: "" });
+  await p.ev("document.querySelector('[data-set-mode=simple]').click()"); await p.sleep(200);
+  ok(t("simple: all sections"), await p.ev(shown), L.all);
+  ok(t("simple: no history"), await p.ev(vis(".history")), false);
+  ok(t("simple: no CRT"), await p.ev("getComputedStyle(document.body, '::after').content"), "none");
+  ok(t("simple: footer at bottom"), await p.ev(footerAtBottom), true);
+  await size(320, 640); await p.ev("document.querySelector('[data-set-mode=terminal]').click()"); await run(L.e); await run("zzz");
+  ok(t("320 no overflow"), await p.ev("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0);
+  ok(t("320 dock under 40%"), await p.ev("document.querySelector('.terminal').offsetHeight + document.querySelector('.site-footer').offsetHeight < 640 * .4"), true);
+  ok(t("320 status bar shows links only"), await p.ev("document.querySelector('.site-footer').offsetHeight - document.querySelector('.site-footer p').offsetHeight <= 70 && " + inView(".footer-links")), true);
+  await p.ev("window.scrollTo(0, 1e6)"); await p.sleep(100);
+  ok(t("320 legal line at end of page"), await p.ev(inView(".site-footer p")), true);
+  await size(320, 256); await p.sleep(100);
+  ok(t("short screen: nothing stuck"), await p.ev("getComputedStyle(document.querySelector('.terminal')).position + '|' + getComputedStyle(document.querySelector('.site-footer')).position"), "static|static");
+  await size(1920, 1080);
+  for (const page of L.path ? ["en/accessibility/", "en/site-map/"] : ["accessibilite/", "plan-du-site/", "404.html"]) {
+    await p.go(B + page);
+    ok(t(page + " footer at bottom"), await p.ev(footerAtBottom), true);
+    ok(t(page + " night"), await p.ev("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()"), "#9DD0DF");
+  }
+  ok(t("no console errors"), p.errors.join(" | "), "");
+}
+console.log(fail ? fail + " failure(s)" : "ALL OK"); c.proc.kill(); process.exit(fail ? 1 : 0);

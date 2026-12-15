@@ -1,6 +1,7 @@
 {
   "private": true,
   "scripts": {
+    "e2e": "node tools/e2e/run.mjs",
     "build": "esbuild assets/js/commands.js assets/js/logos.js assets/js/hooks.js assets/js/site.js --minify --charset=utf8 --target=es2022 --outdir=assets/js --out-extension:.js=.min.js && python3 tools/gen_themes.py && python3 tools/build_pages.py && python3 tools/sri.py"
   },
   "devDependencies": {

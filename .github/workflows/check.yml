@@ -21,3 +21,16 @@ jobs:
         run: node --test tools/test_hooks.mjs tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs
       - name: Fichiers minifiés et pages annexes à jour
         run: npm ci --ignore-scripts && npm run build && git diff --exit-code
+
+  navigateur:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Contrôles dans Chrome
+        run: node tools/e2e/run.mjs

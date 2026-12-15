@@ -1,0 +1,53 @@
+import { launch, BASE, out as tmp } from "./cdp.mjs";
+import { writeFileSync } from "node:fs";
+const at = tmp; const B = BASE, c = await launch(at("chrome-theme"));
+let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
+const bg = "getComputedStyle(document.documentElement).backgroundColor";
+const btn = "document.querySelector('.theme-toggle')";
+const vis = `!!${btn}?.getClientRects().length`;
+const loops = "document.getAnimations().filter(a => a.effect.getComputedTiming().endTime === Infinity && a.effect.target !== document.querySelector('.cursor')).length";
+const DARK = "rgb(24, 24, 24)", LIGHT = "rgb(255, 255, 255)";
+const p = await c.page();
+await p.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+const fresh = async (path, mode) => { await p.go(B + path); await p.ev("sessionStorage.clear()"); if (mode) await p.ev(`sessionStorage.setItem('mode','${mode}')`); await p.go("about:blank"); await p.go(B + path); await p.sleep(300); };
+const shot = async (name) => { await p.ev("document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).forEach(a => a.finish())"); const r = await p.send("Page.captureScreenshot"); writeFileSync(at(name), Buffer.from(r.result.data, "base64")); };
+const run = async (x, ms = 500) => { await p.ev("document.getElementById('cmd').focus()"); await p.type(x); await p.sleep(ms); };
+for (const path of ["", "en/", "accessibilite/", "en/site-map/"]) {
+  await fresh(path);
+  ok(path + " dark by default", await p.ev(bg), DARK);
+  await p.ev("document.querySelector('.settings-panel[hidden]') && document.querySelector('.settings-button').click()"); ok(path + " theme button", await p.ev(vis), true);
+  await p.ev(btn + "?.click()"); await p.sleep(100);
+  ok(path + " light after click", await p.ev(bg), LIGHT);
+  ok(path + " pressed", await p.ev(btn + "?.getAttribute('aria-pressed')"), "true");
+  ok(path + " theme-color", await p.ev("document.querySelector('meta[name=theme-color]').content.toUpperCase()"), "#FFFFFF");
+  await p.go("about:blank"); await p.go(B + path); await p.sleep(200);
+  ok(path + " light kept on reload", await p.ev(bg), LIGHT);
+  ok(path + " no screen effect in light", await p.ev(loops), 0);
+  ok(path + " no scan lines in light", await p.ev("getComputedStyle(document.body, '::after').content"), "none");
+  await p.ev(btn + "?.click()"); ok(path + " back to dark", await p.ev(bg), DARK);
+}
+for (const [path, other, section, there, light, same] of [["", "/en/", "competences", "skills", "theme clair", "lang fr"], ["en/", "/", "skills", "competences", "theme light", "lang en"]]) {
+  const t = (n) => (path || "fr/") + " " + n;
+  await fresh(path, "terminal");
+  if (!path) await shot("dark.png");
+  await run(light); ok(t(light), await p.ev(bg), LIGHT);
+  ok(t("confirmation shown"), await p.ev("document.querySelector('.log p:not(.visually-hidden):last-child')?.textContent.length > 0"), true);
+  await run("theme"); ok(t("theme toggles"), await p.ev(bg), DARK);
+  await run("theme"); ok(t("theme toggles back"), await p.ev(bg), LIGHT);
+  await run(section, 900);
+  if (!path) await shot("light.png");
+  ok(t("history lines indented like the rest"), await p.ev("[...document.querySelectorAll('.history > p')].every(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left >= 16; })"), true);
+  await run(same); ok(t("same language stays"), await p.ev("location.pathname"), "/" + path);
+  ok(t("says so"), await p.ev("document.querySelector('.log p:last-child')?.textContent.length > 0"), true);
+  await run("lang", 1500);
+  ok(t("lang switches page"), await p.ev("location.pathname"), other);
+  ok(t("keeps section"), await p.ev("location.hash"), "#" + there);
+  ok(t("keeps theme and mode"), await p.ev(bg + " + '|' + document.documentElement.dataset.mode"), LIGHT + "|terminal");
+}
+await fresh("", "simple"); await shot("simple.png");
+await p.ev("document.querySelector('.settings-panel[hidden]') && document.querySelector('.settings-button').click()"); ok("simple mode theme button", await p.ev(vis), true);
+await fresh(""); await shot("boot.png");
+await p.send("Emulation.setDeviceMetricsOverride", { width: 320, height: 640, deviceScaleFactor: 1, mobile: false }); await p.sleep(200);
+ok("320 no overflow", await p.ev("document.documentElement.scrollWidth - document.documentElement.clientWidth"), 0);
+ok("no console errors", p.errors.join(" | "), "");
+console.log(fail ? fail + " failure(s)" : "ALL OK"); c.proc.kill(); process.exit(fail ? 1 : 0);
