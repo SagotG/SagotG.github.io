@@ -62,3 +62,11 @@ test("Git sur chaque poste, Copilot sur celui de Tech Lead, Claude chez Abbeal",
     }
   }
 });
+
+test("Abbeal porte le logo Anthropic, et le texte le nomme", () => {
+  for (const page of ["index.html", "en/index.html"]) {
+    const [html, logos] = read(page).match(/<article class="job" id="abbeal" data-logos="([^"]+)"[\s\S]*?<\/article>/);
+    assert.ok(logos.split(" ").includes("anthropic"), page);
+    assert.ok(html.includes("Claude (Anthropic)"), page);
+  }
+});
