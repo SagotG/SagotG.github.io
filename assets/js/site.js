@@ -189,6 +189,104 @@
       event.preventDefault();
     });
 
+    // Une commande lancée par un bouton (liste, en-tête, manuel) plutôt que tapée
+    function launch(text) {
+      input.value = "";
+      refresh();
+      run(text);
+      // Le tableau de bord et le manuel gardent le focus qu'ils viennent de prendre
+      if (main.classList.contains("in-dash") || document.querySelector("dialog[open]")) return;
+      // Au tactile, ne pas ouvrir le clavier : le focus reste sur la page
+      if (finePointer()) input.focus({ preventScroll: true });
+      else fromCommand = false;
+    }
+
+    // « aide » : un manuel à la « man », dans un écran modal. Flèches pour choisir une commande ou
+    // une option, Entrée pour la lancer, q ou Échap pour quitter
+    function openMan() {
+      var about = {
+        home: say2("revenir à l’accueil", "go back home"),
+        help: say2("ouvrir ce manuel (ou « man »)", "open this manual (or “man”)"),
+        tree: say2("tableau de bord des catégories ; -a affiche tout", "category dashboard; -a shows everything"),
+        email: say2("écrire un courriel", "write an email"),
+        linkedin: say2("ouvrir le profil LinkedIn", "open the LinkedIn profile"),
+        simple: say2("passer à la version accessible", "switch to the accessible version"),
+        clear: say2("effacer l’écran", "clear the screen"),
+        reset: say2("revenir à un écran propre", "start over with a clean screen"),
+        theme: say2("changer de thème", "change the theme"),
+        lang: say2("changer de langue", "change the language"),
+        shutdown: say2("éteindre le système", "shut down the system")
+      };
+      var alias = { accueil: "home", aide: "help", courriel: "email" };
+      var options = { tree: ["-a"], theme: say2("clair sombre", "light dark").split(" "), lang: ["fr", "en"] };
+      var dialog = element("dialog", "man", "");
+      var title = element("h2", "man-title", say2("SAGOT(1) — Manuel", "SAGOT(1) — Manual"));
+      var rows = [];
+      title.id = "man-title";
+      dialog.setAttribute("aria-labelledby", "man-title");
+      dialog.appendChild(title);
+      function section(heading) { dialog.appendChild(element("h3", "", heading)); }
+      function button(text, className) {
+        var b = element("button", className, text);
+        b.type = "button";
+        return b;
+      }
+      function list(names, describe) {
+        var ul = element("ul", "man-list", "");
+        names.forEach(function (name) {
+          var call = element("span", "man-call", "");
+          var buttons = [button(name, "man-command")].concat((options[name] || []).map(function (o) { return button(o, "man-option"); }));
+          buttons.forEach(function (b, i) {
+            var text = i ? name + " " + b.textContent : name;
+            b.setAttribute("data-man", text);
+            b.setAttribute("aria-describedby", "man-" + name);
+            if (i) b.setAttribute("aria-label", text);
+            b.addEventListener("click", function () { dialog.close(); dialog.remove(); launch(text); });
+            call.appendChild(b);
+          });
+          var description = element("span", "man-desc", describe(name));
+          description.id = "man-" + name;
+          var li = element("li", "", "");
+          li.append(call, description);
+          ul.appendChild(li);
+          rows.push(buttons);
+        });
+        dialog.appendChild(ul);
+      }
+      section(say2("NOM", "NAME"));
+      dialog.appendChild(element("p", "", say2("sagot — le portfolio de Guillaume Sagot, au terminal", "sagot — Guillaume Sagot’s portfolio, in a terminal")));
+      section("SYNOPSIS");
+      dialog.appendChild(element("p", "", say2(
+        "commande [option] — aussi : 1 à 7, cd, cat. Ctrl+L : effacer ; Ctrl+C : abandonner la ligne ; flèche droite : accepter la suggestion ; flèches haut et bas : historique.",
+        "command [option] — also: 1 to 7, cd, cat. Ctrl+L: clear; Ctrl+C: drop the line; right arrow: accept the suggestion; up and down arrows: history.")));
+      section(say2("CATÉGORIES", "CATEGORIES"));
+      list(ids, function (id) { return document.getElementById(id).querySelector("h2").textContent.replace("#", "").trim(); });
+      section(say2("COMMANDES", "COMMANDS"));
+      list(words, function (word) { return about[alias[word] || word]; });
+      var quit = button(say2("q : quitter", "q: quit"), "dash-button man-quit");
+      var status = element("div", "man-status", "");
+      status.append(quit, element("span", "", say2("↑↓ choisir · ←→ option · Entrée lancer", "↑↓ choose · ←→ option · Enter run")));
+      dialog.appendChild(status);
+      document.body.appendChild(dialog);
+      quit.addEventListener("click", function () { dialog.close(); });
+      dialog.addEventListener("close", function () { dialog.remove(); });
+      // Lettres et flèches : dans le manuel seulement (WCAG 2.1.4)
+      dialog.addEventListener("keydown", function (event) {
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        var row = rows.findIndex(function (r) { return r.indexOf(document.activeElement) !== -1; });
+        var down = { ArrowDown: 1, ArrowUp: -1 }[event.key], side = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (event.key === "q") dialog.close();
+        else if (down) rows[(row + down + rows.length) % rows.length][0].focus();
+        else if (side && row !== -1) {
+          var next = rows[row][rows[row].indexOf(document.activeElement) + side];
+          if (next) next.focus();
+        } else return;
+        event.preventDefault();
+      });
+      dialog.showModal();
+      rows[0][0].focus();
+    }
+
     // Un span par suite de cases de même couleur ; des classes, car une copie d'attribut style tomberait sous la CSP
     function drawing(logo) {
       var pre = element("pre", "", "");
@@ -441,8 +539,8 @@
         return say(log.getAttribute("data-" + theme));
       }
       if (command.type === "lang") return switchLanguage(command.value);
-      if (command.type === "help") say(message("help"));
-      else if (command.type === "shutdown") return confirmShutdown();
+      if (command.type === "help") return openMan();
+      if (command.type === "shutdown") return confirmShutdown();
       else if (command.type === "linkedin") location.href = document.querySelector('a[href*="linkedin.com"]').getAttribute("href");
       else if (command.type === "email") location.href = "mailto:" + decode(document.querySelector("[data-mail]").getAttribute("data-mail"));
       else say(message("unknown", text));
@@ -515,16 +613,7 @@
 
     // Boutons « Effacer » et « Recommencer » : la même chose que taper la commande
     document.querySelectorAll("[data-run]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        input.value = "";
-        refresh();
-        run(button.getAttribute("data-run"));
-        // Le tableau de bord garde le focus qu'il vient de prendre
-        if (main.classList.contains("in-dash")) return;
-        // Au tactile, ne pas ouvrir le clavier : le focus reste sur la page
-        if (finePointer()) input.focus({ preventScroll: true });
-        else fromCommand = false;
-      });
+      button.addEventListener("click", function () { launch(button.getAttribute("data-run")); });
     });
     // Comme dans un terminal, un clic dans le vide de l'écran redonne la main à la saisie
     document.addEventListener("click", function (event) {

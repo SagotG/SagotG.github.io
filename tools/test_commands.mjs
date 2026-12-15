@@ -73,3 +73,7 @@ test("tree et son option « tout »", () => {
 test("shutdown", () => {
   for (const input of ["shutdown", "Shutdown", "poweroff"]) assert.deepEqual(parseCommand(input, []), { type: "shutdown" }, input);
 });
+
+test("man ouvre le manuel", () => {
+  for (const input of ["man", "aide", "help"]) assert.deepEqual(parseCommand(input, []), { type: "help" }, input);
+});

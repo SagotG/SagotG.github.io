@@ -4,7 +4,7 @@
 
   // Map et non objet : « constructor » ou « __proto__ » ne doivent rien trouver
   var COMMANDS = new Map([
-    ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"],
+    ["accueil", "home"], ["home", "home"], ["aide", "help"], ["help", "help"], ["ls", "help"], ["man", "help"],
     ["courriel", "email"], ["email", "email"], ["linkedin", "linkedin"], ["simple", "simple"], ["clear", "clear"],
     ["fastfetch", "home"], ["shutdown", "shutdown"], ["poweroff", "shutdown"], ["reset", "home"],
   ]);

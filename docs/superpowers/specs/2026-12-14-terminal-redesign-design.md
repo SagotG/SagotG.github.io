@@ -275,3 +275,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Bouton « Réglages » (volet : Effacer, thème, scintillement, langue). « Recommencer » reste à côté.
 - Mode simple et mode terminal : boutons à icône (livre ouvert, invite), avec nom accessible et infobulle.
 - Bouton « I/O » lie de vin (#722F37, texte blanc).
+
+## 24. Manuel interactif (2026-12-14)
+
+- `aide`, `help`, `man` ou `ls` ouvrent une page façon `man` dans un dialogue : commandes en gras et couleur d'accent, options soulignées.
+- ↑↓ choisissent la commande, ←→ l'option, Entrée la lance, `q` ou Échap quitte. Remplace la ligne d'aide du journal.
