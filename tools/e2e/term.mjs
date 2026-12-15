@@ -1,6 +1,5 @@
 import { launch, BASE, out as tmp } from "./cdp.mjs";
-import { rmSync } from "node:fs";
-const dir = new URL("./chrome-term", import.meta.url).pathname; rmSync(dir, { recursive: true, force: true });
+const dir = tmp("chrome");
 const B = BASE, c = await launch(dir);
 let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
 const vis = (s) => `!!document.querySelector('${s}')?.getClientRects().length`;
