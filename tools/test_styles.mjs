@@ -94,3 +94,15 @@ test("la déclaration décrit l'horloge et l'emplacement réel du bouton « Scin
     assert.doesNotMatch(html, /onglet courant|current tab|de l’en-tête\. Tout|button in the header/, page);
   }
 });
+
+test("toutes les pages chargent la feuille minifiée, plus petite que la source", async () => {
+  const { readdirSync, statSync } = await import("node:fs");
+  const root = new URL("../", import.meta.url);
+  const pages = ["index.html", "en/index.html", "404.html", "accessibilite/index.html", "en/accessibility/index.html", "plan-du-site/index.html", "en/site-map/index.html"];
+  for (const page of pages) {
+    const html = readFileSync(new URL(page, root), "utf8");
+    assert.match(html, /href="[^"]*assets\/css\/style\.min\.css"/, page);
+    assert.doesNotMatch(html, /assets\/css\/style\.css"/, page);
+  }
+  assert.ok(statSync(new URL("assets/css/style.min.css", root)).size < statSync(new URL("assets/css/style.css", root)).size * 0.85);
+});

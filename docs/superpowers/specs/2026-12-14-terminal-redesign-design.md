@@ -334,3 +334,11 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - L'étape version s'intitule « Sélectionner la version », Terminal est préselectionné (`aria-current`, focus) et un texte explicatif, relié au groupe par `aria-describedby`, dit que Terminal est une expérience moins accessible et que Accessible est beaucoup plus lisible.
 - Après un changement de langue, l'assistant reprend à l'étape thème (`session setup=theme`).
 - Contrôle : `tools/e2e/setup.mjs`.
+
+## 34. Revue de code et ressources (2026-12-15)
+
+- Feuille de style minifiée (`style.min.css`, générée par `npm run build`, la source reste `style.css`) : 45,3 → 34,3 Ko, 11,7 → 8,2 Ko compressés, sur le chemin critique du rendu.
+- Effet d'écran cathodique : la trame qui rampe (`crawl`) est une translation d'une période (4 px) composée par le GPU au lieu d'un `background-position` qui redessinait tout l'écran ; le décrochage (`tear`) est une rafale de 0,45 s posée toutes les 6 s par `site.js` (`data-glitch`) au lieu d'une animation continue sur `text-shadow`. Coût au repos en mode terminal : 682 → 79 ms de CPU par 10 s.
+- Horloge : un réveil par seconde pile, aucun figée ou onglet caché (avant : 4 par seconde en permanence).
+- Baleines : emplacements d'uniformes mis en cache, une matrice par baleine et par image (avant : deux), code mort retiré.
+- CI : actions épinglées par empreinte, annulation des exécutions périmées, délai maximal, Dependabot hebdomadaire (actions et esbuild). Capture d'écran oubliée retirée du dépôt.

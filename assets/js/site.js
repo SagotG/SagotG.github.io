@@ -353,6 +353,19 @@
       root.setAttribute("data-refresh", on[0] ? "on" : "off");
       button.setAttribute("aria-pressed", String(on[0]));
       button.hidden = false;
+      if (!on[0]) return;
+      // Le glitch est une rafale brève toutes les 6 s, pas une animation continue (voir « tear » dans le CSS).
+      var end;
+      var timer = setInterval(function () {
+        if (document.hidden) return;
+        root.setAttribute("data-glitch", "");
+        end = setTimeout(function () { root.removeAttribute("data-glitch"); }, 500);
+      }, 6000);
+      return function () {
+        clearInterval(timer);
+        clearTimeout(end);
+        root.removeAttribute("data-glitch");
+      };
     }, [on[0]]);
     useEvent(button, "click", function () {
       session.set("refresh", on[0] ? "off" : "on");
@@ -395,11 +408,26 @@
   function Clock(button) {
     function now() { return new Date().toTimeString().slice(0, 8); }
     var time = useState(now), frozen = useState(false);
+    useEffect(function () { button.hidden = false; }, []);
+    // Un réveil par seconde pile ; aucun quand l'horloge est figée ou l'onglet caché.
     useEffect(function () {
-      button.hidden = false;
-      var timer = setInterval(function () { time[1](now()); }, 250);
-      return function () { clearInterval(timer); };
-    }, []);
+      if (frozen[0]) return;
+      var timer;
+      function tick() {
+        time[1](now());
+        timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+      }
+      function visibility() {
+        clearTimeout(timer);
+        if (!document.hidden) tick();
+      }
+      visibility();
+      document.addEventListener("visibilitychange", visibility);
+      return function () {
+        clearTimeout(timer);
+        document.removeEventListener("visibilitychange", visibility);
+      };
+    }, [frozen[0]]);
     useEffect(function () {
       button.setAttribute("aria-pressed", String(frozen[0]));
       if (!frozen[0]) button.querySelector("time").textContent = time[0];

@@ -95,11 +95,6 @@ const perspective = (fov, aspect, near, far) => {
   const f = 1 / Math.tan(fov / 2);
   return Float32Array.of(f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0);
 };
-const apply = (m, [x, y, z]) => {
-  const w = m[3] * x + m[7] * y + m[11] * z + m[15];
-  return [(m[0] * x + m[4] * y + m[8] * z + m[12]) / w, (m[1] * x + m[5] * y + m[9] * z + m[13]) / w, (m[2] * x + m[6] * y + m[10] * z + m[14]) / w];
-};
-
 const WHALE_VERTEX = `#version 300 es
 in vec4 aPos; in vec3 aColor;
 uniform mat4 uViewProj, uModel; uniform float uTime, uPhase;
@@ -197,7 +192,14 @@ const start = (canvas, { still = false } = {}) => {
   const whaleVao = vao(() => { buffer(gl, whale.data); attribute(gl, whaleProgram, "aPos", 4, STRIDE, 0); attribute(gl, whaleProgram, "aColor", 3, STRIDE, 4); });
   const sparkVao = vao(() => { buffer(gl, sparks); attribute(gl, sparkProgram, "aSeed", 3, 3, 0); });
   const emptyVao = vao(() => {});
-  const uniform = (program, name) => gl.getUniformLocation(program, name);
+  // Les emplacements d'uniformes sont fixes : on ne les redemande pas au GPU à chaque image
+  const locations = new Map();
+  const uniform = (program, name) => {
+    let known = locations.get(program);
+    if (!known) locations.set(program, (known = new Map()));
+    if (!known.has(name)) known.set(name, gl.getUniformLocation(program, name));
+    return known.get(name);
+  };
   // Écart de chaque baleine à sa place de départ, cap et inclinaison lissés
   const swim = POD.map(() => ({ at: [0, 0], yaw: -0.32, pitch: 0 }));
   const pointer = { x: 0, y: 0, seen: false, last: 0 };
@@ -259,14 +261,17 @@ const start = (canvas, { still = false } = {}) => {
       }
       whale.at = next;
     });
+    // Une seule matrice par baleine et par image, réutilisée par les deux passes
+    const placements = POD.map((member, i) => {
+      const drift = [Math.sin(time * 0.21 + i) * 0.6, Math.sin(time * 0.33 + i * 2) * 0.5, Math.sin(time * 0.17 + i * 3) * 0.7];
+      const [ox, oy] = swim[i].at, home = homes[i];
+      return mul(translate(home[0] + ox + drift[0], home[1] + oy + drift[1], member.at[2] + drift[2]), mul(turnY(swim[i].yaw), mul(turnZ(swim[i].pitch + 0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
+    });
     // Filaments bleus opaques d'abord, puis leur lueur additive
     [[gl.ONE_MINUS_SRC_ALPHA, 0], [gl.ONE, 1]].forEach(([blend, glow]) => {
       gl.blendFunc(gl.SRC_ALPHA, blend);
       gl.uniform1f(uniform(whaleProgram, "uGlow"), glow);
-      POD.forEach((member, i) => {
-        const drift = [Math.sin(time * 0.21 + i) * 0.6, Math.sin(time * 0.33 + i * 2) * 0.5, Math.sin(time * 0.17 + i * 3) * 0.7];
-        const [ox, oy] = swim[i].at, home = homes[i];
-        const placed = mul(translate(home[0] + ox + drift[0], home[1] + oy + drift[1], member.at[2] + drift[2]), mul(turnY(swim[i].yaw), mul(turnZ(swim[i].pitch + 0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
+      placements.forEach((placed, i) => {
         gl.uniformMatrix4fv(uniform(whaleProgram, "uModel"), false, placed);
         gl.uniform1f(uniform(whaleProgram, "uPhase"), i * 1.7);
         gl.drawArrays(gl.LINES, 0, whale.count);

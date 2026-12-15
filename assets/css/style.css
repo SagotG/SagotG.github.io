@@ -514,24 +514,27 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
     background: linear-gradient(transparent, rgb(255 255 255 / var(--roll)), transparent);
     animation: roll 6s linear infinite;
   }
-  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body::after { animation: crawl .4s linear infinite; }
+  /* Translation d'une période de la trame (4 px) : même image qu'avec background-position, mais composée par le GPU, sans redessin */
+  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body::after { top: -4px; will-change: transform; animation: crawl .4s linear infinite; }
   /* Le décrochage incline la page : sans cela une barre horizontale apparaît un instant.
      Le « auto » sur html évite que le « clip » de body soit reporté sur la fenêtre */
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) { overflow-x: auto; }
   :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) body { overflow-x: clip; }
-  :root[data-refresh="on"]:not([data-mode="simple"]):not([data-theme="light"]) main { animation: tear 6s steps(1) infinite; }
+  :root[data-refresh="on"][data-glitch]:not([data-mode="simple"]):not([data-theme="light"]) main { animation: tear .45s steps(1); }
   :root[data-refresh="on"]:not([data-mode="simple"]) .prompt input:focus ~ .cursor { animation: blink 1.06s steps(1) infinite; }
 }
 @keyframes blink { 50% { opacity: 0; } }
 @keyframes roll { from { transform: translateY(-20vh); } to { transform: translateY(110vh); } }
-@keyframes crawl { from { background-position: 0 0; } to { background-position: 0 4px; } }
-/* Glitch : deux soubresauts brefs par cycle, avec séparation des couleurs. Chaque étape fixe text-shadow,
-   sinon la précédente resterait */
+@keyframes crawl { from { transform: translateY(0); } to { transform: translateY(4px); } }
+/* Glitch : une rafale de 0,45 s toutes les 6 s (site.js pose data-glitch), avec séparation des couleurs.
+   Hors rafale rien ne tourne : text-shadow n'est pas animable par le GPU et coûtait ~25 ms de CPU par seconde.
+   Chaque étape fixe text-shadow, sinon la précédente resterait */
 @keyframes tear {
-  0%, 93%, 97.5% { transform: none; text-shadow: inherit; }
-  90% { transform: translateX(9px) skewX(.6deg); text-shadow: 4px 0 rgb(255 0 90 / .75), -4px 0 rgb(0 240 255 / .75); }
-  91.5% { transform: translateX(-7px); text-shadow: -4px 0 rgb(255 0 90 / .75), 4px 0 rgb(0 240 255 / .75); }
-  96% { transform: translate(4px, 2px) skewX(-.4deg); text-shadow: 3px 0 rgb(255 0 90 / .75), -3px 0 rgb(0 240 255 / .75); }
+  0% { transform: translateX(9px) skewX(.6deg); text-shadow: 4px 0 rgb(255 0 90 / .75), -4px 0 rgb(0 240 255 / .75); }
+  20% { transform: translateX(-7px); text-shadow: -4px 0 rgb(255 0 90 / .75), 4px 0 rgb(0 240 255 / .75); }
+  40% { transform: none; text-shadow: inherit; }
+  70% { transform: translate(4px, 2px) skewX(-.4deg); text-shadow: 3px 0 rgb(255 0 90 / .75), -3px 0 rgb(0 240 255 / .75); }
+  85% { transform: none; text-shadow: inherit; }
 }
 
 /* Démarrage et invite de commande */
