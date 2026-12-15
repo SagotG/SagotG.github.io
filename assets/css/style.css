@@ -596,6 +596,10 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   .ghost { color: GrayText; }
   .prompt input.has-cursor { caret-color: auto; }
   .cursor { display: none; }
+  /* Les bordures transparentes deviennent visibles : l'élément choisi ne se distinguait plus */
+  .site-nav a:not([aria-current]), .site-nav.ready a:not([aria-current]), .settings.ready .settings-panel .swatch { border-color: Canvas; }
+  .site-header .site-nav a[aria-current], .site-header .site-nav a[aria-current]::before, [data-mode] .site-header .top-clock[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+  .settings.ready .settings-panel .swatch[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
   .dash-row[aria-current], .dash-row[aria-current] span, .dash-button[aria-pressed="true"], .theme-toggle[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
 }
 

@@ -18,8 +18,8 @@
 <meta property="og:locale" content="en_CA">
 <meta name="theme-color" content="#181818">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-RpUR4mMnNwrMw2IWWyIw9UZs193B2N7DAOJesuPdajtaf6UNjujXYKG6/xn1fJT+" crossorigin="anonymous">
-<script src="../../assets/js/hooks.min.js" integrity="sha384-zJDaCy7MZDgB6/SRSFPWy5DlVy5gy8k5JLgrCC+TZG/Tx79jHMbh/ShdcQT51t56" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../../assets/css/style.css" integrity="sha384-BT4wdmTRvHwu+7MU93TVjolbCY4rGW39Z8eBrmoAh1wgUpB6ZqbarfcXQ7GwYdbA" crossorigin="anonymous">
+<script src="../../assets/js/hooks.min.js" integrity="sha384-c38nH3VvB2ENLZUYIEa2B3rtKg5dNBw62qJDh6nUB1/nm9KZWFQ5gej3BakarPQS" crossorigin="anonymous"></script>
 <script src="../../assets/js/site.min.js" integrity="sha384-AR8c9h65dQZubkijrVw3eiI0fA8y2VEjTU051eyVgBIXIWnaiSsz3N4l0r0DkA/A" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -165,7 +165,7 @@
         <caption class="visually-hidden">Topic 3: Colours</caption>
         <thead><tr><th scope="col">Criterion</th><th scope="col">Description</th><th scope="col">Result</th></tr></thead>
         <tbody>
-            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the current tab is outlined and an unknown command is underlined and reported in a message.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">3.1</th><td><p>Is information not conveyed by colour alone?</p><p class="note">Links are underlined; the current menu section has a bar and a background, and is exposed with aria-current; an unknown command is underlined and reported in a message.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">3.2</th><td><p>Is the contrast between text and background colours sufficient?</p><p class="note">All text exceeds 7:1, in both the dark and light themes, including under the scan lines.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">3.3</th><td><p>Do user interface components and informative graphics have sufficient contrast?</p><p class="note">Borders and focus outline: at least 3:1.</p></td><td class="result-c">Compliant</td></tr>
         </tbody>
@@ -325,7 +325,7 @@
             <tr><th scope="row">13.5</th><td><p>Does each cryptic content have an alternative?</p><p class="note">Decorative ASCII art hidden from assistive technologies: the name is real text in the h1 and the companies and technologies in the logos are named in each job’s text; the “#” anchor symbol has an explicit label.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.6</th><td><p>Is the alternative of each cryptic content relevant?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.7</th><td><p>Are sudden brightness changes and flashes used correctly?</p><p class="note">No flash: screen effects, including continuous ones, change brightness only very slightly.</p></td><td class="result-c">Compliant</td></tr>
-            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">Entry animations last 3 s at most; the simulated boot of the home page (6.5 s, once per session) can be skipped with a button, a key or a click, like the simulated shutdown (10 s, started and confirmed by the user). The continuous screen refresh effect and blinking cursor are stopped with the “Flicker” button in the header. Everything is disabled by the reduced motion preference.</p></td><td class="result-c">Compliant</td></tr>
+            <tr><th scope="row">13.8</th><td><p>Can each moving or blinking content be controlled?</p><p class="note">Entry animations last 3 s at most; the simulated boot of the home page (6.5 s, once per session) can be skipped with a button, a key or a click, like the simulated shutdown (10 s, started and confirmed by the user). The continuous screen refresh effect and blinking cursor are stopped with the “Flicker” button in the settings; these animations are disabled by the reduced motion preference. The clock in the top bar changes every second: one click on it freezes it, another restarts it.</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.9</th><td><p>Is content viewable in any screen orientation?</p></td><td class="result-c">Compliant</td></tr>
             <tr><th scope="row">13.10</th><td><p>Are complex-gesture features usable with a simple gesture?</p></td><td class="result-na">Not applicable</td></tr>
             <tr><th scope="row">13.11</th><td><p>Can single-pointer actions be cancelled?</p><p class="note">Native elements, activated on release.</p></td><td class="result-c">Compliant</td></tr>

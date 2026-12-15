@@ -85,3 +85,12 @@ test("six palettes sombres et six claires, complètes, chacune avec son bouton d
     assert.deepEqual([...html.matchAll(/data-pick="([\w-]+)"/g)].map((m) => m[1]).sort(), ids, page);
   }
 });
+
+test("la déclaration décrit l'horloge et l'emplacement réel du bouton « Scintillement »", () => {
+  const read = (page) => readFileSync(new URL("../" + page, import.meta.url), "utf8");
+  for (const [page, clock, settings] of [["accessibilite/index.html", /horloge/, /réglages/], ["en/accessibility/index.html", /clock/, /settings/]]) {
+    const html = read(page);
+    assert.match(html, clock, page); assert.match(html, settings, page);
+    assert.doesNotMatch(html, /onglet courant|current tab|de l’en-tête\. Tout|button in the header/, page);
+  }
+});

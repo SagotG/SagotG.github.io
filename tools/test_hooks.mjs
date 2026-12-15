@@ -59,3 +59,17 @@ test("session : lit et écrit sessionStorage, et s’en passe s’il est refusé
   globalThis.sessionStorage = { getItem() { throw new Error("refusé"); }, setItem() { throw new Error("refusé"); }, removeItem() { throw new Error("refusé"); } };
   session.set("k", "v"); session.remove("k"); assert.equal(session.get("k"), null);
 });
+
+test("une erreur dans un rendu ou un effet ne fige pas le composant", () => {
+  let set, renders = 0;
+  const app = mount(() => {
+    const [n, setN] = useState(0); set = setN; renders++;
+    if (n === 1) throw new Error("rendu");
+    useEffect(() => { if (n === 3) throw new Error("effet"); }, [n]);
+    return n;
+  });
+  assert.throws(() => set(1), /rendu/);
+  set(2); assert.equal(app.value, 2);
+  assert.throws(() => set(3), /effet/);
+  set(4); assert.equal(app.value, 4); assert.equal(renders, 5);
+});

@@ -20,18 +20,21 @@
         return;
       }
       self.busy = true;
-      do {
-        const outer = running;
-        Object.assign(self, { dirty: false, at: 0, effects: [] });
-        running = self;
-        try {
-          handle.value = component();
-        } finally {
-          running = outer;
-        }
-        self.effects.forEach((run) => run());
-      } while (self.dirty);
-      self.busy = false;
+      try {
+        do {
+          const outer = running;
+          Object.assign(self, { dirty: false, at: 0, effects: [] });
+          running = self;
+          try {
+            handle.value = component();
+          } finally {
+            running = outer;
+          }
+          self.effects.forEach((run) => run());
+        } while (self.dirty);
+      } finally {
+        self.busy = false;
+      }
     };
     self.render();
     return handle;
