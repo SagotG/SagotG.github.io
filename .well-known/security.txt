@@ -1,0 +1,4 @@
+Contact: https://github.com/SagotG/SagotG.github.io/security/advisories/new
+Expires: 2027-12-15T00:00:00Z
+Preferred-Languages: fr, en
+Policy: https://github.com/SagotG/SagotG.github.io/blob/main/SECURITY.md

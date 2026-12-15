@@ -342,3 +342,10 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Horloge : un réveil par seconde pile, aucun figée ou onglet caché (avant : 4 par seconde en permanence).
 - Baleines : emplacements d'uniformes mis en cache, une matrice par baleine et par image (avant : deux), code mort retiré.
 - CI : actions épinglées par empreinte, annulation des exécutions périmées, délai maximal, Dependabot hebdomadaire (actions et esbuild). Capture d'écran oubliée retirée du dépôt.
+
+## 35. Sécurité (2026-12-15)
+
+- Audit du dépôt : aucun secret, courriel absent du dépôt et de l'historique, commits signés de l'adresse `noreply` de GitHub, `npm audit` sans vulnérabilité, aucune API d'injection dans le JavaScript (pas d'`innerHTML`, d'`eval` ni de `document.write`), valeurs de session validées.
+- Réglages GitHub : HTTPS imposé sur Pages (le domaine personnalisé répondait en HTTP, et l'ancienne adresse y redirigeait), alertes de vulnérabilités et correctifs automatiques Dependabot, signalement privé des vulnérabilités. Détection de secrets et protection à la poussée déjà actives.
+- `SECURITY.md` et `.well-known/security.txt` (à renouveler avant la date `Expires`, 2027-12-15).
+- Limites connues : GitHub Pages ne permet pas d'envoyer d'en-têtes HTTP, donc ni `frame-ancestors`, ni HSTS préchargé, ni `Permissions-Policy` ; la CSP passe par une balise `meta`. `whales.min.js` est chargé par `import()`, sans SRI.
