@@ -15,7 +15,7 @@ for (const [path, words] of [["", { off: "Démarrer" }], ["en/", { off: "Start" 
   await enter(""); ok(t("boot screen: no power button"), await vis(".power-button"), false);
   await enter("simple"); ok(t("simple: power button"), await vis(".power-button"), true);
   await enter("terminal"); ok(t("terminal: power button"), await vis(".power-button"), true);
-  ok(t("button name"), await p.ev("document.querySelector('.power-button')?.textContent.startsWith('I/O')"), true);
+  ok(t("button name"), await p.ev("/^(Éteindre|Shut down)$/.test(document.querySelector('.power-button')?.textContent)"), true);
   await p.ev("document.querySelector('.power-button')?.focus(); document.querySelector('.power-button')?.click()"); await p.sleep(300);
   ok(t("confirmation opens"), await open(), true);
   ok(t("in capitals"), await p.ev("getComputedStyle(document.querySelector('dialog.confirm') ?? document.body).textTransform"), "uppercase");

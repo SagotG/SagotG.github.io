@@ -310,3 +310,7 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Contraste forcé : section courante, thème choisi et horloge figée restent distincts.
 - Une erreur dans un composant ne le fige plus.
 - Les contrôles en navigateur sont dans `tools/e2e/` et lancés par la CI.
+
+## 31. Boutons de la barre (2026-12-14)
+
+- Mode simple en vert, réglages en jaune orangé, arrêt en vermillon avec une icône marche/arrêt. Contrastes mesurés dans les quatorze thèmes par `tools/e2e/buttons.mjs`.

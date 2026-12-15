@@ -33,7 +33,7 @@ for (const [path, L] of [["", ["Réglages", "Mode simple"]], ["en/", ["Settings"
   await open(); await p.ev("document.querySelector('.settings-panel [data-run=clear]').click()"); await p.sleep(200);
   ok(t("clear closes it"), await p.ev("document.querySelector('.settings-panel').hidden + '|' + document.querySelector('main').classList.contains('cleared')"), "true|true");
   ok(t("easy mode: icon and name"), await p.ev("(() => { const b = document.querySelector('.mode-button[data-set-mode=simple]'); return !!b.querySelector('svg[aria-hidden]') + '|' + b.textContent.trim() + '|' + b.title + '|' + (b.getBoundingClientRect().width < 50); })()"), `true|${L[1]}|${L[1]}|true`);
-  ok(t("I/O wine"), await p.ev("(() => { const s = getComputedStyle(document.querySelector('.power-button')); return s.backgroundColor + '|' + s.color; })()"), "rgb(114, 47, 55)|rgb(255, 255, 255)");
+  ok(t("I/O vermilion"), await p.ev("(() => { const s = getComputedStyle(document.querySelector('.power-button')); return s.backgroundColor + '|' + s.color; })()"), "rgb(201, 53, 31)|rgb(255, 255, 255)");
   for (const w of [1400, 320]) {
     await size(w, 640); await p.sleep(200); await open(); await p.sleep(200);
     ok(t(w + " panel on screen"), await p.ev("(() => { const r = document.querySelector('.settings-panel').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })()"), true);
