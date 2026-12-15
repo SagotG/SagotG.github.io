@@ -90,6 +90,21 @@ def button(ident, name, base, colors, lang):
             f'<span class="visually-hidden">{name} ({shade})</span></button>')
 
 
+def setup_step(every, lang):
+    fr = lang == "fr"
+    rows = []
+    for n, ident in enumerate(sorted(every, key=lambda i: i.split("-")[0] != "dark"), 1):
+        name = every[ident][0]
+        shade = ("sombre" if fr else "dark") if ident.startswith("dark") else ("clair" if fr else "light")
+        mark = (" — par défaut" if fr else " — default") if ident == "dark" else ""
+        rows.append(f'      <button type="button" class="setup-choice" data-theme-pick="{ident}">{n}) {name} ({shade}){mark}</button>\n')
+    title = "Sélectionner le thème" if fr else "Select the theme"
+    back = "Langue" if fr else "Language"
+    return (f'    <div class="setup-step" data-step="theme" role="group" aria-labelledby="setup-theme" hidden>\n'
+            f'      <p class="setup-title" id="setup-theme">&gt; {title}</p>\n' + "".join(rows) +
+            f'      <button type="button" class="setup-choice" data-back="lang">0) {back}</button>\n    </div>\n')
+
+
 def main():
     css = "".join(
         f':root[data-palette="{ident}"] {{ ' + "".join(f"--{k}: #{v}; " for k, v in variables(base, colors, ident.startswith("dark")).items()) + "}\n"
@@ -102,6 +117,7 @@ def main():
             buttons = "".join(f"            {button(i, *every[i], lang)}\n" for i in every if i.split("-")[0] == tone)
             groups += f'          <div class="swatches" role="group" aria-label="{title}">\n            <p aria-hidden="true">{title}</p>\n{buttons}          </div>\n'
         between(ROOT / page, "<!-- themes:debut -->\n", "          <!-- themes:fin -->", groups)
+        between(ROOT / page, "<!-- setup-themes:debut -->\n", "    <!-- setup-themes:fin -->", setup_step(every, lang))
 
 
 if __name__ == "__main__":

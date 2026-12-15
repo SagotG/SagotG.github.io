@@ -537,6 +537,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Démarrage et invite de commande */
 .setup-title { margin: 0 0 .25rem; color: var(--accent); }
 .setup-choice { font: inherit; text-transform: uppercase; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--radius); padding: .15rem .6rem; cursor: pointer; }
+.setup-choice[aria-current="true"] { border-color: var(--accent); }
+.setup-note { max-width: 60ch; margin: 0 0 .5rem; text-transform: none; line-height: 1.5; }
 .setup-choice:hover, .setup-choice:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; }
 .history, .log, .echo, .terminal { font-family: var(--mono); }
 .echo, .log p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }

@@ -20,11 +20,11 @@
 <meta property="og:locale:alternate" content="en_CA">
 <meta name="theme-color" content="#181818">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-XESp2K/J3gpuBfRhrwKYIYa5pi748oPCI8O3EBQ0qEqsKi2Lj2g3xfUe2c1JxkpP" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-dr1wWCGN4GyxEuQlOk1/Uu8fDjRNkuPUyphRWxsZN+45S7X6Xc/X3Ok2ZNcSE6KI" crossorigin="anonymous">
 <script src="assets/js/commands.min.js" integrity="sha384-1NDC9QCS/rCu92Jo60zvUqLckLSle9KvYfpoJAXVhx4LtpKrgR8TZ3Zzr77A/XrR" crossorigin="anonymous"></script>
 <script src="assets/js/logos.min.js" integrity="sha384-hzvi9CT6hE34C/cxaylFuRTSS2f2QGLLW61EhnWz8MMargpBJxprYeLicDIbUR27" crossorigin="anonymous" defer></script>
 <script src="assets/js/hooks.min.js" integrity="sha384-c38nH3VvB2ENLZUYIEa2B3rtKg5dNBw62qJDh6nUB1/nm9KZWFQ5gej3BakarPQS" crossorigin="anonymous"></script>
-<script src="assets/js/site.min.js" integrity="sha384-8OJJfQBS9omLtW0H0xqFgcMlyrUha8Dk3AlCSCKmuG5m/G5NebpctFxitqJR/zo/" crossorigin="anonymous"></script>
+<script src="assets/js/site.min.js" integrity="sha384-Ji+Kb0j5kvjui+v7g/8rrBGQUmJfQM+tW6xkfIKzgkwHmsD4s39MbfTJf9zRNYip" crossorigin="anonymous"></script>
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -114,11 +114,32 @@
       <button type="button" class="setup-choice" data-lang="fr" lang="fr-CA">1) Français</button>
       <button type="button" class="setup-choice" data-lang="en" lang="en-CA">2) English</button>
     </div>
-    <div class="setup-step" data-step="mode" role="group" aria-labelledby="setup-mode" hidden>
-      <p class="setup-title" id="setup-mode">&gt; Version</p>
-      <button type="button" class="setup-choice" data-set-mode="terminal">1) Terminal</button>
+    <!-- setup-themes:debut -->
+    <div class="setup-step" data-step="theme" role="group" aria-labelledby="setup-theme" hidden>
+      <p class="setup-title" id="setup-theme">&gt; Sélectionner le thème</p>
+      <button type="button" class="setup-choice" data-theme-pick="dark">1) Cursor (sombre) — par défaut</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-apprentice">2) Apprentice (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-ayu">3) Ayu (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-catppuccin">4) Catppuccin Mocha (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-dracula">5) Dracula (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-everforest">6) Everforest (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="dark-github">7) GitHub (sombre)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light">8) Notion (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-ayu">9) Ayu (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-catppuccin">10) Catppuccin Latte (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-everforest">11) Everforest (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-github">12) GitHub (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-gruvbox">13) Gruvbox (clair)</button>
+      <button type="button" class="setup-choice" data-theme-pick="light-kanagawa">14) Kanagawa Lotus (clair)</button>
+      <button type="button" class="setup-choice" data-back="lang">0) Langue</button>
+    </div>
+    <!-- setup-themes:fin -->
+    <div class="setup-step" data-step="mode" role="group" aria-labelledby="setup-mode" aria-describedby="setup-mode-note" hidden>
+      <p class="setup-title" id="setup-mode">&gt; Sélectionner la version</p>
+      <p class="setup-note" id="setup-mode-note">Terminal est une expérience : animations, commandes à saisir, lecture moins linéaire. Il est moins accessible. Accessible présente le même contenu en pages classiques, beaucoup plus lisible : à préférer avec un lecteur d’écran, un zoom ou un clavier seul.</p>
+      <button type="button" class="setup-choice" data-set-mode="terminal" aria-current="true">1) Terminal</button>
       <button type="button" class="setup-choice" data-set-mode="simple">2) Accessible</button>
-      <button type="button" class="setup-choice" data-back>0) Langue</button>
+      <button type="button" class="setup-choice" data-back="theme">0) Thème</button>
     </div>
   </div>
 

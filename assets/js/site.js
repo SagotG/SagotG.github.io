@@ -921,7 +921,7 @@
 
     function SetupWizard() {
       var steps = Array.from(document.querySelectorAll(".setup-step"));
-      var state = useState(function () { return { step: session.get("setup") === "mode" ? "mode" : "lang", chosen: false }; });
+      var state = useState(function () { return { step: ["theme", "mode"].indexOf(session.get("setup")) >= 0 ? session.get("setup") : "lang", chosen: false }; });
       useEffect(function () {
         steps.forEach(function (s) {
           s.hidden = s.getAttribute("data-step") !== state[0].step;
@@ -931,8 +931,17 @@
       function show(step) {
         state[1]({ step: step, chosen: true });
         session.set("setup", step);
-        document.querySelector('.setup-step[data-step="' + step + '"] button').focus({ preventScroll: true });
+        var target = document.querySelector('.setup-step[data-step="' + step + '"]');
+        (target.querySelector('[aria-current="true"]') || target.querySelector("button")).focus({ preventScroll: true });
       }
+      // Le thème en cours est préselectionné dans la liste.
+      var theme = useStore(themeStore);
+      useEffect(function () {
+        document.querySelectorAll("[data-theme-pick]").forEach(function (b) {
+          if (b.getAttribute("data-theme-pick") === theme) b.setAttribute("aria-current", "true");
+          else b.removeAttribute("aria-current");
+        });
+      }, [theme]);
       steps.forEach(function (step) {
         var buttons = Array.from(step.querySelectorAll("button"));
         useKeys(step, function (event) {
@@ -945,12 +954,20 @@
       });
       document.querySelectorAll(".setup-choice[data-lang]").forEach(function (button) {
         useEvent(button, "click", function () {
-          if (button.getAttribute("data-lang") === root.lang.slice(0, 2)) return show("mode");
-          session.set("setup", "mode");
+          if (button.getAttribute("data-lang") === root.lang.slice(0, 2)) return show("theme");
+          session.set("setup", "theme");
           location.href = document.querySelector(".lang-switch a").getAttribute("href");
         });
       });
-      useEvent(document.querySelector("[data-back]"), "click", function () { show("lang"); });
+      document.querySelectorAll("[data-theme-pick]").forEach(function (button) {
+        useEvent(button, "click", function () {
+          themeStore.set(button.getAttribute("data-theme-pick"));
+          show("mode");
+        });
+      });
+      document.querySelectorAll("[data-back]").forEach(function (button) {
+        useEvent(button, "click", function () { show(button.getAttribute("data-back")); });
+      });
     }
 
     function Controls() {
