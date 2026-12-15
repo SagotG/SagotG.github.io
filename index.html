@@ -21,9 +21,9 @@
 <meta name="theme-color" content="#181818">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="assets/js/commands.js" integrity="sha384-PIySlhpto3h2Mty7qNjS7nyjFQnXTjWV6lZuzCrjkUA1TH1qds0pYz0lchiLppR0" crossorigin="anonymous"></script>
-<script src="assets/js/logos.js" integrity="sha384-Or04Fn2EwsQmRNkP+3nQ1/mdqaotE+sDhCyIKc412kzzulegVyfP6GypW9+Lnp3C" crossorigin="anonymous"></script>
+<script src="assets/js/logos.js" integrity="sha384-nB6Q/7QHJpmdfeot8UJGFHz6QIa6+8H9R6btS/9kp39x3Ddg/A7NC/IloV0lbrO4" crossorigin="anonymous"></script>
 <script src="assets/js/site.js" integrity="sha384-dsAaM+3qRqEr+Z/lYjHMTA2y0KQSyqE9f2uqEydt74wILTfjuCHR/iHe56hL4WQ/" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-t2KWYbEbw5wMylDHnxmUScE9p8Tym2JqBQaPnOhR5W+RmXiDmHHLoK2j97do6k3Z" crossorigin="anonymous">
+<link rel="stylesheet" href="assets/css/style.css" integrity="sha384-NCyXOInF1hdZv6VH5WbJBI39xWfME0Ia+lZCoHK6pfADQt23UUlX69XVp6NUo8zY" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -152,15 +152,16 @@
     <div class="wrap">
       <div class="head"><h2 id="experience-titre">Expérience</h2><a class="anchor" href="#experience"><span class="visually-hidden">Lien vers la section Expérience</span></a></div>
 
-      <article class="job" id="abbeal" aria-labelledby="abbeal-titre">
+      <article class="job" id="abbeal" data-logos="git" aria-labelledby="abbeal-titre">
         <div class="head"><h3 id="abbeal-titre">Consultant développeur Front-End</h3><a class="anchor" href="#abbeal"><span class="visually-hidden">Lien vers le poste chez Abbeal</span></a></div>
         <p class="org">Abbeal, firme de services-conseils en ingénierie logicielle</p>
         <p class="meta">Montréal, QC · <time datetime="2026-10">octobre 2026</time> à aujourd’hui</p>
         <p>Consultant intégré aux équipes de développement des clients d’Abbeal, sur des mandats web front-end et <span lang="en">Full Stack</span>.</p>
+        <p>J’utilise Git pour le versionnage et Claude comme assistant de développement.</p>
         <p>Je suis en quête d’une mission à Montréal en TypeScript / JavaScript.</p>
       </article>
 
-      <article class="job" id="sg-tech-lead" data-logos="angular react typescript nestjs spring azure docker kubernetes nginx" aria-labelledby="sg-tech-lead-titre">
+      <article class="job" id="sg-tech-lead" data-logos="angular react typescript nestjs spring azure docker kubernetes nginx git" aria-labelledby="sg-tech-lead-titre">
         <div class="head"><h3 id="sg-tech-lead-titre">Responsable technique (<span lang="en">Tech Lead</span>)</h3><a class="anchor" href="#sg-tech-lead"><span class="visually-hidden">Lien vers le poste de <span lang="en">Tech Lead</span> à la Société Générale CIB</span></a></div>
         <p class="org">Société Générale CIB, banque de financement et d’investissement</p>
         <p class="meta">France · <time datetime="2024-01">janvier 2024</time> à <time datetime="2026-09">septembre 2026</time></p>
@@ -176,6 +177,7 @@
           <li>Améliorer l’accessibilité : navigation au clavier et compatibilité avec les lecteurs d’écran.</li>
           <li>Faire les revues de code et accompagner les développeurs sur les bonnes pratiques.</li>
           <li>Conteneuriser les applications avec Docker, les déployer sur Kubernetes et les servir avec Nginx.</li>
+          <li>Versionner le code avec Git et utiliser GitHub Copilot comme assistant de développement.</li>
         </ul>
         <h4>Leadership technique</h4>
         <ul>
@@ -188,10 +190,10 @@
           <li>Mettre en œuvre l’authentification forte (OAuth 2.0, MFA, IAM) et le contrôle d’accès par rôles (RBAC).</li>
           <li>Intégrer la sécurité dès la conception (SonarQube, Dependabot, JFrog) et travailler avec les pentesteurs.</li>
         </ul>
-        <p class="stack"><span class="visually-hidden">Technologies : </span>Angular · RxJS · NgRx · React · TypeScript · Vite · Jest · Jasmine · Karma · NestJS · Spring Boot · Azure · Docker · Kubernetes · Nginx</p>
+        <p class="stack"><span class="visually-hidden">Technologies : </span>Angular · RxJS · NgRx · React · TypeScript · Vite · Jest · Jasmine · Karma · NestJS · Spring Boot · Azure · Docker · Kubernetes · Nginx · Git · GitHub Copilot</p>
       </article>
 
-      <article class="job" id="sg-full-stack" data-logos="angular react typescript nestjs spring docker kubernetes nginx" aria-labelledby="sg-full-stack-titre">
+      <article class="job" id="sg-full-stack" data-logos="angular react typescript nestjs spring docker kubernetes nginx git" aria-labelledby="sg-full-stack-titre">
         <div class="head"><h3 id="sg-full-stack-titre">Développeur <span lang="en">Full Stack</span></h3><a class="anchor" href="#sg-full-stack"><span class="visually-hidden">Lien vers le poste de développeur <span lang="en">Full Stack</span> à la Société Générale CIB</span></a></div>
         <p class="org">Société Générale CIB</p>
         <p class="meta">France · <time datetime="2020-03">mars 2020</time> à <time datetime="2023-12">décembre 2023</time></p>
@@ -200,27 +202,30 @@
           <li>Contribuer aux <span lang="en">Back for Front</span> (NestJS, Spring Boot) qui relient les interfaces aux API.</li>
           <li>Participer à tout le cycle de développement en Scrum, jusqu’à la mise en production (CI/CD).</li>
           <li>Conteneuriser les applications avec Docker, les déployer sur Kubernetes et les servir avec Nginx.</li>
+          <li>Versionner le code avec Git.</li>
           <li>Promotion au poste de responsable technique en janvier 2024.</li>
         </ul>
       </article>
 
-      <article class="job" id="placeloop" data-logos="react node" aria-labelledby="placeloop-titre">
+      <article class="job" id="placeloop" data-logos="react node git" aria-labelledby="placeloop-titre">
         <div class="head"><h3 id="placeloop-titre">Développeur <span lang="en">Full Stack</span> (stage, puis travailleur autonome)</h3><a class="anchor" href="#placeloop"><span class="visually-hidden">Lien vers le poste chez Placeloop</span></a></div>
         <p class="org">Placeloop</p>
         <p class="meta">France · <time datetime="2019-09">septembre 2019</time> à <time datetime="2020-02">février 2020</time></p>
         <ul>
           <li>Créer l’interface React d’un outil interne de gestion de campagnes publicitaires et son API REST Node.js/Express.</li>
           <li>Mettre en place l’authentification OAuth 2.0 avec Passport.js.</li>
+          <li>Versionner le code avec Git.</li>
         </ul>
       </article>
 
-      <article class="job" id="crealytics" data-logos="react go postgresql docker" aria-labelledby="crealytics-titre">
+      <article class="job" id="crealytics" data-logos="react go postgresql docker git" aria-labelledby="crealytics-titre">
         <div class="head"><h3 id="crealytics-titre">Développeur <span lang="en">Full Stack</span> (travailleur autonome)</h3><a class="anchor" href="#crealytics"><span class="visually-hidden">Lien vers le poste chez Crealytics</span></a></div>
         <p class="org">Crealytics</p>
         <p class="meta">France · <time datetime="2018-10">octobre 2018</time> à <time datetime="2019-01">janvier 2019</time></p>
         <ul>
           <li>Développer en React un tableau de bord de supervision des serveurs (Go, PostgreSQL).</li>
           <li>Conteneuriser avec Docker et automatiser l’intégration et le déploiement continus (CircleCI, GCP).</li>
+          <li>Versionner le code avec Git.</li>
         </ul>
       </article>
     </div>

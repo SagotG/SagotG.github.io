@@ -49,3 +49,16 @@ test("les postes à la Société Générale citent Nginx, Docker et Kubernetes, 
     }
   }
 });
+
+test("Git sur chaque poste, Copilot sur celui de Tech Lead, Claude chez Abbeal", () => {
+  for (const page of ["index.html", "en/index.html"]) {
+    const jobs = [...read(page).matchAll(/<article class="job" id="([^"]+)"[\s\S]*?<\/article>/g)];
+    assert.equal(jobs.length, 5, page);
+    for (const [html, id] of jobs) {
+      assert.match(html, /\bGit\b/, `${page} ${id} : Git`);
+      assert.ok(/data-logos="[^"]*\bgit\b/.test(html), `${page} ${id} : logo Git`);
+      assert.equal(html.includes("GitHub Copilot"), id === "sg-tech-lead", `${page} ${id} : Copilot`);
+      assert.equal(/\bClaude\b/.test(html), id === "abbeal", `${page} ${id} : Claude`);
+    }
+  }
+});
