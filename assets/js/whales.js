@@ -85,9 +85,9 @@ const apply = (m, [x, y, z]) => {
 const WHALE_VERTEX = `#version 300 es
 in vec4 aPos; in vec3 aColor;
 uniform mat4 uViewProj, uModel; uniform float uTime, uPhase;
-out vec3 vWorld, vColor;
+out vec3 vWorld, vColor; out float vT;
 void main() {
-vec3 p = aPos.xyz; float t = aPos.w;
+vec3 p = aPos.xyz; float t = aPos.w; vT = t;
 p.y += sin(t * 5.0 - uTime * 1.6 + uPhase) * 0.9 * t * t;
 vec4 world = uModel * vec4(p, 1.0);
 vWorld = world.xyz; vColor = aColor;
@@ -95,15 +95,18 @@ gl_Position = uViewProj * world;
 }`;
 const WHALE_FRAGMENT = `#version 300 es
 precision highp float;
-in vec3 vWorld, vColor; uniform vec3 uCamera; uniform float uTime;
+in vec3 vWorld, vColor; in float vT; uniform vec3 uCamera; uniform float uTime; uniform float uLine;
 out vec4 color;
 void main() {
+float wave = pow(0.5 + 0.5 * sin(vT * 9.0 - uTime * 2.4), 6.0);
+vec3 hue = 0.5 + 0.5 * cos(6.2832 * (vT * 0.5 - uTime * 0.05 + vec3(0.0, 0.33, 0.67)));
+if (uLine > 0.5) { color = vec4(mix(hue, vec3(1.0), 0.35), 0.35 + 0.65 * wave); return; }
 vec3 n = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
 vec3 view = normalize(uCamera - vWorld);
 float diffuse = dot(n, normalize(vec3(-0.4, 0.8, 0.5))) * 0.5 + 0.5;
 float rim = pow(1.0 - abs(dot(n, view)), 2.2);
 vec3 neon = mix(vec3(0.1, 0.9, 1.0), vec3(1.0, 0.2, 0.95), clamp(vWorld.x * 0.04 + 0.5 + 0.3 * sin(uTime * 0.3), 0.0, 1.0));
-vec3 lit = vColor * (0.22 + 0.9 * diffuse) + neon * rim * 1.25;
+vec3 lit = vColor * (0.22 + 0.9 * diffuse) + neon * rim * 1.25 + hue * wave * 0.55;
 float fog = smoothstep(18.0, 60.0, length(vWorld - uCamera)) * 0.5;
 color = vec4(mix(lit, vec3(0.55, 0.4, 1.0), fog), 1.0);
 }`;
@@ -112,7 +115,7 @@ in vec2 aPos; in vec3 aColor; uniform float uTime, uAlpha;
 out vec4 vColor;
 void main() {
 float seed = aColor.r + aColor.g * 7.0 + aColor.b * 13.0;
-vColor = vec4(aColor * (1.0 + 0.05 * sin(uTime * 0.5 + seed * 40.0)), uAlpha);
+vColor = vec4(aColor * (1.0 + 0.12 * sin(uTime * 0.9 + seed * 40.0)), uAlpha);
 gl_Position = vec4(aPos, 0.9999, 1.0);
 }`;
 const FLAT_FRAGMENT = `#version 300 es
@@ -120,19 +123,20 @@ precision mediump float; in vec4 vColor; out vec4 color;
 void main() { color = vColor; }`;
 const SPARK_VERTEX = `#version 300 es
 in vec3 aSeed; uniform float uTime, uScale;
-out float vTwinkle;
+out float vTwinkle; out vec3 vTint;
 void main() {
-float x = fract(aSeed.x - uTime * 0.012 * (0.4 + aSeed.z)) * 2.0 - 1.0;
-float y = aSeed.y * 2.0 - 1.0 + 0.03 * sin(uTime * 0.7 + aSeed.x * 20.0);
-vTwinkle = 0.55 + 0.45 * sin(uTime * 1.3 + aSeed.y * 60.0);
-gl_PointSize = (1.5 + 3.0 * aSeed.z) * uScale;
+float x = fract(aSeed.x - uTime * 0.015 * (0.4 + aSeed.z)) * 2.0 - 1.0;
+float y = fract(aSeed.y + uTime * 0.01 * (0.3 + aSeed.x)) * 2.0 - 1.0 + 0.05 * sin(uTime * 0.7 + aSeed.x * 20.0);
+vTwinkle = 0.5 + 0.5 * sin(uTime * 1.8 + aSeed.y * 60.0);
+vTint = 0.55 + 0.45 * cos(6.2832 * (aSeed.z * 1.3 + vec3(0.0, 0.33, 0.67)));
+gl_PointSize = (2.0 + 9.0 * aSeed.z * aSeed.z) * uScale * (0.7 + 0.5 * vTwinkle);
 gl_Position = vec4(x, y, 0.5, 1.0);
 }`;
 const SPARK_FRAGMENT = `#version 300 es
-precision mediump float; in float vTwinkle; out vec4 color;
+precision mediump float; in float vTwinkle; in vec3 vTint; out vec4 color;
 void main() {
 float d = length(gl_PointCoord - 0.5) * 2.0;
-color = vec4(0.75, 0.95, 1.0, smoothstep(1.0, 0.0, d) * vTwinkle * 0.8);
+color = vec4(mix(vTint, vec3(1.0), 0.45), smoothstep(1.0, 0.0, d) * (0.35 + 0.65 * vTwinkle));
 }`;
 const BEAM_VERTEX = `#version 300 es
 in vec2 aPos; in vec3 aUv; out vec3 vUv;
@@ -140,16 +144,13 @@ void main() { vUv = aUv; gl_Position = vec4(aPos, 0.0, 1.0); }`;
 const BEAM_FRAGMENT = `#version 300 es
 precision mediump float; in vec3 vUv; uniform float uTime, uPulse; out vec4 color;
 void main() {
-if (vUv.z > 0.5) {
-  float r = length(vUv.xy);
-  float core = smoothstep(0.22, 0.0, r), glow = exp(-r * r * 7.0);
-  color = vec4(mix(vec3(1.0, 0.08, 0.2), vec3(1.0, 0.9, 0.9), core), clamp(glow * uPulse + core, 0.0, 1.0));
-} else {
-  float across = vUv.y, along = vUv.x;
-  float line = exp(-across * across * 40.0) + 0.35 * exp(-across * across * 4.0);
-  float travel = 0.78 + 0.22 * sin(along * 14.0 - uTime * 1.5);
-  color = vec4(1.0, 0.18 + 0.3 * along, 0.4, line * travel * mix(0.35, 0.95, along));
-}
+float r = length(vUv.xy);
+float core = smoothstep(0.05, 0.0, r), glow = exp(-r * r * 110.0);
+float rings = 0.0;
+for (int k = 0; k < 3; k++) { float f = fract(uTime * 0.3 + float(k) / 3.0); rings += exp(-pow((r - f) * 18.0, 2.0)) * (1.0 - f); }
+float point = clamp(glow * uPulse + core, 0.0, 1.0);
+vec3 c = mix(mix(vec3(1.0, 0.08, 0.2), vec3(1.0, 0.9, 0.9), core), vec3(1.0, 0.35, 0.75), clamp(rings, 0.0, 1.0) * (1.0 - point));
+color = vec4(c, clamp(max(point, rings * 0.75), 0.0, 1.0));
 }`;
 
 // Fond low poly : une grille de sommets décalés, chaque triangle d'une teinte plate
@@ -218,8 +219,14 @@ const start = (canvas, { still = false } = {}) => {
   const beamProgram = compile(gl, BEAM_VERTEX, BEAM_FRAGMENT);
   const whale = model();
   let sky = backdrop(1.78);
-  const sparks = new Float32Array(Array.from({ length: 160 * 3 }, (_, n) => { const s = Math.sin(n * 91.7 + 3.1) * 43758.5453; return s - Math.floor(s); }));
+  const sparks = new Float32Array(Array.from({ length: 520 * 3 }, (_, n) => { const s = Math.sin(n * 91.7 + 3.1) * 43758.5453; return s - Math.floor(s); }));
   const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); return v; };
+  const edges = (() => {
+    const out = [];
+    for (let t = 0; t < whale.count; t += 3) for (let k = 0; k < 3; k++) for (const v of [t + k, t + ((k + 1) % 3)]) out.push(...whale.data.subarray(v * STRIDE, (v + 1) * STRIDE));
+    return new Float32Array(out);
+  })();
+  const edgeVao = vao(() => { buffer(gl, edges); attribute(gl, whaleProgram, "aPos", 4, STRIDE, 0); attribute(gl, whaleProgram, "aColor", 3, STRIDE, 4); });
   const whaleVao = vao(() => { buffer(gl, whale.data); attribute(gl, whaleProgram, "aPos", 4, STRIDE, 0); attribute(gl, whaleProgram, "aColor", 3, STRIDE, 4); });
   let fillBuffer, lineBuffer;
   const fillVao = vao(() => { fillBuffer = buffer(gl, sky.fill); attribute(gl, flatProgram, "aPos", 2, 5, 0); attribute(gl, flatProgram, "aColor", 3, 5, 2); });
@@ -266,37 +273,38 @@ const start = (canvas, { still = false } = {}) => {
     gl.uniform1f(uniform(whaleProgram, "uTime"), time);
     gl.bindVertexArray(whaleVao);
     let dot = null;
+    const lines = [];
     POD.forEach((member, i) => {
       const drift = [Math.sin(time * 0.21 + i) * 0.6, Math.sin(time * 0.33 + i * 2) * 0.5, Math.sin(time * 0.17 + i * 3) * 0.7];
       const placed = mul(translate(...[member.at[0] * narrow, member.at[1] / narrow ** 0.5, member.at[2]].map((v, k) => v + drift[k])), mul(turnY(-0.32), mul(turnZ(0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
       gl.uniformMatrix4fv(uniform(whaleProgram, "uModel"), false, placed);
       gl.uniform1f(uniform(whaleProgram, "uPhase"), i * 1.7);
+      gl.uniform1f(uniform(whaleProgram, "uLine"), 0);
       gl.drawArrays(gl.TRIANGLES, 0, whale.count);
+      lines.push(placed);
       if (member.leader) {
         const t = 0.5 - DOT[0] / LENGTH;
         dot = apply(viewProj, apply(placed, [DOT[0], DOT[1] + Math.sin(t * 5 - time * 1.6 + i * 1.7) * 0.9 * t * t, DOT[2]]));
       }
     });
 
-    // Quatre traits des coins vers le point rouge, puis son halo
-    gl.disable(gl.DEPTH_TEST);
+    // Arêtes néon des baleines, puis le point rouge et ses ondes
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-    const px = ([x, y]) => [(x * width) / 2, (y * height) / 2];
-    const ndc = ([x, y]) => [(x * 2) / width, (y * 2) / height];
-    const target = px(dot);
-    const quads = [];
-    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach((corner) => {
-      const from = px(corner);
-      const [dx, dy] = [target[0] - from[0], target[1] - from[1]];
-      const length = Math.hypot(dx, dy);
-      const side = [(-dy / length) * 9 * ratio, (dx / length) * 9 * ratio];
-      [[from, 0, -1], [from, 0, 1], [target, 1, 1], [from, 0, -1], [target, 1, 1], [target, 1, -1]].forEach(([p, u, v]) =>
-        quads.push(...ndc([p[0] + side[0] * v, p[1] + side[1] * v]), u, v, 0));
+    gl.bindVertexArray(edgeVao);
+    gl.uniform1f(uniform(whaleProgram, "uLine"), 1);
+    lines.forEach((placed, i) => {
+      gl.uniformMatrix4fv(uniform(whaleProgram, "uModel"), false, placed);
+      gl.uniform1f(uniform(whaleProgram, "uPhase"), i * 1.7);
+      gl.drawArrays(gl.LINES, 0, edges.length / STRIDE);
     });
-    const halo = 58 * ratio;
+    gl.disable(gl.DEPTH_TEST);
+    const target = [(dot[0] * width) / 2, (dot[1] * height) / 2];
+    const toNdc = ([x, y]) => [(x * 2) / width, (y * 2) / height];
+    const quads = [];
+    const reach = 240 * ratio;
     [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(([u, v]) =>
-      quads.push(...ndc([target[0] + u * halo, target[1] + v * halo]), u, v, 1));
+      quads.push(...toNdc([target[0] + u * reach, target[1] + v * reach]), u, v, 1));
     gl.useProgram(beamProgram);
     gl.uniform1f(uniform(beamProgram, "uTime"), time);
     gl.uniform1f(uniform(beamProgram, "uPulse"), 1.05 + 0.2 * Math.sin(time * 2.2));
