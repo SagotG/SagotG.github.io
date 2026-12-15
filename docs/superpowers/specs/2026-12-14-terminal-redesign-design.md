@@ -280,3 +280,7 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - `aide`, `help`, `man` ou `ls` ouvrent une page façon `man` dans un dialogue : commandes en gras et couleur d'accent, options soulignées.
 - ↑↓ choisissent la commande, ←→ l'option, Entrée la lance, `q` ou Échap quitte. Remplace la ligne d'aide du journal.
+
+## 25. Logos des entreprises (2026-12-14)
+
+- En mode terminal, le logo de l'entreprise en blocs, en haut à gauche de chaque poste (`data-company`), dessiné d'après les sites officiels. Validés un par un par Guillaume.

@@ -95,8 +95,9 @@
     var bar = element("div", "dash-bar", "");
     var rows = [], selected = null;
     function size(node) {
-      var logos = node.querySelector(".logos");
-      var n = node.textContent.replace(/\s+/g, " ").length - (logos ? logos.textContent.replace(/\s+/g, " ").length : 0);
+      // les dessins ne comptent pas dans la « taille » affichée par le tableau de bord
+      var n = node.textContent.replace(/\s+/g, " ").length;
+      node.querySelectorAll(".logos, .company").forEach(function (art) { n -= art.textContent.replace(/\s+/g, " ").length; });
       return n < 1000 ? String(n) : (n / 1000).toFixed(1) + "K";
     }
     function addRow(node, section, branch, dir) {
@@ -304,6 +305,14 @@
       });
       return pre;
     }
+
+    // Logo ASCII de l'entreprise, en haut à gauche du poste
+    document.querySelectorAll("article[data-company]").forEach(function (job) {
+      var box = element("div", "company", "");
+      box.setAttribute("aria-hidden", "true");
+      box.appendChild(drawing(LOGOS[job.getAttribute("data-company")]));
+      job.prepend(box);
+    });
 
     // Logos ASCII des technologies citées par chaque poste (affichés sur grand écran, voir le CSS)
     document.querySelectorAll("article[data-logos]").forEach(function (job) {

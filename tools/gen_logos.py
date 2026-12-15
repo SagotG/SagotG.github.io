@@ -139,6 +139,39 @@ LOGOS = {
 }
 
 
+def sector(color, cx, cy, inner, outer, start, end):
+    """Portion d'anneau, angles en degrés (0 à droite, sens inverse des aiguilles)."""
+    def hit(x, y):
+        a = math.degrees(math.atan2(cy - y, x - cx)) % 360
+        return inner <= math.hypot(x - cx, y - cy) <= outer and start <= a <= end
+    return color, hit
+
+
+# Logos des entreprises, d'après leurs sites officiels ; affichés en haut à gauche de chaque poste
+COMPANIES = {
+    "abbeal": ("Abbeal", [
+        rect("#0E5050", 0, 0, 100, 100),
+        rect(WHITE, 31.25, 16.67, 12.5, 12.5), rect(WHITE, 56.25, 16.67, 12.5, 12.5),
+        rect(WHITE, 25, 37.5, 50, 8.34), rect(WHITE, 25, 54.17, 50, 8.34), rect(WHITE, 25, 70.83, 50, 8.34),
+    ]),
+    "societe-generale": ("Société Générale", [
+        # liseré blanc de la version officielle « fond noir » ; invisible sur fond clair
+        rect(WHITE, 0, 0, 100, 100), rect("#E60028", 2.08, 4.17, 95.84, 45.83), rect("#000000", 2.08, 50, 95.84, 45.83),
+        rect(WHITE, 16.67, 45.8, 66.66, 8.4),
+    ]),
+    "placeloop": ("Placeloop", [
+        sector("#00ABA8", 42, 40, 14.5, 25, 92, 358),
+        poly("#00ABA8", (19.5, 49), (42, 99), (64.5, 49), (54, 57), (42, 62), (30, 57)),
+        sector("#9BA1A5", 42, 40, 14.5, 25, 2, 82), sector("#9BA1A5", 42, 40, 32, 42, 2, 82),
+        oval("#9BA1A5", 42, 40, 8.5, 8.5),
+    ]),
+    "crealytics": ("Crealytics", [
+        oval("#2274A5", 10, 54.2, 8, 8), oval("#2BA6AD", 42, 50, 12, 12), oval("#FAA700", 81.8, 45.8, 16.5, 16.5),
+        stroke(WHITE, 7, (79, 37.5), (87, 45.8), (79, 54.1)),
+    ]),
+}
+
+
 def color_at(shapes, x, y):
     for color, hit in reversed(shapes):
         if hit(x, y):
@@ -175,10 +208,14 @@ def main():
     out = ["// Généré par tools/gen_logos.py : ne pas modifier à la main.",
            "// Logos en blocs colorés, affichés à côté de chaque expérience (décoratifs : le texte cite déjà les technologies).",
            "(function (global) {", '  "use strict";', "  global.LOGOS = {"]
-    for key, (name, shapes) in LOGOS.items():
+    every = {**LOGOS, **COMPANIES}
+    for key, (name, shapes) in every.items():
         colors, art, fg, bg = render(shapes)
+        if key in COMPANIES:  # sans les rangées vides : le logo se pose juste au-dessus du titre
+            used = [i for i, line in enumerate(art) if line.strip() or bg[i].strip()]
+            art, fg, bg = (rows[used[0]:used[-1] + 1] for rows in (art, fg, bg))
         quote = lambda rows: "[" + ", ".join(f'"{r}"' for r in rows) + "]"
-        out += [f"    {key}: {{ name: \"{name}\",",
+        out += [f"    \"{key}\": {{ name: \"{name}\",",
                 "      colors: { " + ", ".join(f'{k}: "{c}"' for k, c in colors.items()) + " },",
                 f"      art: {quote(art)},", f"      fg: {quote(fg)},", f"      bg: {quote(bg)} }},"]
     out += ["  };", "})(globalThis);", ""]
@@ -187,7 +224,7 @@ def main():
     # La CSP interdit les styles en ligne : une classe par couleur, entre deux repères de la feuille
     css = root / "assets/css/style.css"
     head, rest = css.read_text(encoding="utf-8").split("/* logos:debut */")
-    hexes = sorted({color for _, shapes in LOGOS.values() for color, _ in shapes if color})
+    hexes = sorted({color for _, shapes in every.values() for color, _ in shapes if color})
     rules = "".join(f".c-{h[1:]} {{ color: {h}; }}\n.b-{h[1:]} {{ background-color: {h}; }}\n" for h in hexes)
     css.write_text(f"{head}/* logos:debut */\n{rules}/* logos:fin */{rest.split('/* logos:fin */')[1]}", encoding="utf-8")
 

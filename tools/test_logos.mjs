@@ -70,3 +70,12 @@ test("Abbeal porte le logo Anthropic, et le texte le nomme", () => {
     assert.ok(html.includes("Claude (Anthropic)"), page);
   }
 });
+
+test("chaque poste porte le logo de son entreprise, dans les deux langues", () => {
+  const want = { abbeal: "abbeal", "sg-tech-lead": "societe-generale", "sg-full-stack": "societe-generale", placeloop: "placeloop", crealytics: "crealytics" };
+  for (const page of ["index.html", "en/index.html"]) {
+    const got = Object.fromEntries([...read(page).matchAll(/<article class="job" id="([^"]+)"[^>]*data-company="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+    assert.deepEqual(got, want, page);
+  }
+  for (const key of Object.values(want)) assert.ok(LOGOS[key], "logo absent : " + key);
+});

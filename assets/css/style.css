@@ -159,16 +159,26 @@ ul { list-style-type: "- "; }
 
 /* Couleurs officielles des logos, écrites par tools/gen_logos.py */
 /* logos:debut */
+.c-000000 { color: #000000; }
+.b-000000 { background-color: #000000; }
 .c-0062AD { color: #0062AD; }
 .b-0062AD { background-color: #0062AD; }
 .c-0078D4 { color: #0078D4; }
 .b-0078D4 { background-color: #0078D4; }
 .c-009639 { color: #009639; }
 .b-009639 { background-color: #009639; }
+.c-00ABA8 { color: #00ABA8; }
+.b-00ABA8 { background-color: #00ABA8; }
 .c-00ADD8 { color: #00ADD8; }
 .b-00ADD8 { background-color: #00ADD8; }
+.c-0E5050 { color: #0E5050; }
+.b-0E5050 { background-color: #0E5050; }
+.c-2274A5 { color: #2274A5; }
+.b-2274A5 { background-color: #2274A5; }
 .c-2496ED { color: #2496ED; }
 .b-2496ED { background-color: #2496ED; }
+.c-2BA6AD { color: #2BA6AD; }
+.b-2BA6AD { background-color: #2BA6AD; }
 .c-3178C6 { color: #3178C6; }
 .b-3178C6 { background-color: #3178C6; }
 .c-326CE5 { color: #326CE5; }
@@ -183,6 +193,8 @@ ul { list-style-type: "- "; }
 .b-61DAFB { background-color: #61DAFB; }
 .c-6DB33F { color: #6DB33F; }
 .b-6DB33F { background-color: #6DB33F; }
+.c-9BA1A5 { color: #9BA1A5; }
+.b-9BA1A5 { background-color: #9BA1A5; }
 .c-C3002F { color: #C3002F; }
 .b-C3002F { background-color: #C3002F; }
 .c-D97757 { color: #D97757; }
@@ -191,14 +203,23 @@ ul { list-style-type: "- "; }
 .b-DD0031 { background-color: #DD0031; }
 .c-E0234E { color: #E0234E; }
 .b-E0234E { background-color: #E0234E; }
+.c-E60028 { color: #E60028; }
+.b-E60028 { background-color: #E60028; }
 .c-F05032 { color: #F05032; }
 .b-F05032 { background-color: #F05032; }
+.c-FAA700 { color: #FAA700; }
+.b-FAA700 { background-color: #FAA700; }
 .c-FFFFFF { color: #FFFFFF; }
 .b-FFFFFF { background-color: #FFFFFF; }
 /* logos:fin */
 
+/* Couleurs officielles des logos : ni halo ni décalage, qui les brouilleraient */
 /* Logos ASCII : moitié droite de chaque expérience, en mode terminal et sur grand écran seulement */
-.logos { display: none; }
+.logos, .company { display: none; }
+@media screen {
+  [data-mode="terminal"] .company { display: block; margin-bottom: .5rem; font: .375rem/1.15 var(--mono); }
+  .logo pre, .company pre { margin: 0; width: 24ch; font: inherit; line-height: 1.15; white-space: pre; text-shadow: none; forced-color-adjust: none; }
+}
 @media screen and (min-width: 75rem) {
   [data-mode="terminal"] .job[data-logos] { display: flow-root; }
   [data-mode="terminal"] .job[data-logos] > :not(.logos) { max-width: 48%; }
@@ -206,9 +227,7 @@ ul { list-style-type: "- "; }
     display: flex; float: right; width: 50%; flex-wrap: wrap; align-content: flex-start; gap: 1.25rem 2rem;
     font-family: var(--mono); color: var(--accent);
   }
-  .logo { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: .567rem; }
-  /* Couleurs officielles des logos : ni halo ni décalage, qui les brouilleraient */
-  .logo pre { margin: 0; width: 24ch; font: inherit; line-height: 1.15; white-space: pre; text-shadow: none; forced-color-adjust: none; }
+  .logo { display: flex; flex-direction: column; align-items: center; gap: .4rem; font-size: .284rem; }
   .logo > span { color: var(--muted); font-size: .8rem; }
 }
 
