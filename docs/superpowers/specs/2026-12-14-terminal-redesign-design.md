@@ -319,8 +319,8 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 ## 32. Écran éteint en WebGL (2026-12-15)
 
-- Après l'arrêt, l'écran « Système éteint » affiche une scène WebGL2 écrite à la main (`assets/js/whales.js`, sans bibliothèque) : sept baleines bleu foncé en low poly nagent en groupe, sur un fond low poly fondu du bleu clair au violet puis au mauve, avec des arêtes néon. Pas d'ASCII art. Style proche de Child of Eden : une onde de lumière parcourt chaque baleine, des particules multicolores dérivent.
-- Le meneur porte un point rouge brillant, d'où partent des ondes roses pulsées (les quatre traits des coins ont été retirés).
+- Après l'arrêt, l'écran « Système éteint » affiche une scène WebGL2 écrite à la main (`assets/js/whales.js`, sans bibliothèque) : sept baleines bleu foncé nagent en groupe, chacune composée de plus de cent filaments lumineux (corps, nageoires, queue). Une onde de lumière néon les parcourt du nez à la queue. Pas d'ASCII art.
+- Fond : dégradé lisse du bleu clair au violet puis au mauve, avec une fine texture de raies et des particules multicolores. Ni grille low poly, ni point rouge, ni rayons.
 - Chargé seulement à l'arrêt, par `import()` (le CSP interdit de créer un `<script>`). Sans WebGL2 ou si le chargement échoue, l'écran uni et le bouton Démarrer restent.
 - Mouvement : image fixe si `prefers-reduced-motion` ou si les animations sont coupées dans l'en-tête ; sinon un bouton « Figer l'animation » (WCAG 2.2.2). Le canvas est `aria-hidden`.
 - Boutons pleins sur la scène (contraste), trame de scanlines retirée sur cet écran.

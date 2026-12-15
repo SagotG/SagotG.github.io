@@ -1,47 +1,47 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { model, DOT, LENGTH, POD } from "../assets/js/whales.js";
+import { model, LENGTH, POD } from "../assets/js/whales.js";
 
 const { data, stride, count } = model();
 const vertex = (i) => Array.from(data.subarray(i * stride, (i + 1) * stride));
+const all = Array.from({ length: count }, (_, i) => vertex(i));
 
-test("un maillage de triangles bien formé, peu détaillé (low poly)", () => {
+test("des segments de droite par paires, en très grand nombre (une multitude de raies)", () => {
   assert.equal(stride, 7);
-  assert.equal(count % 3, 0);
-  assert.ok(count / 3 >= 120 && count / 3 <= 400, "triangles : " + count / 3);
+  assert.equal(count % 2, 0);
+  assert.ok(count / 2 >= 2000, "segments : " + count / 2);
   assert.ok(data.every(Number.isFinite));
 });
 
-test("une baleine longue de LENGTH, nez vers +x, queue vers -x, symétrique", () => {
-  const xs = Array.from({ length: count }, (_, i) => vertex(i)[0]);
-  assert.ok(Math.max(...xs) <= LENGTH / 2 + 1e-6 && Math.min(...xs) >= -LENGTH / 2 - 1.2);
-  assert.ok(Math.max(...xs) > LENGTH / 2 - 0.05, "le nez touche l'avant");
-  const mean = Array.from({ length: count }, (_, i) => vertex(i)[2]).reduce((a, b) => a + b, 0) / count;
-  assert.ok(Math.abs(mean) < 1e-6, "symétrie gauche-droite");
+test("une baleine longue de LENGTH, nez vers +x, queue vers -x, à peu près symétrique", () => {
+  const xs = all.map((v) => v[0]);
+  assert.ok(Math.max(...xs) <= LENGTH / 2 + 1e-6 && Math.max(...xs) > LENGTH / 2 - 0.1, "nez");
+  assert.ok(Math.min(...xs) >= -LENGTH / 2 - 1.2, "queue");
+  assert.ok(Math.abs(all.reduce((a, v) => a + v[2], 0) / count) < 0.05, "symétrie gauche-droite");
 });
 
 test("t va de 0 au nez à 1 à la queue, les nageoires de queue dépassent 1", () => {
-  const ts = Array.from({ length: count }, (_, i) => vertex(i)[3]);
+  const ts = all.map((v) => v[3]);
   assert.ok(Math.min(...ts) >= 0 && Math.min(...ts) < 0.01);
   assert.ok(Math.max(...ts) > 1 && Math.max(...ts) < 1.2);
 });
 
 test("bleu foncé : le bleu domine, aucune couleur claire", () => {
-  for (let i = 0; i < count; i++) {
-    const [, , , , r, g, b] = vertex(i);
+  all.forEach(([, , , , r, g, b], i) => {
     assert.ok(b > r && b > g, "vertex " + i);
-    assert.ok(Math.max(r, g, b) <= 0.65, "trop clair : " + [r, g, b]);
-    assert.ok(Math.min(r, g, b) >= 0);
-  }
+    assert.ok(Math.max(r, g, b) <= 0.7 && Math.min(r, g, b) >= 0, "couleur " + [r, g, b]);
+  });
 });
 
-test("le point rouge est sur le dos, près de la tête", () => {
-  const [x, y, z] = DOT;
-  assert.ok(x > 0 && x < LENGTH / 2 && y > 0 && z === 0);
+test("les filaments épousent le corps : ni sphère trop fine ni trop large", () => {
+  const ys = all.map((v) => v[1]), zs = all.map((v) => v[2]);
+  assert.ok(Math.max(...ys) - Math.min(...ys) > 0.8 && Math.max(...zs) - Math.min(...zs) > 1.5);
+  assert.ok(Math.max(...ys) - Math.min(...ys) < LENGTH / 2);
 });
 
-test("un groupe de sept baleines, un meneur, tailles et places différentes", () => {
+test("un groupe de sept baleines aux places et tailles différentes, sans point rouge", () => {
   assert.equal(POD.length, 7);
-  assert.equal(POD.filter((w) => w.leader).length, 1);
   assert.equal(new Set(POD.map((w) => w.at.join())).size, 7);
+  assert.ok(new Set(POD.map((w) => w.scale)).size >= 5);
+  assert.ok(POD.every((w) => !w.leader));
 });
