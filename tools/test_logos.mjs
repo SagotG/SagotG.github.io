@@ -36,3 +36,16 @@ test("les logos sont pleins, en couleur, et tiennent dans leur case", () => {
     assert.ok(art.join("").replaceAll(" ", "").length >= 40, key + " : pas assez plein");
   }
 });
+
+test("les postes à la Société Générale citent Nginx, Docker et Kubernetes, logos compris", () => {
+  for (const page of ["index.html", "en/index.html"]) {
+    const jobs = [...read(page).matchAll(/<article class="job" id="(sg-[^"]+)"[^>]*data-logos="([^"]+)"[\s\S]*?<\/article>/g)];
+    assert.equal(jobs.length, 2, page);
+    for (const [html, id, logos] of jobs) {
+      for (const tech of ["Nginx", "Docker", "Kubernetes"]) {
+        assert.ok(html.includes(tech), `${page} ${id} : ${tech}`);
+        assert.ok(logos.split(" ").includes(tech.toLowerCase()), `${page} ${id} : logo ${tech}`);
+      }
+    }
+  }
+});
