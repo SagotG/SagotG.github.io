@@ -22,8 +22,8 @@
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <script src="../assets/js/commands.js" integrity="sha384-86zfdBljwUesFj9EX3BTL4Hou+pbtHDHKRlpxYStwPfg0qve8MOK1JYQWFTf8XZY" crossorigin="anonymous"></script>
 <script src="../assets/js/logos.js" integrity="sha384-I9o6vVEb6COv5aYhQWoiunXFPxdoz6sWbUsq0Ca7YWRLpO0xALRbwC91wS9Q/PLb" crossorigin="anonymous"></script>
-<script src="../assets/js/site.js" integrity="sha384-cCeZ+BNajLiGcehUNbqDT+DIi771Y5t1syrOb1OQhqCojhhgEg3cXGTOc2QAK+eU" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-IQI5pTCWoumITQHZ/WTCAl8quqJxX0hbcM0eqgb0T5KAxo/VLFmHuvuxqo7KAJeM" crossorigin="anonymous">
+<script src="../assets/js/site.js" integrity="sha384-Z3DQG3+Q1XhY0yzf4A/itD+XtBGYyqYZWQPGDWBKMjIZ82XQiyrd573l+2OkHh6A" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../assets/css/style.css" integrity="sha384-eHyoNFOmzKe7UAmyZKrcWuGAYS606WtPI/n0QlJ4A4jPcRHfZgcvAGtTqLBG0QJF" crossorigin="anonymous">
 </head>
 <body>
 <a class="skip-link" href="#content">Skip to content</a>
@@ -43,14 +43,19 @@
       </ul>
     </nav>
     <div class="header-tools">
-      <button type="button" class="mode-button" data-run="clear">Clear</button>
       <button type="button" class="mode-button" data-run="reset">Restart</button>
-      <button type="button" class="theme-toggle" aria-pressed="false" hidden>Light theme</button>
-      <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button>
-      <button type="button" class="mode-button" data-set-mode="simple">Simple mode</button>
-      <button type="button" class="mode-button" data-set-mode="terminal">Terminal mode</button>
+      <button type="button" class="mode-button icon-button" data-set-mode="simple" title="Simple mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10 5 7.5 4.5 3 4.5v14c4.500 0 7 .5 9 2 2-1.500 4.500-2 9-2v-14c-4.500 0-7 .5-9 2zM12 6.500v14"/></svg><span class="visually-hidden">Simple mode</span></button>
+      <button type="button" class="mode-button icon-button" data-set-mode="terminal" title="Terminal mode"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 4.500h18v15H3zM7 9l3 3-3 3M13 15h4"/></svg><span class="visually-hidden">Terminal mode</span></button>
+      <div class="settings">
+        <button type="button" class="mode-button icon-button settings-button" aria-expanded="false" aria-controls="settings" title="Settings" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg><span class="visually-hidden">Settings</span></button>
+        <div class="settings-panel" id="settings">
+          <button type="button" class="mode-button" data-run="clear">Clear</button>
+          <button type="button" class="theme-toggle" aria-pressed="false" hidden>Light theme</button>
+          <button type="button" class="refresh-toggle" aria-pressed="false" hidden>Flicker</button>
+          <p class="lang-switch"><a href="../" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
+        </div>
+      </div>
       <button type="button" class="mode-button power-button" hidden>I/O<span class="visually-hidden">: shut down</span></button>
-      <p class="lang-switch"><a href="../" hreflang="fr-CA" lang="fr-CA">Français<span class="visually-hidden"> (version française)</span></a></p>
     </div>
   </div>
 </header>

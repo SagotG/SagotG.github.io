@@ -773,6 +773,38 @@
       });
     }
 
+    // Réglages : un bouton qui déplie ses commandes. Sans JavaScript, elles restent à plat
+    var settings = document.querySelector(".settings-button");
+    if (settings) {
+      var box = settings.parentNode, panel = box.querySelector(".settings-panel");
+      var unfold = function (on) {
+        panel.hidden = !on;
+        settings.setAttribute("aria-expanded", String(on));
+      };
+      box.classList.add("ready");
+      settings.hidden = false;
+      unfold(false);
+      settings.addEventListener("click", function () { unfold(panel.hidden); });
+      box.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape" || panel.hidden) return;
+        event.preventDefault();
+        unfold(false);
+        settings.focus();
+      });
+      box.addEventListener("focusout", function (event) {
+        if (event.relatedTarget && !box.contains(event.relatedTarget)) unfold(false);
+      });
+      document.addEventListener("click", function (event) {
+        if (!box.contains(event.target)) unfold(false);
+      });
+      // Une commande (« Effacer ») referme le volet, sans laisser le focus dans le vide
+      panel.addEventListener("click", function (event) {
+        if (!event.target.closest("[data-run]")) return;
+        if (panel.contains(document.activeElement)) settings.focus();
+        unfold(false);
+      });
+    }
+
     // Hauteur de la barre d'état : l'invite se colle juste au-dessus (CSSOM, permis par la CSP)
     var footer = document.querySelector(".site-footer");
     if (footer && window.ResizeObserver) {

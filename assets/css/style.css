@@ -334,6 +334,21 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* La bannière ne doit pas passer sous l'écho de la commande */
 @media screen and (min-width: 60rem) { [data-mode="terminal"] main:not(.cleared, .in-dash) .hero { min-height: 13rem; } }
 
+/* En-tête : boutons à icône, volet des réglages, bouton d'arrêt lie de vin */
+.header-tools { position: relative; }
+.header-tools button, .header-tools a { min-height: 28px; }
+.icon { width: 1.2em; height: 1.2em; vertical-align: -.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.settings { display: flex; }
+.mode-button.settings-button:not([hidden]) { display: inline-block; }
+.settings-panel { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.settings.ready .settings-panel { position: absolute; top: calc(100% + .25rem); right: 0; z-index: 30; flex-direction: column; align-items: stretch; min-width: 12rem; padding: .375rem; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.settings.ready .settings-panel button { text-align: left; }
+.settings-panel[hidden] { display: none !important; }
+@media screen {
+  :is([data-mode="terminal"], [data-mode="simple"]) .mode-button.power-button { background: #722F37; border-color: #B85C6B; color: #FFFFFF; text-shadow: none; }
+  :is([data-mode="terminal"], [data-mode="simple"]) .mode-button.power-button:hover { background: #8A3A44; }
+}
+
 /* Art ASCII et animations : finies, ≤ 3 s, aucune boucle. Sans animation, tout est déjà complet (backwards) */
 .banner { margin: 0 0 1rem; font: clamp(1rem, 2vw, 1.5rem)/1.15 var(--mono); color: var(--accent); }
 /* Accueil façon fastfetch : logo à gauche, informations à droite dès que la place le permet */

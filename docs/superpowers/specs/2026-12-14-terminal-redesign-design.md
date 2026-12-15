@@ -269,3 +269,9 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 ## 22. Tableau de bord au démarrage (2026-12-14)
 
 - Choisir « Terminal » dans l'assistant de démarrage lance `tree all`. Le bouton « Mode terminal » de l'en-tête ne le relance pas.
+
+## 23. En-tête (2026-12-14)
+
+- Bouton « Réglages » (volet : Effacer, thème, scintillement, langue). « Recommencer » reste à côté.
+- Mode simple et mode terminal : boutons à icône (livre ouvert, invite), avec nom accessible et infobulle.
+- Bouton « I/O » lie de vin (#722F37, texte blanc).
