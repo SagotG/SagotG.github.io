@@ -265,3 +265,7 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 
 - « Passer » une seule fois, lien direct mémorisé, tableau de bord quitté par `clear` et gardant le focus, confirmation de `theme` visible.
 - Accessibilité : focus jamais sous l'invite, bannière dégagée, espacement du texte, 7:1 au survol, contraste forcé, cibles de 24 px, `lang`, titre des écrans de démarrage et d'arrêt, touches uniques limitées au focus.
+
+## 22. Tableau de bord au démarrage (2026-12-14)
+
+- Choisir « Terminal » dans l'assistant de démarrage lance `tree all`. Le bouton « Mode terminal » de l'en-tête ne le relance pas.

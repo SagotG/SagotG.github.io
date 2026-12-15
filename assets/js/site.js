@@ -543,7 +543,12 @@
     buildDash();
 
     document.querySelectorAll("[data-set-mode]").forEach(function (button) {
-      button.addEventListener("click", function () { setMode(button.getAttribute("data-set-mode")); });
+      button.addEventListener("click", function () {
+        var mode = button.getAttribute("data-set-mode");
+        setMode(mode);
+        // Le choix « Terminal » de l'assistant ouvre le tableau de bord complet
+        if (mode === "terminal" && button.classList.contains("setup-choice")) run("tree all");
+      });
     });
     window.addEventListener("hashchange", function () {
       showFromHash(!fromCommand);
