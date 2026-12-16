@@ -89,6 +89,7 @@ const mul = (a, b) => {
 const identity = () => Float32Array.of(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
 const translate = (x, y, z) => Object.assign(identity(), { 12: x, 13: y, 14: z });
 const scaling = (s) => Object.assign(identity(), { 0: s, 5: s, 10: s });
+const turnX = (a) => Object.assign(identity(), { 5: Math.cos(a), 6: Math.sin(a), 9: -Math.sin(a), 10: Math.cos(a) });
 const turnY = (a) => Object.assign(identity(), { 0: Math.cos(a), 2: -Math.sin(a), 8: Math.sin(a), 10: Math.cos(a) });
 const turnZ = (a) => Object.assign(identity(), { 0: Math.cos(a), 1: Math.sin(a), 4: -Math.sin(a), 5: Math.cos(a) });
 const perspective = (fov, aspect, near, far) => {
@@ -154,6 +155,14 @@ float d = length(gl_PointCoord - 0.5) * 2.0;
 color = vec4(mix(vTint, vec3(1.0), 0.45), smoothstep(1.0, 0.0, d) * (0.35 + 0.65 * vTwinkle));
 }`;
 
+// Chasseurs, lasers et tirs du jeu : triangles plats dans le plan de la baleine
+const FLAT_VERTEX = `#version 300 es
+in vec2 aPos; in vec4 aColor; uniform mat4 uViewProj; out vec4 vColor;
+void main() { vColor = aColor; gl_Position = uViewProj * vec4(aPos, 0.0, 1.0); }`;
+const FLAT_FRAGMENT = `#version 300 es
+precision mediump float; in vec4 vColor; out vec4 color;
+void main() { color = vColor; }`;
+
 const compile = (gl, vertex, fragment) => {
   const program = gl.createProgram();
   [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]].forEach(([type, source]) => {
@@ -186,7 +195,14 @@ const start = (canvas, { still = false } = {}) => {
   const whaleProgram = compile(gl, WHALE_VERTEX, WHALE_FRAGMENT);
   const skyProgram = compile(gl, SKY_VERTEX, SKY_FRAGMENT);
   const sparkProgram = compile(gl, SPARK_VERTEX, SPARK_FRAGMENT);
+  const flatProgram = compile(gl, FLAT_VERTEX, FLAT_FRAGMENT);
   const whale = model();
+  let flatBuffer = null;
+  const flatVao = gl.createVertexArray();
+  gl.bindVertexArray(flatVao);
+  flatBuffer = buffer(gl, new Float32Array(6));
+  attribute(gl, flatProgram, "aPos", 2, 6, 0);
+  attribute(gl, flatProgram, "aColor", 4, 6, 2);
   const sparks = new Float32Array(Array.from({ length: 520 * 3 }, (_, n) => rand(n * 0.731)));
   const vao = (setup) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); setup(); return v; };
   const whaleVao = vao(() => { buffer(gl, whale.data); attribute(gl, whaleProgram, "aPos", 4, STRIDE, 0); attribute(gl, whaleProgram, "aColor", 3, STRIDE, 4); });
@@ -203,7 +219,7 @@ const start = (canvas, { still = false } = {}) => {
   // Écart de chaque baleine à sa place de départ, cap et inclinaison lissés
   const swim = POD.map(() => ({ at: [0, 0], yaw: -0.32, pitch: 0 }));
   const pointer = { x: 0, y: 0, seen: false, last: 0 };
-  let following = false, before = null;
+  let following = false, before = null, play = null;
   const onMove = (event) => {
     if (event.timeStamp - pointer.last < POINTER_GAP) return;
     const box = canvas.getBoundingClientRect();
@@ -216,7 +232,18 @@ const start = (canvas, { still = false } = {}) => {
   const draw = (time, ratio) => {
     const { width, height } = canvas;
     const aspect = width / height;
-    const distance = 21 * Math.max(1, 1 / aspect) ** 0.7;
+    const rest = 21 * Math.max(1, 1 / aspect) ** 0.7;
+    const dt = before === null ? 0 : Math.min(0.1, Math.max(0, time - before));
+    before = time;
+    // Jeu : la vue recule en deux secondes
+    const k = play ? Math.min(1, play.game.time / 2) ** 2 * (3 - 2 * Math.min(1, play.game.time / 2)) : 0;
+    const distance = rest + (Math.max(rest * 1.3, 46) - rest) * k;
+    const half = distance * Math.tan(0.4);
+    if (play && dt) {
+      play.module.step(play.game, play.keys, dt, { w: half * aspect, h: half });
+      play.onFrame(play.game);
+    }
+    const dark = Math.max(darkness(time), 0.85 * k);
     const narrow = Math.min(1, Math.max(0.45, aspect / 1.5));
     const viewProj = mul(perspective(0.8, aspect, 1, 200), translate(0, 0, -distance));
     gl.viewport(0, 0, width, height);
@@ -224,7 +251,7 @@ const start = (canvas, { still = false } = {}) => {
     gl.disable(gl.BLEND);
     gl.useProgram(skyProgram);
     gl.uniform1f(uniform(skyProgram, "uTime"), time);
-    gl.uniform1f(uniform(skyProgram, "uDark"), darkness(time));
+    gl.uniform1f(uniform(skyProgram, "uDark"), dark);
     gl.bindVertexArray(emptyVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -240,13 +267,10 @@ const start = (canvas, { still = false } = {}) => {
     gl.uniformMatrix4fv(uniform(whaleProgram, "uViewProj"), false, viewProj);
     gl.uniform3fv(uniform(whaleProgram, "uCamera"), [0, 0, distance]);
     gl.uniform1f(uniform(whaleProgram, "uTime"), time);
-    gl.uniform1f(uniform(whaleProgram, "uDark"), darkness(time));
+    gl.uniform1f(uniform(whaleProgram, "uDark"), dark);
     gl.bindVertexArray(whaleVao);
-    const dt = before === null ? 0 : Math.min(0.1, Math.max(0, time - before));
-    before = time;
     const homes = POD.map((member) => [member.at[0] * narrow, member.at[1] / narrow ** 0.5]);
     const centre = [homes.reduce((a, h) => a + h[0], 0) / homes.length, homes.reduce((a, h) => a + h[1], 0) / homes.length];
-    const half = distance * Math.tan(0.4);
     const goal = following && pointer.seen ? [pointer.x * half * aspect - centre[0], pointer.y * half - centre[1]] : [0, 0];
     swim.forEach((whale, i) => {
       const next = chase(whale.at, goal, dt, 0.35 + 0.06 * i, MAX_SPEED);
@@ -262,11 +286,22 @@ const start = (canvas, { still = false } = {}) => {
       whale.at = next;
     });
     // Une seule matrice par baleine et par image, réutilisée par les deux passes
-    const placements = POD.map((member, i) => {
+    let placements = POD.map((member, i) => {
       const drift = [Math.sin(time * 0.21 + i) * 0.6, Math.sin(time * 0.33 + i * 2) * 0.5, Math.sin(time * 0.17 + i * 3) * 0.7];
       const [ox, oy] = swim[i].at, home = homes[i];
       return mul(translate(home[0] + ox + drift[0], home[1] + oy + drift[1], member.at[2] + drift[2]), mul(turnY(swim[i].yaw), mul(turnZ(swim[i].pitch + 0.06 * Math.sin(time * 0.4 + i)), scaling(member.scale))));
     });
+    if (play) {
+      const { game } = play, flee = (game.time / play.module.INTRO) ** 2;
+      // La plus grosse (la première) passe aux flèches ; les autres filent derrière les bords
+      const hero = mul(translate(game.x + homes[0][0] * (1 - k), game.y + homes[0][1] * (1 - k), POD[0].at[2] * (1 - k)),
+        mul(turnZ(game.heading), mul(turnX(game.roll), mul(turnY(-0.25), scaling(POD[0].scale)))));
+      const others = flee < 1 ? POD.slice(1).map((member, i) => {
+        const [hx, hy] = homes[i + 1], far = Math.hypot(hx, hy) || 1;
+        return mul(translate(hx + (hx / far) * flee * 70, hy + (hy / far) * flee * 70, member.at[2]), mul(turnY(hx < 0 ? Math.PI : 0), scaling(member.scale)));
+      }) : [];
+      placements = [hero, ...others];
+    }
     // Filaments bleus opaques d'abord, puis leur lueur additive
     [[gl.ONE_MINUS_SRC_ALPHA, 0], [gl.ONE, 1]].forEach(([blend, glow]) => {
       gl.blendFunc(gl.SRC_ALPHA, blend);
@@ -277,6 +312,15 @@ const start = (canvas, { still = false } = {}) => {
         gl.drawArrays(gl.LINES, 0, whale.count);
       });
     });
+    if (!play) return;
+    const flat = new Float32Array(play.module.geometry(play.game, time));
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(flatProgram);
+    gl.uniformMatrix4fv(uniform(flatProgram, "uViewProj"), false, viewProj);
+    gl.bindVertexArray(flatVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, flatBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flat, gl.DYNAMIC_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, flat.length / 6);
   };
 
   let clock = still ? 9 : 0, last = 0, paused = false, frame = 0, ratio = 1;
@@ -307,6 +351,12 @@ const start = (canvas, { still = false } = {}) => {
     follow: (on) => {
       following = on;
       window[on ? "addEventListener" : "removeEventListener"]("pointermove", onMove, { passive: true });
+    },
+    // module : game.js ; keys : touches tenues ; onFrame : affichage des points
+    play: (module, keys, onFrame) => { play = { module, keys, onFrame, game: module.create() }; },
+    quit: () => {
+      play = null;
+      swim.forEach((whale) => Object.assign(whale, { at: [0, 0], yaw: -0.32, pitch: 0 }));
     },
     stop: () => {
       window.removeEventListener("pointermove", onMove);

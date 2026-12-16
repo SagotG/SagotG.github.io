@@ -2,7 +2,7 @@
   "private": true,
   "scripts": {
     "e2e": "node tools/e2e/run.mjs",
-    "build": "esbuild assets/js/commands.js assets/js/logos.js assets/js/hooks.js assets/js/site.js assets/js/whales.js --minify --charset=utf8 --target=es2022 --outdir=assets/js --out-extension:.js=.min.js && python3 tools/gen_themes.py && esbuild assets/css/style.css --minify --charset=utf8 --outfile=assets/css/style.min.css && python3 tools/build_pages.py && python3 tools/sri.py"
+    "build": "esbuild assets/js/commands.js assets/js/logos.js assets/js/hooks.js assets/js/site.js assets/js/whales.js assets/js/game.js --minify --charset=utf8 --target=es2022 --outdir=assets/js --out-extension:.js=.min.js && python3 tools/gen_themes.py && esbuild assets/css/style.css --minify --charset=utf8 --outfile=assets/css/style.min.css && python3 tools/build_pages.py && python3 tools/sri.py"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

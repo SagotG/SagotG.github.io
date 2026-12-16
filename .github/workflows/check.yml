@@ -24,7 +24,7 @@ jobs:
       - name: Empreintes SRI à jour
         run: python3 tools/sri.py --check
       - name: Tests des commandes et des contrastes
-        run: node --test tools/test_hooks.mjs tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs tools/test_whales.mjs tools/test_site.mjs
+        run: node --test tools/test_hooks.mjs tools/test_commands.mjs tools/test_styles.mjs tools/test_logos.mjs tools/test_whales.mjs tools/test_game.mjs tools/test_site.mjs
       - name: Fichiers minifiés et pages annexes à jour
         run: npm ci --ignore-scripts && npm run build && git diff --exit-code
 

@@ -17,7 +17,7 @@ for (const [path, words] of [["", { restart: "Recommencer l’expérience", fram
   const first = await p.ev(pixels);
   ok(t("a scene is drawn, with many colours"), first.colours > 20, true);
   ok(t("dark blue whales are visible"), first.dark > 20, true);
-  ok(t("start button focused and first of the three tools"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const o = [...document.querySelectorAll('.startup-tools .button')]; return document.activeElement === b && o[0] === b && o.length === 3; })()"), true);
+  ok(t("start button focused and first of the three tools"), await p.ev("(() => { const b = document.querySelector('.startup-power'); const o = [...document.querySelectorAll('.startup-tools .button')]; return document.activeElement === b && o[0] === b && o.length === 4; })()"), true);
   ok(t("tools stacked in a column, left edges aligned"), await p.ev("(() => { const o = [...document.querySelectorAll('.startup-tools .button')].map((e) => e.getBoundingClientRect()); return o.every((r, k) => k === 0 || (r.top >= o[k - 1].bottom && Math.abs(r.left - o[0].left) < 1)); })()"), true);
   ok(t("tools all the same width"), await p.ev("(() => { const o = [...document.querySelectorAll('.startup-tools .button')].map((e) => Math.round(e.getBoundingClientRect().width * 10) / 10); return o.every((w) => w === o[0]); })()"), true);
   ok(t("tools frame stays inside the screen"), await p.ev("(() => { const r = document.querySelector('.startup-tools').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), true);

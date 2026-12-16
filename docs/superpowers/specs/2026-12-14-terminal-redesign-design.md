@@ -349,3 +349,12 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Réglages GitHub : HTTPS imposé sur Pages (le domaine personnalisé répondait en HTTP, et l'ancienne adresse y redirigeait), alertes de vulnérabilités et correctifs automatiques Dependabot, signalement privé des vulnérabilités. Détection de secrets et protection à la poussée déjà actives.
 - `SECURITY.md` et `.well-known/security.txt` (à renouveler avant la date `Expires`, 2027-12-15).
 - Limites connues : GitHub Pages ne permet pas d'envoyer d'en-têtes HTTP, donc ni `frame-ancestors`, ni HSTS préchargé, ni `Permissions-Policy` ; la CSP passe par une balise `meta`. `whales.min.js` est chargé par `import()`, sans SRI.
+
+## 36. Jeu « beat them all » sur l'écran éteint (16 décembre 2026)
+
+- Bouton « Jouer » dans le cadre des commandes (pointeur précis seulement ; absent en mouvement réduit ou animations coupées).
+- Les autres baleines filent hors écran, la plus grosse reste, la vue recule (2,5 s), le fond s'assombrit.
+- Flèches : nager et s'orienter. Espace : lasers verts depuis la bouche. Échap : quitter. Entrée : rejouer.
+- Vagues de chasseurs (rouge à blanc, environ 1 Hz, sous le seuil des 3 éclairs), tirs rouges. Laser : explosion en mini glitch.
+- 100 points de vie (tir : −5, collision : −10), score, vagues croissantes.
+- Logique pure dans `assets/js/game.js` (chargé au clic), rendu dans `whales.js`.

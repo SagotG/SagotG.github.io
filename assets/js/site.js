@@ -4,6 +4,7 @@
 
   // Seul chemin vers whales.min.js : le CSP interdit de créer un <script>, mais autorise import().
   var WHALES = new URL("whales.min.js", document.currentScript.src).href;
+  var GAME = new URL("game.min.js", document.currentScript.src).href;
   var H = window.Hooks;
   var mount = H.mount, useState = H.useState, useRef = H.useRef, useEffect = H.useEffect, useEvent = H.useEvent;
   var createStore = H.createStore, useStore = H.useStore, session = H.session;
@@ -221,6 +222,8 @@
     import(WHALES).then(function (whales) {
       var scene = whales.start(canvas, { still: still });
       if (!scene || still) return;
+      // Le jeu se pilote au clavier : pas de bouton sur un écran seulement tactile
+      var fine = window.matchMedia("(pointer: fine)").matches;
       var pause = pushButton("button whales-pause", say2("Figer l’animation", "Freeze the animation"));
       var follow = pushButton("button whales-follow", say2("Suivre le curseur", "Follow the cursor"));
       var paused = false, following = false;
@@ -237,7 +240,79 @@
       });
       tools.appendChild(follow);
       tools.appendChild(pause);
+      if (!fine) return;
+      var play = pushButton("button whales-play", say2("Jouer", "Play"));
+      tools.insertBefore(play, follow);
+      play.addEventListener("click", function () {
+        import(GAME).then(function (game) {
+          if (following) follow.click();
+          if (paused) pause.click();
+          playWhales(scene, game, canvas.parentNode, tools, pause);
+        }).catch(function () {});
+      });
     }).catch(function () {});
+  }
+
+  // Partie en cours : flèches, Espace, Entrée pour rejouer, Échap pour quitter. Le cadre ne garde que Figer et Quitter.
+  function playWhales(scene, game, box, tools, pause) {
+    var KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", " ": "fire" };
+    var held = {}, over = false;
+    var hud = element("div", "game-hud", ""), score = element("p", "game-score", "");
+    var help = element("p", "game-help", say2("Flèches : nager · Espace : tirer · Échap : quitter", "Arrows: swim · Space: shoot · Esc: quit"));
+    var news = element("p", "game-news", "");
+    var quit = pushButton("button game-quit", say2("Quitter le jeu", "Quit the game"));
+    var hidden = Array.prototype.filter.call(tools.querySelectorAll(".button"), function (el) { return el !== pause; });
+    hud.tabIndex = -1;
+    news.setAttribute("role", "status");
+    hud.append(score, help, news);
+
+    function show(state) {
+      var text = say2("Vie ", "Health ") + state.hp + " · " + say2("Score ", "Score ") + state.score + " · " + say2("Vague ", "Wave ") + state.wave;
+      if (score.textContent !== text) score.textContent = text;
+      if (state.over === over) return;
+      over = state.over;
+      news.textContent = over ? say2("Partie terminée. Entrée pour rejouer, Échap pour quitter.", "Game over. Enter to play again, Esc to quit.") : "";
+    }
+    function begin() {
+      held = {};
+      scene.play(game, held, show);
+      show(game.create());
+      hud.focus();
+    }
+    function end() {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKey);
+      window.removeEventListener("blur", release);
+      scene.quit();
+      hud.remove();
+      quit.remove();
+      hidden.forEach(function (el) { el.hidden = false; });
+      tools.querySelector(".whales-play").focus();
+    }
+    function release() { for (var name in held) held[name] = false; }
+    function onKey(event) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      var down = event.type === "keydown";
+      if (down && event.key === "Escape") return end();
+      // Sur un bouton, Espace et Entrée gardent leur rôle habituel
+      var onButton = event.target.closest && event.target.closest("button");
+      if (onButton && (event.key === " " || event.key === "Enter")) return;
+      if (down && event.key === "Enter" && over) return begin();
+      var name = KEYS[event.key];
+      if (!name) return;
+      event.preventDefault();
+      held[name] = down;
+    }
+
+    hidden.forEach(function (el) { el.hidden = true; });
+    tools.appendChild(quit);
+    quit.addEventListener("click", end);
+    pause.addEventListener("click", function refocus() { if (hud.isConnected) hud.focus(); else pause.removeEventListener("click", refocus); });
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", release);
+    box.appendChild(hud);
+    begin();
   }
 
   function runShutdown() {
