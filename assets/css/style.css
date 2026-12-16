@@ -122,7 +122,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* un long mot en monospace ne doit pas 
   display: inline-block; padding: .35rem .85rem; border: 1px solid var(--border); border-radius: var(--radius); background: transparent; cursor: pointer;
   color: var(--text); font: 500 .9rem/1.5 var(--sans); text-decoration: none; text-align: left;
 }
-.button .icon { width: 1em; height: 1em; margin-right: .45em; vertical-align: -.125em; fill: currentColor; }
+.button .icon { width: 1em; height: 1em; margin-right: .45em; vertical-align: -.125em; fill: currentColor; stroke: none; }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); text-shadow: none; }
 @media (hover: hover) { .button:hover { background: var(--surface); color: var(--text); } }
 @media (hover: hover) { .button.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); } }

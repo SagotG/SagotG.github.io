@@ -142,3 +142,7 @@ test("petit écran en hauteur : le pied de page ne reste pas collé, l'invite se
   assert.match(m[1], /\.site-footer\s*\{[^}]*position:\s*static/);
   assert.match(m[1], /\.terminal\s*\{[^}]*bottom:\s*0/);
 });
+
+test("les icônes de marque sont pleines : le contour des icônes d'interface les boucherait", () => {
+  assert.match(css, /\n\.button \.icon \{[^}]*fill: currentColor;[^}]*stroke: none;/);
+});
