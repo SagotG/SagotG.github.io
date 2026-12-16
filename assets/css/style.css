@@ -624,6 +624,10 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Jeu : points et aide en bas de l'écran */
 .game-hud { position: absolute; left: 1rem; bottom: 1rem; max-width: calc(100% - 2rem); padding: .5rem .75rem; border: 2px solid var(--accent); border-radius: .5rem; background: var(--bg); color: var(--text); }
 .game-hud p { margin: 0; }
+.game-life { display: block; width: 100%; height: .8rem; margin-bottom: .35rem; appearance: none; border: 1px solid var(--text); border-radius: 2px; background: var(--bg); overflow: hidden; }
+.game-life::-webkit-progress-bar { background: var(--bg); }
+.game-life::-webkit-progress-value { background: var(--accent); }
+.game-life::-moz-progress-bar { background: var(--accent); }
 .game-help { color: var(--muted); font-size: .85rem; }
 .startup-tools-title { position: absolute; top: -.8em; left: .9rem; padding: 0 .4rem; background: var(--bg); color: var(--accent); font-size: .85rem; line-height: 1.4; }
 .startup-tools-title::before { content: "┤ "; }

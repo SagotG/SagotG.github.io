@@ -355,6 +355,6 @@ Demandé : un faux problème de rafraîchissement, comme sur les vieux écrans. 
 - Bouton « Jouer » dans le cadre des commandes (pointeur précis seulement ; absent en mouvement réduit ou animations coupées).
 - Les autres baleines filent hors écran, la plus grosse reste, la vue recule (2,5 s), le fond s'assombrit.
 - Flèches : nager et s'orienter. Espace : lasers verts depuis la bouche. Échap : quitter. Entrée : rejouer.
-- Vagues de chasseurs (rouge à blanc, environ 1 Hz, sous le seuil des 3 éclairs), tirs rouges. Laser : explosion en mini glitch.
-- 100 points de vie (tir : −5, collision : −10), score, vagues croissantes.
+- Vagues de chasseurs (triangles rouges à halo brillant, pulsés à environ 1 Hz), tirs rouges. Laser : explosion en mini glitch.
+- Barre de vie ; chaque choc (rayon ou vaisseau) coûte 8 %. Score, vagues croissantes.
 - Logique pure dans `assets/js/game.js` (chargé au clic), rendu dans `whales.js`.

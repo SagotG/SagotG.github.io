@@ -59,22 +59,37 @@ test("les chasseurs tirent sur la baleine ; à 0 point de vie la partie s'arrêt
   g.ships.push({ x: 12, y: 0, vx: 0, vy: 0, reload: 0, phase: 0, frozen: true });
   run(g, idle, 2);
   assert.ok(g.hp < 100 && !g.over, "hp " + g.hp);
-  g.hp = 5; run(g, idle, 3);
+  g.hp = 8; run(g, idle, 3);
   assert.equal(g.hp, 0); assert.equal(g.over, true);
   const frozen = JSON.stringify(g); step(g, { right: true, fire: true }, 1, bounds);
   assert.equal(JSON.stringify(g), frozen);
 });
 
-test("géométrie : des triangles, chasseurs rouge à blanc, lasers verts, tirs rouges", () => {
-  const g = quiet(); g.ships = [{ x: 0, y: 0, phase: 0 }];
-  const colours = (data) => Array.from({ length: data.length / 6 }, (_, i) => data.slice(i * 6 + 2, i * 6 + 5));
-  for (const time of [0, 0.3, 0.7, 1.1]) {
-    const data = geometry(g, time);
-    assert.equal(data.length % 18, 0);
-    assert.ok(colours(data).every(([r, gr, b]) => r === 1 && Math.abs(gr - b) < 1e-9 && gr >= 0 && gr <= 1));
-  }
+test("chaque choc, rayon rouge ou vaisseau, coûte 8 % de vie", () => {
+  const g = quiet();
+  g.shots = [{ x: 0, y: 0, vx: 0, vy: 0 }];
+  step(g, idle, 1 / 30, bounds);
+  assert.equal(g.hp, 92);
+  g.ships.push({ x: 1, y: 0, vx: 0, vy: 0, reload: 999, phase: 0, frozen: true });
+  step(g, idle, 1 / 30, bounds);
+  assert.equal(g.hp, 84);
+});
+
+const triangles = (data) => Array.from({ length: data.length / 18 }, (_, i) => Array.from({ length: 3 }, (_, k) => data.slice(i * 18 + k * 6, i * 18 + k * 6 + 6)));
+
+test("les chasseurs sont des triangles rouges à halo brillant, pointés vers la baleine", () => {
+  const g = quiet(); g.ships = [{ x: 10, y: 0, phase: 0 }];
+  const tri = triangles(geometry(g, 0));
+  assert.ok(tri.length >= 3 && tri.length <= 6, "triangles " + tri.length);
+  assert.ok(tri.flat().every((v) => v[2] === 1 && v[3] < 0.7 && v[4] < 0.7), "rouge");
+  assert.ok(tri.some((t) => t[0][5] < 0.4) && tri.some((t) => t[0][5] === 1), "halo translucide et cœur opaque");
+  for (const t of tri) assert.ok(t[0][0] < 10 && t[1][0] > 10 && t[2][0] > 10, "pointe vers la baleine");
   assert.notDeepEqual(geometry(g, 0), geometry(g, 0.3), "scintillement");
-  g.ships = []; g.lasers = [{ x: 0, y: 0, dx: 1, dy: 0 }];
+});
+
+test("géométrie : lasers verts, tirs rouges", () => {
+  const colours = (data) => triangles(data).flat().map((v) => v.slice(2, 5));
+  const g = quiet(); g.ships = []; g.lasers = [{ x: 0, y: 0, dx: 1, dy: 0 }];
   assert.ok(colours(geometry(g, 0)).every(([r, gr]) => gr > r));
   g.lasers = []; g.shots = [{ x: 0, y: 0, vx: 1, vy: 0 }];
   assert.ok(colours(geometry(g, 0)).every(([r, gr]) => r > gr * 3));

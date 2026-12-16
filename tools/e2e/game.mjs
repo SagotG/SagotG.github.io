@@ -15,6 +15,7 @@ for (const [path, words] of [["", { play: "Jouer", quit: "Quitter le jeu", hp: "
   await p.ev("document.querySelector('.whales-play').click()"); await p.sleep(600);
   ok(t("score shown"), await p.ev(`document.querySelector('.game-score')?.textContent.startsWith('${words.hp} 100')`), true);
   ok(t("tools: only freeze and quit"), await p.ev("[...document.querySelectorAll('.startup-tools .button')].filter((b) => b.getClientRects().length).length"), 2);
+  ok(t("health bar full"), await p.ev("(() => { const b = document.querySelector('.game-life'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('aria-label') && b.value === 100; })()"), true);
   await p.sleep(8000);
   ok(t("enemy wave arrived"), (await p.ev(colours)).red > 30, true);
   await shot(p, (path ? "en-" : "") + "game.png");
@@ -25,6 +26,7 @@ for (const [path, words] of [["", { play: "Jouer", quit: "Quitter le jeu", hp: "
   ok(t("space does not leave the game"), await p.ev("!!document.querySelector('.game-hud')"), true);
   await p.sleep(60000);
   ok(t("an idle whale ends up defeated"), await p.ev(`document.querySelector('.game-news')?.textContent.startsWith('${words.over}')`), true);
+  ok(t("health bar empty"), await p.ev("document.querySelector('.game-life').value"), 0);
   await p.key("Enter", 13, "\r"); await p.sleep(600);
   ok(t("Enter restarts"), await p.ev("document.querySelector('.game-news').textContent + '|' + /100/.test(document.querySelector('.game-score').textContent)"), "|true");
   await p.key("Escape", 27); await p.sleep(300);

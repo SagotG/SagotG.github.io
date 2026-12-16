@@ -260,14 +260,18 @@
     var hud = element("div", "game-hud", ""), score = element("p", "game-score", "");
     var help = element("p", "game-help", say2("Flèches : nager · Espace : tirer · Échap : quitter", "Arrows: swim · Space: shoot · Esc: quit"));
     var news = element("p", "game-news", "");
+    var life = element("progress", "game-life", "");
     var quit = pushButton("button game-quit", say2("Quitter le jeu", "Quit the game"));
     var hidden = Array.prototype.filter.call(tools.querySelectorAll(".button"), function (el) { return el !== pause; });
     hud.tabIndex = -1;
     news.setAttribute("role", "status");
-    hud.append(score, help, news);
+    life.max = 100;
+    life.setAttribute("aria-label", say2("Vie de la baleine", "Whale health"));
+    hud.append(life, score, help, news);
 
     function show(state) {
-      var text = say2("Vie ", "Health ") + state.hp + " · " + say2("Score ", "Score ") + state.score + " · " + say2("Vague ", "Wave ") + state.wave;
+      if (life.value !== state.hp) life.value = state.hp;
+      var text = say2("Vie ", "Health ") + state.hp + " % · " + say2("Score ", "Score ") + state.score + " · " + say2("Vague ", "Wave ") + state.wave;
       if (score.textContent !== text) score.textContent = text;
       if (state.over === over) return;
       over = state.over;

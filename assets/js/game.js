@@ -9,6 +9,7 @@ const HALF = 4.2; // demi-longueur de la baleine à l'échelle du jeu
 const BODY = 1.2;
 const SHIP = 1.1;
 const BURST = 0.45;
+const HIT = 8; // % de vie perdu à chaque choc
 
 const create = () => ({ time: 0, x: 0, y: 0, heading: 0, roll: 0, cooldown: 0, lasers: [], ships: [], shots: [], bursts: [], wave: 0, score: 0, hp: 100, over: false });
 
@@ -95,13 +96,13 @@ const step = (game, keys, dt, bounds, random = Math.random) => {
   game.shots = game.shots.filter((shot) => {
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
-    if (whaleDistance(game, shot.x, shot.y) < BODY) { game.hp -= 5; return false; }
+    if (whaleDistance(game, shot.x, shot.y) < BODY) { game.hp -= HIT; return false; }
     return Math.abs(shot.x) < bounds.w + 2 && Math.abs(shot.y) < bounds.h + 2;
   });
   game.ships = game.ships.filter((ship) => {
     if (whaleDistance(game, ship.x, ship.y) >= BODY) return true;
     burst(game, ship, random);
-    game.hp -= 10;
+    game.hp -= HIT;
     return false;
   });
   game.bursts = game.bursts.filter((b) => (b.age += dt) < BURST);
@@ -111,14 +112,10 @@ const step = (game, keys, dt, bounds, random = Math.random) => {
 
 // ---- Géométrie : triangles [x, y, r, g, b, a] ----
 
-// chasseur : deux ailes hexagonales, deux bras, un cockpit rond (unités : rayon 1)
-const hexagon = (cx) => [[cx, 1.1], [cx + 0.28, 0.55], [cx + 0.28, -0.55], [cx, -1.1], [cx - 0.28, -0.55], [cx - 0.28, 0.55]];
-const loop = (points) => points.map((p, i) => [p, points[(i + 1) % points.length]]);
-const SHIP_LINES = [
-  ...[-0.95, 0.95].flatMap((cx) => [...loop(hexagon(cx)), [[cx, 1.1], [cx, -1.1]], [[cx - 0.28, 0], [cx + 0.28, 0]]]),
-  ...loop(Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4) * 0.42, Math.sin((i * Math.PI) / 4) * 0.42])),
-  [[-0.95, 0], [-0.42, 0]], [[0.42, 0], [0.95, 0]], [[-0.15, 0], [0.15, 0]],
-];
+// chasseur : un triangle dont la pointe (+x) vise la baleine (unités : rayon 1)
+const SHIP_SHAPE = [[1.5, 0], [-0.9, 1.05], [-0.9, -1.05]];
+// du halo large et translucide au cœur vif : [taille, vert et bleu, opacité]
+const GLOW = [[2, 0, 0.1], [1.45, 0.05, 0.25], [1, 0.08, 1], [0.45, 0.45, 1]];
 
 const geometry = (game, time) => {
   const out = [];
@@ -128,9 +125,13 @@ const geometry = (game, time) => {
       .forEach(([x, y]) => out.push(x, y, ...color));
   };
   game.ships.forEach((ship) => {
-    // rouge à blanc, environ un cycle par seconde (sous le seuil des 3 éclairs)
-    const white = 0.5 + 0.5 * Math.sin(time * 6 + ship.phase);
-    SHIP_LINES.forEach(([[ax, ay], [bx, by]]) => line(ship.x + ax * SHIP, ship.y + ay * SHIP, ship.x + bx * SHIP, ship.y + by * SHIP, 0.16, [1, white, white, 1]));
+    const angle = Math.atan2(game.y - ship.y, game.x - ship.x), cos = Math.cos(angle) * SHIP, sin = Math.sin(angle) * SHIP;
+    // brillance pulsée, environ un cycle par seconde (sous le seuil des 3 éclairs)
+    const shine = 0.5 + 0.5 * Math.sin(time * 6 + ship.phase);
+    GLOW.forEach(([size, tint, alpha]) => {
+      const pale = tint + 0.2 * shine * (alpha === 1 ? 1 : 0), opacity = alpha === 1 ? 1 : alpha * (0.6 + 0.8 * shine);
+      SHIP_SHAPE.forEach(([x, y]) => out.push(ship.x + (x * cos - y * sin) * size, ship.y + (x * sin + y * cos) * size, 1, pale, pale, opacity));
+    });
   });
   game.lasers.forEach((l) => {
     line(l.x - l.dx * 2, l.y - l.dy * 2, l.x, l.y, 0.55, [0.1, 1, 0.3, 0.35]);
