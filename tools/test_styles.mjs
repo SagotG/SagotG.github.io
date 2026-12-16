@@ -106,3 +106,39 @@ test("toutes les pages chargent la feuille minifiée, plus petite que la source"
   }
   assert.ok(statSync(new URL("assets/css/style.min.css", root)).size < statSync(new URL("assets/css/style.css", root)).size * 0.85);
 });
+
+// --- Mobile ---
+// Règles de premier niveau ou dans @media screen : un :hover y est interdit hors (hover: hover)
+function hoverOutsideMedia() {
+  const bad = []; let depth = 0; const stack = [];
+  for (const line of css.split("\n")) {
+    const opens = (line.match(/{/g) || []).length, closes = (line.match(/}/g) || []).length;
+    const head = line.slice(0, line.indexOf("{") < 0 ? 0 : line.indexOf("{"));
+    if (/:hover/.test(head) && !stack.some((m) => /hover:\s*hover/.test(m))) bad.push(line.trim().slice(0, 50));
+    if (opens > closes && /^\s*@media/.test(line)) stack.push(line);
+    else if (opens > closes) stack.push("");
+    for (let i = 0; i < closes - opens; i++) stack.pop();
+  }
+  return bad;
+}
+
+test("le survol ne s'applique qu'aux appareils qui en ont un (pas de survol collé au toucher)", () => {
+  assert.deepEqual(hoverOutsideMedia(), []);
+});
+
+test("le champ de saisie fait au moins 16 px au toucher (sinon Safari iOS zoome)", () => {
+  assert.match(css, /@media \(pointer: coarse\)[^{]*\{[^@]*\.prompt \.field\s*\{[^}]*font-size:\s*max\(16px/);
+});
+
+test("cibles tactiles de 44 px pour les puces de commandes et les ancres", () => {
+  const coarse = css.split("@media (pointer: coarse)").slice(1).join("\n");
+  assert.match(coarse, /\.command\s*\{[^}]*min-height:\s*44px/);
+  assert.match(coarse, /\.anchor\s*\{[^}]*padding:[^;}]*rem/);
+});
+
+test("petit écran en hauteur : le pied de page ne reste pas collé, l'invite se colle en bas", () => {
+  const m = /@media \(max-width: 40rem\) and \(max-height: 36rem\) \{([^@]*?)\n\}/.exec(css);
+  assert.ok(m, "bloc absent");
+  assert.match(m[1], /\.site-footer\s*\{[^}]*position:\s*static/);
+  assert.match(m[1], /\.terminal\s*\{[^}]*bottom:\s*0/);
+});

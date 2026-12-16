@@ -72,7 +72,7 @@ main { flex: 1 0 auto; }
 }
 
 a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: var(--radius); }
 
 h1, h2, h3, h4, dt, .tags, .headline, .facts, .meta { font-family: var(--mono); }
@@ -103,7 +103,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* un long mot en monospace ne doit pas 
 .site-nav a, .lang-switch a, .mode-button, .refresh-toggle, .theme-toggle { display: inline-block; padding: .2rem .6rem; border: 1px solid transparent; border-radius: var(--radius); color: var(--text); text-decoration: none; }
 /* L'onglet courant est encadré : pas seulement une couleur */
 .site-nav a[aria-current] { background: var(--bg); border-color: var(--border); font-weight: 500; }
-.site-nav a:hover, .lang-switch a:hover, .mode-button:hover, .refresh-toggle:hover, .theme-toggle:hover { background: var(--rule); }
+@media (hover: hover) { .site-nav a:hover, .lang-switch a:hover, .mode-button:hover, .refresh-toggle:hover, .theme-toggle:hover { background: var(--rule); } }
 .header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; margin-left: auto; }
 .lang-switch { margin: 0; }
 .mode-button, .refresh-toggle, .theme-toggle { font: inherit; background: transparent; cursor: pointer; }
@@ -123,8 +123,8 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* un long mot en monospace ne doit pas 
   color: var(--text); font: 500 .9rem/1.5 var(--sans); text-decoration: none; text-align: left;
 }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); text-shadow: none; }
-.button:hover { background: var(--surface); color: var(--text); }
-.button.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+@media (hover: hover) { .button:hover { background: var(--surface); color: var(--text); } }
+@media (hover: hover) { .button.primary:hover { background: var(--text); border-color: var(--text); color: var(--bg); } }
 
 /* Sections et ancres */
 main > section, .history > section { padding: 2.5rem 0; margin-top: 1rem; border-top: 1px solid var(--rule); }
@@ -137,7 +137,8 @@ h4 { font-size: 1rem; font-weight: 500; color: var(--accent); margin: 1.25rem 0 
 p { margin: 0 0 .75rem; }
 .anchor::before { content: "#"; content: "#" / ""; }
 .anchor { padding: 0 .25rem; color: var(--muted); text-decoration: none; font-weight: 400; }
-.anchor:hover, .anchor:focus-visible { color: var(--accent); text-decoration: underline; }
+.anchor:focus-visible { color: var(--accent); text-decoration: underline; }
+@media (hover: hover) { .anchor:hover { color: var(--accent); text-decoration: underline; } }
 ul { list-style-type: "- "; }
 
 .link-button {
@@ -345,8 +346,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
   .dash-branch { color: var(--muted); }
   .dash-name { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .dash-perms, .dash-owner, .dash-size, .dash-branch { flex: none; }
-  .dash-row:hover { background: var(--rule); }
-  .dash-row:hover:not([aria-current]) span { color: var(--text); }
+  @media (hover: hover) { .dash-row:hover { background: var(--rule); } }
+  @media (hover: hover) { .dash-row:hover:not([aria-current]) span { color: var(--text); } }
   /* La ligne choisie est surlignée, comme dans btop */
   .dash-row[aria-current] { background: var(--accent); color: var(--bg); text-shadow: none; }
   .dash-row[aria-current] span { color: var(--bg); }
@@ -372,7 +373,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .confirm-title { margin: 0 0 .5rem; font-size: 1rem; color: var(--accent); }
 .confirm .setup-choice { display: block; }
 
-.site-nav a:hover::before { color: var(--text); }
+@media (hover: hover) { .site-nav a:hover::before { color: var(--text); } }
 /* La bannière ne doit pas passer sous l'écho de la commande */
 @media screen and (min-width: 60rem) { [data-mode="terminal"] main:not(.cleared, .in-dash) .hero { min-height: 13rem; } }
 
@@ -396,7 +397,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 @media screen {
   /* Trois boutons pleins, reconnaissables dans tous les thèmes : vert, jaune orangé, vermillon */
   :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button) { display: inline-grid; place-items: center; min-width: 24px; width: 24px; min-height: 24px; height: 24px; padding: 0; border-radius: 50%; background: var(--fill); border-color: var(--edge); color: var(--ink); text-shadow: none; }
-  :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button):hover { filter: brightness(1.12); }
+  @media (hover: hover) { :is([data-mode="terminal"], [data-mode="simple"]) .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button):hover { filter: brightness(1.12); } }
   .header-tools .mode-button:is([data-set-mode="simple"], .settings-button, .power-button) .icon { display: block; width: 14px; height: 14px; stroke-width: 2.2; }
   .mode-button[data-set-mode="simple"] { --fill: #1F7A3A; --edge: #6FD68C; --ink: #FFFFFF; }
   .settings-button { --fill: #F5A700; --edge: #FFD266; --ink: #1F1400; }
@@ -418,7 +419,7 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .man-command, .man-option { font: inherit; min-width: 24px; min-height: 24px; padding: 0 .35rem; background: transparent; border: 1px solid transparent; border-radius: 3px; cursor: pointer; }
 .man-command { font-weight: 700; color: var(--accent); }
 .man-option { color: var(--text); text-decoration: underline; font-style: italic; border-color: var(--border); }
-.man-command:hover, .man-option:hover { background: var(--rule); }
+@media (hover: hover) { .man-command:hover, .man-option:hover { background: var(--rule); } }
 .man-command:focus, .man-option:focus { background: var(--accent); color: var(--bg); text-shadow: none; }
 .man-desc { color: var(--text); }
 .man-status { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: .75rem -1rem 0; padding: .35rem 1rem; background: var(--surface); border-top: 1px solid var(--border); color: var(--muted); }
@@ -544,7 +545,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .setup-choice svg { flex: none; display: block; border: 1px solid var(--muted); }
 .setup-choice[aria-current="true"] { border-color: var(--accent); }
 .setup-note { max-width: 60ch; margin: 0 0 .5rem; text-transform: none; line-height: 1.5; }
-.setup-choice:hover, .setup-choice:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; }
+.setup-choice:focus-visible { background: var(--accent); color: var(--bg); text-shadow: none; }
+@media (hover: hover) { .setup-choice:hover { background: var(--accent); color: var(--bg); text-shadow: none; } }
 .history, .log, .echo, .terminal { font-family: var(--mono); }
 .echo, .log p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .log p { padding-top: .125rem; padding-bottom: .125rem; }
@@ -576,13 +578,26 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 /* Commandes disponibles, sous la saisie vide */
 .commands { display: flex; flex-wrap: wrap; gap: .25rem .375rem; margin-top: .5rem; }
 .command { font: .8rem/1.4 var(--mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: .1rem .45rem; cursor: pointer; white-space: nowrap; }
-.command:hover, .command:focus-visible { color: var(--text); background: var(--rule); }
+.command:focus-visible { color: var(--text); background: var(--rule); }
+@media (hover: hover) { .command:hover { color: var(--text); background: var(--rule); } }
 /* Petit écran : une seule ligne qui défile, l'invite reste basse */
 @media (max-width: 40rem) {
   .commands { flex-wrap: nowrap; overflow-x: auto; padding: 3px; margin-top: .2rem; }
   /* La liste tient lieu d'aide : l'indication reste lue, mais ne prend plus de ligne */
   .prompt { padding: .35rem .6rem; }
   .prompt .hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+/* Écran tactile : saisie à 16 px (Safari iOS zoome en dessous), cibles de 44 px */
+@media (pointer: coarse) {
+  .prompt .field { font-size: max(16px, 1em); }
+  .command { min-height: 44px; padding-inline: .7rem; }
+  .anchor { padding: .75rem 1.1rem; margin-inline: -.85rem; }
+}
+/* Petit écran en hauteur : seule l'invite reste collée, le pied de page défile avec la page */
+@media (max-width: 40rem) and (max-height: 36rem) {
+  .site-footer { position: static; }
+  .terminal { bottom: 0; }
+  html { scroll-padding-bottom: calc(var(--prompt, 0px) + 1rem); }
 }
 /* Faux démarrage du système (site.js) : plein écran, la page n'est pas encore affichée */
 @media screen { :root[data-startup] body > :not(.startup) { display: none !important; } }

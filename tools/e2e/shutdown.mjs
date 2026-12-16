@@ -40,7 +40,8 @@ for (const [path, words] of [["", { off: "Recommencer l’expérience" }], ["en/
   if (!path) await shot(p, "off.png");
   await p.go("about:blank"); await p.go(B + path); await p.sleep(400);
   ok(t("stays off on reload"), await p.ev(onlyStart), true);
-  await p.ev("document.querySelector('.startup-power')?.click()"); await p.sleep(900);
+  await p.ev("document.querySelector('.startup-power')?.click()");
+  for (let i = 0; i < 80 && !(await vis(".startup-log")); i++) await p.sleep(100);
   ok(t("start boots the system again"), await vis(".startup-log"), true);
   await press("Escape", 27); await p.sleep(300);
   ok(t("then the setup screen"), await p.ev("document.documentElement.dataset.mode + '|' + !!document.querySelector('.setup-step:not([hidden])')?.getClientRects().length"), "boot|true");

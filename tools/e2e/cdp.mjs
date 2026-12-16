@@ -11,7 +11,7 @@ export const out = (name) => join(OUT, name);
 // webgl : rendu logiciel, plus lent, réservé aux contrôles qui lisent un canvas WebGL
 export async function launch(dir, { webgl = false } = {}) {
   const proc = spawn(process.env.CHROME || "google-chrome-stable",
-    ["--headless=new", ...(webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu"]), "--remote-debugging-port=0", "--user-data-dir=" + dir, "about:blank"],
+    ["--headless=new", "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", ...(webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu"]), "--remote-debugging-port=0", "--user-data-dir=" + dir, "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] });
   const port = await new Promise((ok, no) => {
     proc.on("error", no);
