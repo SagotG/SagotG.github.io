@@ -144,5 +144,10 @@ test("petit écran en hauteur : le pied de page ne reste pas collé, l'invite se
 });
 
 test("les icônes de marque sont pleines : le contour des icônes d'interface les boucherait", () => {
-  assert.match(css, /\n\.button \.icon \{[^}]*fill: currentColor;[^}]*stroke: none;/);
+  assert.match(css, /\n\.button \.icon, \.social-link \.icon \{[^}]*fill: currentColor;[^}]*stroke: none;/);
+});
+
+test("les liens sociaux de l'en-tête ne s'affichent qu'en mode terminal", () => {
+  assert.match(css, /\n\.header-tools \.social-link \{ display: none; \}/);
+  assert.match(css, /\[data-mode="terminal"\] \.header-tools \.social-link \{[^}]*display: inline-grid/);
 });

@@ -38,3 +38,17 @@ test("les boutons LinkedIn et GitHub de l'accueil ont leur icône, masquée aux 
     }
   }
 });
+
+test("l'en-tête de l'accueil porte les liens LinkedIn et GitHub nommés, et Contact cite GitHub", () => {
+  for (const f of ["index.html", "en/index.html"]) {
+    const tools = /<div class="header-tools">([\s\S]*?)<div class="settings">/.exec(read(f))[1];
+    for (const [url, name] of [["https://www.linkedin.com/in/", "LinkedIn"], ["https://github.com/SagotG\"", "GitHub"]]) {
+      const link = [...tools.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]).find((a) => a.includes('href="' + url));
+      assert.ok(link, f + " : en-tête sans " + name);
+      assert.match(link, /class="mode-button social-link"/, f);
+      assert.match(link, new RegExp('<span class="visually-hidden">[^<]*' + name), f + " : nom accessible " + name);
+      assert.match(link, /<svg class="icon" [^>]*aria-hidden="true"/, f);
+    }
+    assert.match(read(f), /<li>GitHub ?: <a href="https:\/\/github\.com\/SagotG" rel="noopener noreferrer">github\.com\/SagotG<\/a><\/li>/, f + " : Contact");
+  }
+});
