@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 const c = await launch(tmp("chrome-game"), { webgl: true }), B = BASE;
 let fail = 0; const ok = (name, got, want) => { if (got !== want) { fail++; console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); } };
 const shot = async (p, n) => { const r = await p.send("Page.captureScreenshot"); writeFileSync(tmp(n), Buffer.from(r.result.data, "base64")); };
-for (const [path, words] of [["", { play: "Jouer", quit: "Quitter le jeu", hp: "Vie", over: "Partie terminée" }], ["en/", { play: "Play", quit: "Quit the game", hp: "Health", over: "Game over" }]]) {
+for (const [path, words] of [["", { play: "Jouer", quit: "Quitter le jeu", hp: "Vie", over: "Vous êtes mort", again: "Recommencer", leave: "Quitter" }], ["en/", { play: "Play", quit: "Quit the game", hp: "Health", over: "You are dead", again: "Restart", leave: "Quit" }]]) {
   const p = await c.page({ startup: true }), t = (n) => (path || "fr/") + " " + n;
   await p.send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 700, deviceScaleFactor: 1, mobile: false });
   await p.go(B + path); await p.ev("sessionStorage.clear(); sessionStorage.setItem('off','1')"); await p.go("about:blank"); await p.go(B + path); await p.sleep(1500);
@@ -25,12 +25,21 @@ for (const [path, words] of [["", { play: "Jouer", quit: "Quitter le jeu", hp: "
   await hold("keyUp", " ", 32); await hold("keyUp", "ArrowUp", 38);
   ok(t("space does not leave the game"), await p.ev("!!document.querySelector('.game-hud')"), true);
   await p.sleep(60000);
-  ok(t("an idle whale ends up defeated"), await p.ev(`document.querySelector('.game-news')?.textContent.startsWith('${words.over}')`), true);
+  const modal = "document.querySelector('dialog.game-over[open]')";
+  ok(t("death opens a modal"), await p.ev(`${modal}?.querySelector('h2').textContent`), words.over);
+  ok(t("two choices"), await p.ev(`[...${modal}.querySelectorAll('button')].map((b) => b.textContent).join('|')`), "1) " + words.again + "|2) " + words.leave);
   ok(t("health bar empty"), await p.ev("document.querySelector('.game-life').value"), 0);
-  await p.key("Enter", 13, "\r"); await p.sleep(600);
-  ok(t("Enter restarts"), await p.ev("document.querySelector('.game-news').textContent + '|' + /100/.test(document.querySelector('.game-score').textContent)"), "|true");
+  await shot(p, (path ? "en-" : "") + "game-over.png");
+  await hold("keyDown", " ", 32); await hold("keyUp", " ", 32); await p.sleep(300);
+  ok(t("space still held by the player does not close it"), await p.ev(`!!${modal}`), true);
+  await p.ev(`${modal}.querySelector('.game-again').click()`); await p.sleep(600);
+  ok(t("restart starts a new game"), await p.ev(`!${modal} && /100/.test(document.querySelector('.game-score').textContent)`), true);
+  await p.sleep(70000);
+  await p.ev(`${modal}?.querySelector('.game-leave').click()`); await p.sleep(300);
+  ok(t("quit leaves the game"), await p.ev("!document.querySelector('.game-hud') && !document.querySelector('dialog.game-over') && document.activeElement.classList.contains('whales-play')"), true);
+  await p.ev("document.querySelector('.whales-play').click()"); await p.sleep(600);
   await p.key("Escape", 27); await p.sleep(300);
-  ok(t("Escape quits"), await p.ev("!document.querySelector('.game-hud') && document.activeElement.classList.contains('whales-play')"), true);
+  ok(t("Escape quits"), await p.ev("!document.querySelector('.game-hud')"), true);
   ok(t("all tools back"), (await p.ev(tools)).split("|").length, 4);
   ok(t("no console errors"), p.errors.join(" | "), "");
 }

@@ -295,7 +295,7 @@ const start = (canvas, { still = false } = {}) => {
       const { game } = play, flee = (game.time / play.module.INTRO) ** 2;
       // La plus grosse (la première) passe aux flèches ; les autres filent derrière les bords
       const hero = mul(translate(game.x + homes[0][0] * (1 - k), game.y + homes[0][1] * (1 - k), POD[0].at[2] * (1 - k)),
-        mul(turnZ(game.heading), mul(turnX(game.roll), mul(turnY(-0.25), scaling(POD[0].scale)))));
+        mul(turnZ(game.heading), mul(turnX(game.roll), mul(turnY(-0.25), scaling(POD[0].scale + (play.module.SCALE - POD[0].scale) * k)))));
       const others = flee < 1 ? POD.slice(1).map((member, i) => {
         const [hx, hy] = homes[i + 1], far = Math.hypot(hx, hy) || 1;
         return mul(translate(hx + (hx / far) * flee * 70, hy + (hy / far) * flee * 70, member.at[2]), mul(turnY(hx < 0 ? Math.PI : 0), scaling(member.scale)));

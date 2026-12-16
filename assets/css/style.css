@@ -373,6 +373,8 @@ table.audit { width: 100%; border-collapse: collapse; margin-top: .5rem; font-si
 .confirm::backdrop { background: rgb(0 0 0 / .7); }
 .confirm-title { margin: 0 0 .5rem; font-size: 1rem; color: var(--accent); }
 .confirm .setup-choice { display: block; }
+.game-over { text-align: center; min-width: min(20rem, calc(100vw - 2rem)); }
+.game-over .setup-choice { width: 100%; }
 
 @media (hover: hover) { .site-nav a:hover::before { color: var(--text); } }
 /* La bannière ne doit pas passer sous l'écho de la commande */

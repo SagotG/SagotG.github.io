@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { create, step, geometry, mouth, INTRO } from "../assets/js/game.js";
+import { create, step, geometry, mouth, INTRO, SCALE, LENGTH } from "../assets/js/game.js";
 
 const bounds = { w: 30, h: 19 };
 const idle = {};
@@ -93,4 +93,13 @@ test("géométrie : lasers verts, tirs rouges", () => {
   assert.ok(colours(geometry(g, 0)).every(([r, gr]) => gr > r));
   g.lasers = []; g.shots = [{ x: 0, y: 0, vx: 1, vy: 0 }];
   assert.ok(colours(geometry(g, 0)).every(([r, gr]) => r > gr * 3));
+});
+
+test("baleine et chasseurs réduits ; la bouche suit l'échelle affichée", () => {
+  assert.ok(SCALE <= 0.7, "échelle " + SCALE);
+  assert.ok(Math.abs(mouth(create())[0] - (LENGTH * SCALE) / 2) < 1e-9);
+  const g = quiet(); g.ships = [{ x: 10, y: 0, phase: 0 }];
+  const data = geometry(g, 0);
+  const reach = Math.max(...Array.from({ length: data.length / 6 }, (_, i) => Math.hypot(data[i * 6] - 10, data[i * 6 + 1])));
+  assert.ok(reach < 2.2, "envergure avec halo " + reach);
 });

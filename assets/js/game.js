@@ -5,9 +5,11 @@ const SPEED = 12;
 const RELOAD = 0.18;
 const LASER_SPEED = 40;
 const SHOT_SPEED = 10;
-const HALF = 4.2; // demi-longueur de la baleine à l'échelle du jeu
-const BODY = 1.2;
-const SHIP = 1.1;
+const LENGTH = 8; // longueur du modèle de whales.js
+const SCALE = 0.65; // taille de la baleine en jeu
+const HALF = (LENGTH * SCALE) / 2;
+const BODY = 0.8;
+const SHIP = 0.7;
 const BURST = 0.45;
 const HIT = 8; // % de vie perdu à chaque choc
 
@@ -153,4 +155,4 @@ const geometry = (game, time) => {
   return out;
 };
 
-export { create, step, geometry, mouth, INTRO };
+export { create, step, geometry, mouth, INTRO, SCALE, LENGTH };

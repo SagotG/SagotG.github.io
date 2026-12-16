@@ -259,15 +259,13 @@
     var held = {}, over = false;
     var hud = element("div", "game-hud", ""), score = element("p", "game-score", "");
     var help = element("p", "game-help", say2("Flèches : nager · Espace : tirer · Échap : quitter", "Arrows: swim · Space: shoot · Esc: quit"));
-    var news = element("p", "game-news", "");
     var life = element("progress", "game-life", "");
     var quit = pushButton("button game-quit", say2("Quitter le jeu", "Quit the game"));
     var hidden = Array.prototype.filter.call(tools.querySelectorAll(".button"), function (el) { return el !== pause; });
     hud.tabIndex = -1;
-    news.setAttribute("role", "status");
     life.max = 100;
     life.setAttribute("aria-label", say2("Vie de la baleine", "Whale health"));
-    hud.append(life, score, help, news);
+    hud.append(life, score, help);
 
     function show(state) {
       if (life.value !== state.hp) life.value = state.hp;
@@ -275,10 +273,32 @@
       if (score.textContent !== text) score.textContent = text;
       if (state.over === over) return;
       over = state.over;
-      news.textContent = over ? say2("Partie terminée. Entrée pour rejouer, Échap pour quitter.", "Game over. Enter to play again, Esc to quit.") : "";
+      if (over) die(state);
+    }
+    // Fenêtre de mort : le focus reste sur la fenêtre, pour qu'un Espace encore tapé ne relance rien
+    function die(state) {
+      var modal = element("dialog", "confirm game-over", "");
+      var title = element("h2", "confirm-title", say2("Vous êtes mort", "You are dead"));
+      var again = pushButton("setup-choice game-again", say2("1) Recommencer", "1) Restart"));
+      var leave = pushButton("setup-choice game-leave", say2("2) Quitter", "2) Quit"));
+      title.id = "game-over-title";
+      modal.tabIndex = -1;
+      modal.setAttribute("aria-labelledby", title.id);
+      modal.append(title, element("p", "", say2("Score ", "Score ") + state.score + " · " + say2("Vague ", "Wave ") + state.wave), again, leave);
+      again.addEventListener("click", function () { modal.remove(); begin(); });
+      leave.addEventListener("click", end);
+      modal.addEventListener("cancel", function (event) { event.preventDefault(); end(); });
+      modal.addEventListener("keydown", function (event) {
+        if (event.key === "1") again.click();
+        else if (event.key === "2") leave.click();
+      });
+      box.appendChild(modal);
+      modal.showModal();
+      modal.focus();
     }
     function begin() {
       held = {};
+      over = false;
       scene.play(game, held, show);
       show(game.create());
       hud.focus();
@@ -289,6 +309,7 @@
       window.removeEventListener("blur", release);
       scene.quit();
       hud.remove();
+      if (box.querySelector(".game-over")) box.querySelector(".game-over").remove();
       quit.remove();
       hidden.forEach(function (el) { el.hidden = false; });
       tools.querySelector(".whales-play").focus();
@@ -297,11 +318,12 @@
     function onKey(event) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       var down = event.type === "keydown";
+      // La fenêtre de mort gère ses propres touches
+      if (over && down) return;
       if (down && event.key === "Escape") return end();
       // Sur un bouton, Espace et Entrée gardent leur rôle habituel
       var onButton = event.target.closest && event.target.closest("button");
       if (onButton && (event.key === " " || event.key === "Enter")) return;
-      if (down && event.key === "Enter" && over) return begin();
       var name = KEYS[event.key];
       if (!name) return;
       event.preventDefault();
