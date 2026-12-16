@@ -26,3 +26,15 @@ test("chaque page a une adresse canonique unique sur le domaine et des alternate
     assert.ok(read("sitemap.xml").includes("<loc>" + canonical[0] + "</loc>"), "absent du plan du site : " + canonical[0]);
   }
 });
+
+test("les boutons LinkedIn et GitHub de l'accueil ont leur icône, masquée aux lecteurs d'écran", () => {
+  for (const f of ["index.html", "en/index.html"]) {
+    const actions = /<p class="actions">([\s\S]*?)<\/p>/.exec(read(f))[1];
+    for (const url of ["https://www.linkedin.com/in/", "https://github.com/SagotG\""]) {
+      const link = [...actions.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]).find((a) => a.includes('href="' + url));
+      assert.ok(link, f + " : lien absent " + url);
+      assert.match(link, /<svg class="icon" [^>]*aria-hidden="true"[^>]*focusable="false"/, f + " : icône " + url);
+      assert.match(link, /<\/svg>[^<]*(LinkedIn|GitHub)/, f + " : libellé " + url);
+    }
+  }
+});
