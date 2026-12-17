@@ -13,6 +13,7 @@ export async function launch(dir, { webgl = false } = {}) {
   const proc = spawn(process.env.CHROME || "google-chrome-stable",
     ["--headless=new", "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", ...(webgl ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu"]), "--remote-debugging-port=0", "--user-data-dir=" + dir, "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] });
+  process.on("exit", () => proc.kill()); // sinon Chrome survit à un contrôle qui plante
   const port = await new Promise((ok, no) => {
     proc.on("error", no);
     proc.stderr.on("data", (d) => { const m = /ws:\/\/127\.0\.0\.1:(\d+)/.exec(d); if (m) ok(m[1]); });
